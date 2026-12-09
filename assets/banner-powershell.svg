@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">Julius E. Chandra — Cybersecurity Analyst and Software Engineer</title>
+  <desc id="desc">A PowerShell-blue banner with a terminal prompt, name, role, and the line build. break. harden.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#012456"/>
+      <stop offset="1" stop-color="#001A3D"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="320" fill="url(#bg)"/>
+  <rect width="1200" height="320" fill="url(#grid)"/>
+  <text x="1136" y="214" fill="#FFFFFF" fill-opacity="0.055" font-family="Consolas, 'Courier New', monospace" font-size="160" text-anchor="end">&gt;_</text>
+  <text x="64" y="54" fill="#A9C1DC" font-family="Consolas, 'Courier New', monospace" font-size="14" letter-spacing="3">PORTFOLIO / 2026</text>
+  <text x="64" y="106" fill="#9CDCFE" font-family="Consolas, 'Courier New', monospace" font-size="22">PS C:\Users\julius&gt;</text>
+  <text x="64" y="178" fill="#FFFFFF" font-family="'Segoe UI', Arial, sans-serif" font-size="58" font-weight="700" letter-spacing="-1.2">Julius E. Chandra</text>
+  <text x="64" y="218" fill="#A9C1DC" font-family="Consolas, 'Courier New', monospace" font-size="20">Cybersecurity Analyst &amp; Software Engineer</text>
+  <text x="64" y="262" fill="#FFD866" font-family="Consolas, 'Courier New', monospace" font-size="20">&gt; build. break. harden._</text>
+  <text x="1136" y="296" fill="#7F9CBD" font-family="Consolas, 'Courier New', monospace" font-size="13" text-anchor="end">juliusechndr.github.io/juliusechndr</text>
+  <rect x="0" y="316" width="1200" height="4" fill="#9CDCFE" opacity="0.75"/>
+</svg>

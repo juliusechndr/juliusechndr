@@ -1,62 +1,299 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <title>Portofolio - Julius Chandra</title>
-</head>
-<body class="bg-dark text-bg-dark">
-    <nav class="navbar rounded navbar-expand-lg sticky-top bg-primary">
-        <div class="container">
-            <a class="navbar-brand text-light" href="#">Julius Chandra</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav">
-                    <li class="nav-item"><a class="nav-link text-light" href="#about">About</a></li>
-                    <li class="nav-item"><a class="nav-link text-light" href="#projects">Projects</a></li>
-                    <li class="nav-item"><a class="nav-link text-light" href="#contacts">Contacts</a></li>
-                </ul>
-            </div>
-        </div>
-    </nav>
-    <header class="text-center">
-        <h1>Julius Chandra</h1>
-        <h2>Software Engineer</h2>
-    </header>
-    <div id="about" class="container-fluid text-center">
-        <p>Hi, it is an empty temporal HTML! We'll be back soon.</p>
-        <p>Lorem, ipsum dolor sit amet consectetur adipisicing elit. Illum facere commodi deserunt consequatur ab tenetur, quae dolorum asperiores necessitatibus modi officiis saepe vitae. Velit explicabo voluptate necessitatibus repellat nesciunt architecto.</p>
-    </div>
-    <div id="projects" class="container-fluid text-center">
-        <P>This is where projects should go</P>
-        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Illum sapiente recusandae sequi qui tempore veritatis ea voluptatem itaque ratione, excepturi optio, commodi incidunt nisi. Officiis qui quia temporibus saepe magnam?</p>
-    </div>
-    <div id="contacts" class="container-fluid text-center">
-        <P>This is where contacts should go</P>
-        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Illum sapiente recusandae sequi qui tempore veritatis ea voluptatem itaque ratione, excepturi optio, commodi incidunt nisi. Officiis qui quia temporibus saepe magnam?</p>
-    </div>
-    <div>
-        <p>
-            I dont have much to add today, really.
-        </p>
-    </div>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <footer>
-        <form class="container-fluid">
-            <div class="mb-3">
-                <label for="name-fun-message" class="form-label">Name:</label>
-                <input type="text" class="form-control" id="name-fun-message">
+  <!--
+    CONTENT CHECKLIST
+    -----------------
+    Search for "EDIT:" in this file. Replace:
+    - [ ] Email address in the contact chapter and the copy button.
+    - [ ] "Open to work" status, if needed.
+    - [ ] Work items: titles, summaries, tags, statuses, and links.
+    - [ ] Case-study links when the write-ups are ready.
+    - [ ] About copy and toolkit items, if the details differ.
+    - [ ] Add LinkedIn / résumé rows to the contact chapter when available.
+  -->
+
+  <title>Julius E. Chandra — Cybersecurity Analyst &amp; Software Engineer</title>
+  <meta name="description" content="An adaptive terminal portfolio for Julius E. Chandra, a cybersecurity analyst and software engineer building secure, reliable systems.">
+  <meta name="author" content="Julius E. Chandra">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://juliusechndr.github.io/juliusechndr/">
+
+  <meta name="theme-color" content="#012456" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#060a08" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="dark">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Julius E. Chandra">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Julius E. Chandra — Cybersecurity Analyst &amp; Software Engineer">
+  <meta property="og:description" content="An adaptive terminal portfolio. I build software — and think like the person trying to break it.">
+  <meta property="og:url" content="https://juliusechndr.github.io/juliusechndr/">
+  <meta property="og:image" content="https://juliusechndr.github.io/juliusechndr/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Julius E. Chandra's portfolio running as a full-screen green terminal workspace.">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Julius E. Chandra — Cybersecurity Analyst &amp; Software Engineer">
+  <meta name="twitter:description" content="An adaptive terminal portfolio. I build software — and think like the person trying to break it.">
+  <meta name="twitter:image" content="https://juliusechndr.github.io/juliusechndr/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Julius E. Chandra's portfolio running as a full-screen green terminal workspace.">
+
+  <link rel="icon" href="assets/favicon-powershell.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-terminal.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    document.documentElement.classList.add('js');
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Julius E. Chandra",
+    "url": "https://juliusechndr.github.io/juliusechndr/",
+    "jobTitle": "Cybersecurity Analyst & Software Engineer",
+    "description": "Portfolio of Julius E. Chandra, a cybersecurity analyst and software engineer building secure, reliable systems.",
+    "sameAs": [
+      "https://github.com/juliusechndr"
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#terminal-main">Skip to content</a>
+
+  <div class="shell">
+    <div class="window">
+      <main class="pane" id="terminal-main" data-pane tabindex="-1">
+        <div class="pane__inner">
+          <header class="session-head" id="overview" data-section>
+            <h1>Julius E. Chandra</h1>
+            <div class="session-head__meta">
+              <span class="meta-item">cybersecurity analyst</span>
+              <span class="meta-item">software engineer</span>
+              <span class="meta-item"><span class="status-dot" aria-hidden="true"></span>open to work</span>
             </div>
-            <div>
-                <label for="fun-message">Message:</label>
-                <input type="text" class="form-control" id="fun-message">
+          </header>
+
+          <div class="message">
+            <span class="message__prompt">whoami</span>
+          </div>
+
+          <div class="response">
+            <p class="response__lead">I build software — and think like the person trying to break it.</p>
+            <p>I work where engineering meets security: designing reliable systems, then stress-testing the assumptions they're built on.</p>
+            <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="#work">work</a><span class="muted">selected case studies</span></p>
+            <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="#focus">focus</a><span class="muted">engineering and security practice</span></p>
+            <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="#contact">contact</a><span class="muted">email and GitHub</span></p>
+            <p class="tool-line tool-line--note"><span class="tilde" aria-hidden="true">~</span>portfolio v1 — case studies in progress.</p>
+          </div>
+
+          <section class="chapter" id="work" data-section aria-labelledby="work-title">
+            <h2 id="work-title">Selected work</h2>
+            <p class="chapter__lede">Engineering and security case studies. The first write-ups are in progress; the code and experiments are on GitHub.</p>
+
+            <!-- EDIT: replace these three items with your case studies. -->
+            <div class="work-list">
+              <article class="work-item">
+                <span class="work-item__arrow" aria-hidden="true">→</span>
+                <div class="work-item__body">
+                  <div class="work-item__head">
+                    <span class="work-item__index">01</span>
+                    <h3>Systems that hold up.</h3>
+                    <span class="tag tag--build">[build]</span>
+                  </div>
+                  <p class="work-item__desc">A flagship build focused on clean architecture, failure modes, and maintainability. Replace this summary with the problem, the approach, and the measurable outcome.</p>
+                  <div class="work-item__meta">
+                    <span>architecture · full-stack · reliability</span>
+                    <span class="work-item__status">case study in progress</span>
+                    <a class="work-item__link" href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener">github ↗</a>
+                  </div>
+                </div>
+              </article>
+
+              <article class="work-item">
+                <span class="work-item__arrow" aria-hidden="true">→</span>
+                <div class="work-item__body">
+                  <div class="work-item__head">
+                    <span class="work-item__index">02</span>
+                    <h3>Assume compromise.</h3>
+                    <span class="tag tag--secure">[secure]</span>
+                  </div>
+                  <p class="work-item__desc">A defensive engagement: mapping attack surfaces, triaging findings, and hardening the fixes. Replace this with your security case study.</p>
+                  <div class="work-item__meta">
+                    <span>threat model · testing · hardening</span>
+                    <span class="work-item__status">case study in progress</span>
+                    <a class="work-item__link" href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener">github ↗</a>
+                  </div>
+                </div>
+              </article>
+
+              <article class="work-item">
+                <span class="work-item__arrow" aria-hidden="true">→</span>
+                <div class="work-item__body">
+                  <div class="work-item__head">
+                    <span class="work-item__index">03</span>
+                    <h3>Remove the friction.</h3>
+                    <span class="tag tag--build">[build]</span>
+                  </div>
+                  <p class="work-item__desc">An automation or tooling project that turns a manual workflow into something repeatable. Replace this with the workflow and the result.</p>
+                  <div class="work-item__meta">
+                    <span>automation · tooling · developer experience</span>
+                    <span class="work-item__status">case study in progress</span>
+                    <a class="work-item__link" href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener">github ↗</a>
+                  </div>
+                </div>
+              </article>
             </div>
-            <button type="submit" class="btn btn-primary">Submit</button>
-        </form>
-    </footer>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+            <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener">github.com/juliusechndr</a><span class="muted">code and experiments</span></p>
+          </section>
+
+          <section class="chapter" id="focus" data-section aria-labelledby="focus-title">
+            <h2 id="focus-title">Focus</h2>
+            <p class="chapter__lede">Two disciplines, one threat model. The overlap is the point: secure by construction, not by afterthought.</p>
+            <dl class="kv-list">
+              <div class="kv-row">
+                <dt>build</dt>
+                <dd>Design maintainable systems with clear boundaries · work across the stack, from data models to interface · automate the parts that should not be manual.</dd>
+              </div>
+              <div class="kv-row kv-row--secure">
+                <dt>secure</dt>
+                <dd>Map attack surfaces and model threats · test assumptions and triage findings · harden systems and document the tradeoffs.</dd>
+              </div>
+            </dl>
+            <p class="tool-line tool-line--note"><span class="tilde" aria-hidden="true">~</span>build for failure. least privilege by default. document the tradeoffs.</p>
+          </section>
+
+          <section class="chapter" id="toolkit" data-section aria-labelledby="toolkit-title">
+            <h2 id="toolkit-title">Toolkit</h2>
+            <p class="chapter__lede">Known languages and practices from the work so far. Tool-specific detail belongs in the case studies.</p>
+            <dl class="kv-list">
+              <div class="kv-row">
+                <dt>languages</dt>
+                <dd>JavaScript · Python · C · HTML/CSS</dd>
+              </div>
+              <div class="kv-row">
+                <dt>engineering</dt>
+                <dd>Bootstrap · Git · GitHub · GitHub Pages</dd>
+              </div>
+              <div class="kv-row">
+                <dt>security</dt>
+                <dd>threat modeling · vulnerability analysis · secure coding · incident triage</dd>
+              </div>
+              <div class="kv-row">
+                <dt>currently</dt>
+                <dd>systems programming · secure architecture · the next case study</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="chapter" id="about" data-section aria-labelledby="about-title">
+            <h2 id="about-title">About</h2>
+            <p>I'm Julius, a cybersecurity analyst and software engineer. I like understanding how systems work, why they fail, and how to make them hold up under pressure. My work sits at the intersection of building and breaking: writing code, testing assumptions, and documenting what I learn.</p>
+            <p>This site is where I collect the case studies, experiments, and notes that do not fit in a résumé. The details are being added as the work is documented.</p>
+            <p class="principles-line"><span class="prompt-mark" aria-hidden="true">&gt;</span> build for failure · least privilege by default · document the tradeoffs · measure, then optimize.</p>
+          </section>
+
+          <section class="chapter" id="contact" data-section aria-labelledby="contact-title">
+            <h2 id="contact-title">Contact</h2>
+            <p class="chapter__lede">Have a role, a project, or a problem worth picking apart? My inbox is open.</p>
+
+            <div class="contact-lines">
+              <!-- EDIT: replace the email address in the link, visible text, and data-copy-email. -->
+              <div class="contact-line">
+                <span class="arrow" aria-hidden="true">→</span>
+                <span class="contact-line__key">email</span>
+                <a class="contact-line__value" href="mailto:hello@example.com">hello@example.com</a>
+                <button class="copy-btn" type="button" data-copy-email="hello@example.com" aria-label="Copy email address">[copy]</button>
+              </div>
+              <div class="contact-line">
+                <span class="arrow" aria-hidden="true">→</span>
+                <span class="contact-line__key">github</span>
+                <a class="contact-line__value" href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener">github.com/juliusechndr</a>
+                <span class="contact-line__meta" aria-hidden="true">↗</span>
+              </div>
+              <div class="contact-line">
+                <span class="arrow" aria-hidden="true">→</span>
+                <span class="contact-line__key">status</span>
+                <span class="contact-line__value">open to work</span>
+                <span class="contact-line__meta"><span class="status-dot" aria-hidden="true"></span>now</span>
+              </div>
+              <!-- Add LinkedIn and résumé rows here when they are ready. -->
+            </div>
+
+            <p class="copy-status" role="status" aria-live="polite" data-copy-status></p>
+          </section>
+
+          <p class="end-line">// end of session — build. break. harden.</p>
+        </div>
+      </main>
+
+      <form class="composer" data-composer role="search" aria-label="Command palette" autocomplete="off">
+        <div class="composer__line">
+          <span class="composer__prompt" aria-hidden="true">›</span>
+          <input
+            class="composer__input"
+            data-command-input
+            type="text"
+            role="combobox"
+            aria-haspopup="listbox"
+            placeholder="type a command…"
+            aria-label="Terminal command"
+            aria-autocomplete="list"
+            aria-controls="command-suggestions"
+            aria-expanded="false"
+            aria-describedby="command-description"
+          >
+        </div>
+        <div class="composer__footer">
+          <span class="composer__mode"><span class="only-ps">PS</span><span class="only-sh">bash</span></span>
+          <span class="composer__session">julius@portfolio</span>
+          <span class="composer__hint">cybersecurity × engineering</span>
+          <span class="composer__status" data-command-status aria-live="polite"></span>
+        </div>
+
+        <div class="suggestions" id="command-suggestions" data-suggestions role="listbox" aria-label="Command suggestions" hidden>
+          <button class="suggestion" type="button" data-command="overview" role="option"><span class="suggestion__cmd">overview</span><span class="suggestion__desc">top of the session</span></button>
+          <button class="suggestion" type="button" data-command="work" role="option"><span class="suggestion__cmd">work</span><span class="suggestion__desc">selected case studies</span></button>
+          <button class="suggestion" type="button" data-command="focus" role="option"><span class="suggestion__cmd">focus</span><span class="suggestion__desc">engineering and security practice</span></button>
+          <button class="suggestion" type="button" data-command="toolkit" role="option"><span class="suggestion__cmd">toolkit</span><span class="suggestion__desc">languages and tools</span></button>
+          <button class="suggestion" type="button" data-command="about" role="option"><span class="suggestion__cmd">about</span><span class="suggestion__desc">the short version</span></button>
+          <button class="suggestion" type="button" data-command="contact" role="option"><span class="suggestion__cmd">contact</span><span class="suggestion__desc">email and GitHub</span></button>
+          <button class="suggestion" type="button" data-command="github" role="option"><span class="suggestion__cmd">github</span><span class="suggestion__desc">open the profile in a new tab</span></button>
+          <button class="suggestion" type="button" data-command="copy" role="option"><span class="suggestion__cmd">copy</span><span class="suggestion__desc">copy the email address</span></button>
+          <button class="suggestion" type="button" data-command="theme" role="option"><span class="suggestion__cmd">theme</span><span class="suggestion__desc">show the active shell</span></button>
+          <button class="suggestion" type="button" data-command="clear" role="option"><span class="suggestion__cmd">clear</span><span class="suggestion__desc">clear the command line</span></button>
+          <div class="suggestion__empty" role="option" aria-disabled="true" data-suggestions-empty hidden>no matching command</div>
+        </div>
+
+        <p class="sr-only" id="command-description">Commands: overview, work, focus, toolkit, about, contact, github, copy, theme, clear.</p>
+      </form>
+
+      <footer class="statusbar">
+        <span class="statusbar__left"><span class="statusbar__dots" aria-hidden="true">........</span> ready</span>
+        <span class="statusbar__right">
+          <span class="statusbar__hint"><kbd>/</kbd> command</span>
+          <span class="statusbar__hint statusbar__hint--desktop"><kbd>esc</kbd> clear</span>
+          <span class="statusbar__hint statusbar__hint--mobile-hide"><kbd>ctrl</kbd>+<kbd>k</kbd> focus</span>
+          <a href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener">github ↗</a>
+        </span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
 </body>
 </html>

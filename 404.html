@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — command not found — Julius E. Chandra</title>
+  <meta name="description" content="The requested page could not be found.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <meta name="theme-color" content="#012456" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#060a08" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="dark">
+
+  <link rel="icon" href="assets/favicon-powershell.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-terminal.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    document.documentElement.classList.add('js');
+  </script>
+</head>
+<body data-page="notfound" data-home="index.html" data-back="index.html">
+  <a class="skip-link" href="#terminal-main">Skip to content</a>
+
+  <div class="shell">
+    <div class="window">
+      <main class="pane" id="terminal-main" data-pane tabindex="-1">
+        <div class="pane__inner">
+          <header class="session-head">
+            <h1>404</h1>
+            <div class="session-head__meta">
+              <span class="meta-item">status: not found</span>
+              <span class="meta-item">exit code: 404</span>
+            </div>
+          </header>
+
+          <div class="message">
+            <span class="message__prompt">cd /page</span>
+          </div>
+
+          <div class="response">
+            <p class="response__lead">The page you are looking for does not exist, moved, or never survived the deploy.</p>
+            <div class="callout">
+              <p><strong>404:</strong> The system cannot find the path specified.</p>
+            </div>
+            <p>Try one of the known routes:</p>
+            <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="index.html#overview">overview</a><span class="muted">top of the session</span></p>
+            <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="index.html#work">work</a><span class="muted">selected case studies</span></p>
+            <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="index.html#contact">contact</a><span class="muted">email and GitHub</span></p>
+            <p class="tool-line tool-line--note"><span class="tilde" aria-hidden="true">~</span>or run <strong>back</strong> in the composer.</p>
+          </div>
+
+          <p class="end-line">// end of session — command not found.</p>
+        </div>
+      </main>
+
+      <form class="composer" data-composer role="search" aria-label="Command palette" autocomplete="off">
+        <div class="composer__line">
+          <span class="composer__prompt" aria-hidden="true">›</span>
+          <input
+            class="composer__input"
+            data-command-input
+            type="text"
+            role="combobox"
+            aria-haspopup="listbox"
+            placeholder="type a command — try back"
+            aria-label="Terminal command"
+            aria-autocomplete="list"
+            aria-controls="command-suggestions"
+            aria-expanded="false"
+            aria-describedby="command-description"
+          >
+        </div>
+        <div class="composer__footer">
+          <span class="composer__mode"><span class="only-ps">PS</span><span class="only-sh">bash</span></span>
+          <span class="composer__session">julius@portfolio</span>
+          <span class="composer__hint">404</span>
+          <span class="composer__status" data-command-status aria-live="polite"></span>
+        </div>
+
+        <div class="suggestions" id="command-suggestions" data-suggestions role="listbox" aria-label="Command suggestions" hidden>
+          <button class="suggestion" type="button" data-command="back" role="option"><span class="suggestion__cmd">back</span><span class="suggestion__desc">return to the portfolio</span></button>
+          <button class="suggestion" type="button" data-command="overview" role="option"><span class="suggestion__cmd">overview</span><span class="suggestion__desc">top of the portfolio</span></button>
+          <button class="suggestion" type="button" data-command="work" role="option"><span class="suggestion__cmd">work</span><span class="suggestion__desc">selected case studies</span></button>
+          <button class="suggestion" type="button" data-command="contact" role="option"><span class="suggestion__cmd">contact</span><span class="suggestion__desc">email and GitHub</span></button>
+          <button class="suggestion" type="button" data-command="github" role="option"><span class="suggestion__cmd">github</span><span class="suggestion__desc">open the profile in a new tab</span></button>
+          <button class="suggestion" type="button" data-command="theme" role="option"><span class="suggestion__cmd">theme</span><span class="suggestion__desc">show the active shell</span></button>
+          <button class="suggestion" type="button" data-command="clear" role="option"><span class="suggestion__cmd">clear</span><span class="suggestion__desc">clear the command line</span></button>
+          <div class="suggestion__empty" role="option" aria-disabled="true" data-suggestions-empty hidden>no matching command — try back</div>
+        </div>
+
+        <p class="sr-only" id="command-description">Commands: back, overview, work, contact, github, theme, clear.</p>
+      </form>
+
+      <footer class="statusbar">
+        <span class="statusbar__left"><span class="statusbar__dots" aria-hidden="true">........</span> 404</span>
+        <span class="statusbar__right">
+          <span class="statusbar__hint"><kbd>/</kbd> command</span>
+          <span class="statusbar__hint statusbar__hint--desktop"><kbd>esc</kbd> clear</span>
+          <a href="index.html">← back home</a>
+        </span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

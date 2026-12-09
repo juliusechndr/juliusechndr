@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!--
+    CASE STUDY TEMPLATE
+    -------------------
+    1. Duplicate this file and rename it, e.g. work/systems-that-hold-up.html.
+    2. Replace the title, description, document head, metadata, and all sections.
+    3. Delete the .notice block and the noindex meta tag.
+    4. Add the link to the matching work item in ../index.html.
+    5. Add the new URL to ../sitemap.xml if you want it indexed.
+  -->
+
+  <title>Case study title — Julius E. Chandra</title>
+  <meta name="description" content="Case study template for Julius E. Chandra.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <meta name="theme-color" content="#012456" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#060a08" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="dark">
+
+  <link rel="icon" href="../assets/favicon-powershell.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-terminal.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    document.documentElement.classList.add('js');
+  </script>
+</head>
+<body data-page="case-study" data-home="../index.html" data-back="../index.html#work">
+  <a class="skip-link" href="#terminal-main">Skip to content</a>
+
+  <div class="shell">
+    <div class="window">
+      <main class="pane" id="terminal-main" data-pane tabindex="-1">
+        <div class="pane-progress" data-progress aria-hidden="true"></div>
+
+        <div class="pane__inner">
+          <article class="doc">
+            <div class="notice">
+              Template — replace this content before publishing. Delete this notice and the noindex meta tag. <a href="../index.html#work">back to work</a>
+            </div>
+
+            <header class="doc-head">
+              <h1>Case study title.</h1>
+              <p class="doc-head__summary">One sentence on the problem, the approach, and the outcome. Make the result concrete enough that a reader knows why this project mattered.</p>
+
+              <dl class="doc-meta">
+                <div>
+                  <dt>role</dt>
+                  <dd>[your role]</dd>
+                </div>
+                <div>
+                  <dt>timeline</dt>
+                  <dd>[dates]</dd>
+                </div>
+                <div>
+                  <dt>stack</dt>
+                  <dd>[tools and languages]</dd>
+                </div>
+                <div>
+                  <dt>status</dt>
+                  <dd>[complete / in progress]</dd>
+                </div>
+              </dl>
+
+              <div class="doc-toc">
+                <span class="doc-toc__label">~ contents</span>
+                <a href="#context">context</a>
+                <a href="#problem">problem</a>
+                <a href="#approach">approach</a>
+                <a href="#architecture">architecture</a>
+                <a href="#security">security</a>
+                <a href="#results">results</a>
+                <a href="#next">next</a>
+              </div>
+            </header>
+
+            <section class="chapter" id="context">
+              <h2>Context</h2>
+              <p>Set the scene. Who was involved, what was the system, and why did the problem matter? Keep this short and specific.</p>
+              <p>Replace this paragraph with the situation before the work began. Include only details that help the reader understand the decisions that follow.</p>
+            </section>
+
+            <section class="chapter" id="problem">
+              <h2>Problem</h2>
+              <p>State the problem in one or two sentences. Then list the constraints that shaped the solution.</p>
+              <ul>
+                <li>Constraint one: time, budget, legacy system, compliance, or team size.</li>
+                <li>Constraint two: what could not change, and why.</li>
+                <li>Constraint three: the risk that made the problem worth solving.</li>
+              </ul>
+              <div class="callout">
+                <p><strong>The short version:</strong> replace this with the one-sentence version of the problem you would tell a hiring manager.</p>
+              </div>
+            </section>
+
+            <section class="chapter" id="approach">
+              <h2>Approach</h2>
+              <p>Explain the shape of the solution. What did you build, what did you choose not to build, and what evidence did you use to decide?</p>
+              <h3>What I built</h3>
+              <p>Describe the main components and the boundaries between them. A short list is usually clearer than a long paragraph.</p>
+              <p>Name the decisions that had more than one reasonable answer. This is where a case study becomes useful to another engineer.</p>
+            </section>
+
+            <section class="chapter" id="architecture">
+              <h2>Architecture</h2>
+              <p>Replace the example diagram below with your own. Keep the labels specific and the trust boundaries visible.</p>
+
+              <figure class="diagram-figure">
+                <svg viewBox="0 0 900 360" class="diagram" role="img" aria-labelledby="arch-title arch-desc">
+                  <title id="arch-title">Example architecture diagram</title>
+                  <desc id="arch-desc">A client, API, service, and data store inside a trust boundary, with monitoring.</desc>
+                  <text x="40" y="40" class="d-text-accent">example / replace with your architecture</text>
+
+                  <rect x="250" y="54" width="470" height="232" rx="14" class="d-line-soft" stroke-dasharray="6 7"/>
+                  <text x="266" y="76" class="d-text">trust boundary</text>
+
+                  <rect x="40" y="122" width="160" height="92" rx="8" class="d-fill"/>
+                  <text x="120" y="160" class="d-text-strong" text-anchor="middle">client</text>
+                  <text x="120" y="182" class="d-text" text-anchor="middle">browser / cli</text>
+
+                  <rect x="292" y="122" width="160" height="92" rx="8" class="d-fill"/>
+                  <text x="372" y="160" class="d-text-strong" text-anchor="middle">api</text>
+                  <text x="372" y="182" class="d-text" text-anchor="middle">auth + validation</text>
+
+                  <rect x="544" y="122" width="150" height="92" rx="8" class="d-fill-accent"/>
+                  <text x="619" y="160" class="d-text-strong" text-anchor="middle">service</text>
+                  <text x="619" y="182" class="d-text" text-anchor="middle">business logic</text>
+
+                  <rect x="292" y="248" width="402" height="70" rx="8" class="d-fill"/>
+                  <text x="493" y="278" class="d-text-strong" text-anchor="middle">data store</text>
+                  <text x="493" y="298" class="d-text" text-anchor="middle">least privilege / encrypted at rest</text>
+
+                  <path d="M200 168h86" class="d-line"/>
+                  <path d="M286 162l8 6-8 6" class="d-accent"/>
+                  <path d="M452 168h86" class="d-line"/>
+                  <path d="M538 162l8 6-8 6" class="d-accent"/>
+                  <path d="M372 214v30" class="d-line"/>
+                  <path d="M366 244l6 8 6-8" class="d-accent"/>
+                  <path d="M619 214v30" class="d-line"/>
+                  <path d="M613 244l6 8 6-8" class="d-accent"/>
+
+                  <rect x="736" y="122" width="124" height="92" rx="8" class="d-fill"/>
+                  <text x="798" y="160" class="d-text-strong" text-anchor="middle">monitoring</text>
+                  <text x="798" y="182" class="d-text" text-anchor="middle">logs + alerts</text>
+                  <path d="M694 168h42" class="d-line-soft"/>
+
+                  <text x="40" y="330" class="d-text">request path</text>
+                  <text x="736" y="330" class="d-text">observe everything</text>
+                </svg>
+                <figcaption>Example architecture — replace the nodes, labels, and trust boundary with the real system.</figcaption>
+              </figure>
+            </section>
+
+            <section class="chapter" id="security">
+              <h2>Security considerations</h2>
+              <p>This is the section that makes a security case study useful. Be specific about the threat model and the decisions that reduced risk.</p>
+              <ul>
+                <li><strong>Trust boundaries:</strong> where does data cross from one level of trust to another?</li>
+                <li><strong>Authentication and authorization:</strong> who can do what, and where is that enforced?</li>
+                <li><strong>Secrets and configuration:</strong> how are credentials stored, rotated, and kept out of logs?</li>
+                <li><strong>Input handling:</strong> what is validated, where, and what happens when validation fails?</li>
+                <li><strong>Observability:</strong> what would you see if this system were abused?</li>
+              </ul>
+              <div class="callout">
+                <p><strong>What I would test first:</strong> replace this with the highest-value test or review you would run against the system.</p>
+              </div>
+            </section>
+
+            <section class="chapter" id="results">
+              <h2>Results</h2>
+              <p>Replace this with the outcome. Prefer evidence over adjectives: before and after numbers, reduced risk, time saved, incidents avoided, or a clear qualitative change.</p>
+              <ul>
+                <li>Metric or observable change one.</li>
+                <li>Metric or observable change two.</li>
+                <li>What was deliberately left out of scope.</li>
+              </ul>
+            </section>
+
+            <section class="chapter" id="next">
+              <h2>What I'd do next</h2>
+              <p>A good case study is honest about the next iteration. What would you change, test, or build with more time?</p>
+              <p>Replace this with one or two concrete next steps and the reason they matter.</p>
+            </section>
+
+            <nav class="doc-nav" aria-label="Case study navigation">
+              <a href="../index.html#work">← back to selected work</a>
+              <a href="../index.html#contact">discuss this project →</a>
+            </nav>
+          </article>
+        </div>
+      </main>
+
+      <form class="composer" data-composer role="search" aria-label="Command palette" autocomplete="off">
+        <div class="composer__line">
+          <span class="composer__prompt" aria-hidden="true">›</span>
+          <input
+            class="composer__input"
+            data-command-input
+            type="text"
+            role="combobox"
+            aria-haspopup="listbox"
+            placeholder="type a command — try back"
+            aria-label="Terminal command"
+            aria-autocomplete="list"
+            aria-controls="command-suggestions"
+            aria-expanded="false"
+            aria-describedby="command-description"
+          >
+        </div>
+        <div class="composer__footer">
+          <span class="composer__mode"><span class="only-ps">PS</span><span class="only-sh">bash</span></span>
+          <span class="composer__session">julius@portfolio</span>
+          <span class="composer__hint">case study</span>
+          <span class="composer__status" data-command-status aria-live="polite"></span>
+        </div>
+
+        <div class="suggestions" id="command-suggestions" data-suggestions role="listbox" aria-label="Command suggestions" hidden>
+          <button class="suggestion" type="button" data-command="back" role="option"><span class="suggestion__cmd">back</span><span class="suggestion__desc">return to selected work</span></button>
+          <button class="suggestion" type="button" data-command="overview" role="option"><span class="suggestion__cmd">overview</span><span class="suggestion__desc">top of the portfolio</span></button>
+          <button class="suggestion" type="button" data-command="contact" role="option"><span class="suggestion__cmd">contact</span><span class="suggestion__desc">email and GitHub</span></button>
+          <button class="suggestion" type="button" data-command="github" role="option"><span class="suggestion__cmd">github</span><span class="suggestion__desc">open the profile in a new tab</span></button>
+          <button class="suggestion" type="button" data-command="copy" role="option"><span class="suggestion__cmd">copy</span><span class="suggestion__desc">copy the email address</span></button>
+          <button class="suggestion" type="button" data-command="theme" role="option"><span class="suggestion__cmd">theme</span><span class="suggestion__desc">show the active shell</span></button>
+          <button class="suggestion" type="button" data-command="clear" role="option"><span class="suggestion__cmd">clear</span><span class="suggestion__desc">clear the command line</span></button>
+          <div class="suggestion__empty" role="option" aria-disabled="true" data-suggestions-empty hidden>no matching command — try back</div>
+        </div>
+
+        <p class="sr-only" id="command-description">Commands: back, overview, contact, github, copy, theme, clear.</p>
+      </form>
+
+      <footer class="statusbar">
+        <span class="statusbar__left"><span class="statusbar__dots" aria-hidden="true">........</span> case-study.md</span>
+        <span class="statusbar__right">
+          <span class="statusbar__hint"><kbd>/</kbd> command</span>
+          <span class="statusbar__hint statusbar__hint--desktop"><kbd>esc</kbd> clear</span>
+          <a href="../index.html#work">← back to work</a>
+        </span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="../script.js" defer></script>
+</body>
+</html>
