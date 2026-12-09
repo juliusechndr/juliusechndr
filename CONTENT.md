@@ -35,8 +35,9 @@ Save writes **`content.json` only** to `main`; the existing **Sync main to pages
 ### README is separate
 
 - **`README.md` is only the display for your GitHub profile.** The portfolio editor never reads or writes it.
-- Edit the README directly on GitHub. It is not part of the deployed site and does not need the Pages workflow.
+- Edit the README directly on GitHub. It is not part of the site UI and does not need the Pages workflow.
 - Site content is `content.json` only.
+- The generated `pages` branch excludes `README.md` and `CONTENT.md`. If the raw files are still reachable on the live domain, GitHub Pages is still deploying from `main`; switch **Settings → Pages → Build and deployment → Source** to the `pages` branch / root. The README stays on `main` for your GitHub profile either way.
 
 ### Security notes
 
@@ -54,11 +55,11 @@ Save writes **`content.json` only** to `main`; the existing **Sync main to pages
 ## How publishing works
 
 1. You save from edit mode, or edit `content.json` on `main` through GitHub.
-2. The **Sync main to pages** workflow mirrors the site files to the `pages` branch. `README.md`, `CONTENT.md`, and `.github/` stay on `main` and are not deployed as part of the site.
-3. GitHub Pages deploys from `pages`.
+2. The **Sync main to pages** workflow mirrors the site files to the `pages` branch. `README.md`, `CONTENT.md`, and `.github/` stay on `main`; the branch excludes them from the deployment.
+3. GitHub Pages deploys from the configured source. For a site-only deployment, set it to the `pages` branch / root.
 4. The live site updates in roughly 1–2 minutes.
 
-Do **not** edit the `pages` branch. It is a generated mirror. If an update does not appear, open the Actions tab and re-run **Sync main to pages**.
+Do **not** edit the `pages` branch. It is a generated mirror. If an update does not appear, open the Actions tab and re-run **Sync main to pages**. If the live site still exposes `/README.md` or `/CONTENT.md`, the Pages source is still `main`; change it to `pages` in repository settings.
 
 ## What lives where
 
