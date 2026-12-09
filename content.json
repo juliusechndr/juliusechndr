@@ -33,7 +33,7 @@
     }
   },
   "notes": {
-    "response": "portfolio v1 — case studies in progress.",
+    "response": "portfolio — case studies in progress.",
     "focus": "build for failure. least privilege by default. document the tradeoffs.",
     "end": "// end of session — build. break. harden."
   },
