@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /juliusechndr/admin.html
 
 Sitemap: https://juliusechndr.github.io/juliusechndr/sitemap.xml

@@ -1,8 +1,54 @@
 # Editing the portfolio
 
-The site is content-driven. You should only need to edit **`content.json`** on GitHub — no HTML, CSS, or JavaScript.
+The site is content-driven: all site copy lives in **`content.json`**, and the published page renders it. Use the owner-only admin panel for normal edits; the JSON file remains the source of truth and a manual fallback.
 
-**Only you can change it.** The site is static and has no public editor. GitHub write access to this repo is the permission gate. Visitors can read `content.json`, but they cannot commit changes.
+**Only you can change it.** The admin panel verifies that a GitHub token belongs to **juliusechndr**, and commits require write access to this repo. Visitors can read the site and `content.json`, but they cannot save changes.
+
+## Owner admin panel
+
+Open and bookmark:
+
+**https://juliusechndr.github.io/juliusechndr/admin.html**
+
+### One-time token setup
+
+1. Open [GitHub → fine-grained personal access tokens](https://github.com/settings/personal-access-tokens/new).
+2. Repository access: **Only select repositories** → `juliusechndr/juliusechndr`.
+3. Permissions: **Contents — Read and write**; Metadata — Read-only.
+4. Set a short expiry, generate the token, and copy it.
+
+Paste the token into the admin page and click **verify & open**. The page calls GitHub's `/user` endpoint and only accepts a token belonging to `juliusechndr`.
+
+### What you can edit
+
+- **overview** — name, role, status, tagline, lede, section headings, and terminal notes.
+- **work** — projects and full case-study pages, including slugs, tags, summaries, and sections.
+- **focus + toolkit** — the two rows under Focus and the Toolkit table.
+- **about + contact** — bio, principles, email, GitHub link, and extra contact rows.
+- **new project** — a guided form that creates a work item and optional case-study page.
+- **README** — the GitHub profile README, saved to `main`.
+- **raw JSON** — an advanced editor for any field not covered by the forms.
+
+Click **save to GitHub**. The admin commits `content.json` (and `README.md` if you changed it) to `main`; the existing **Sync main to pages** workflow publishes the site in about 1–2 minutes. The status bar shows the result.
+
+### Writing a case study
+
+In the case-study body field, use a small Markdown-like format:
+
+- `## Heading` starts a section.
+- A blank line separates paragraphs.
+- `- item` creates a bullet.
+- `> text` creates a callout.
+- `label | url` lines in the links field create case-study links.
+
+The same content is rendered at `work/case-study.html?slug=your-slug`.
+
+### Security notes
+
+- The token is stored in **`sessionStorage`** for that browser tab only; it is cleared when you sign out or close the tab.
+- The token is sent only to `api.github.com`. It is never written to the repo or sent to any other server.
+- Use a private device. Sign out when done. Create a new token if it expires or is exposed, and revoke the old one in GitHub settings.
+- The admin page is marked `noindex`, but it is still a public URL; the token check is what protects writes.
 
 ## Quick edit links
 
@@ -14,7 +60,7 @@ Edit the file, commit to `main`, and wait for the workflow.
 
 ## How publishing works
 
-1. You edit `content.json` (or `README.md`) on the `main` branch through GitHub.
+1. You save from the admin panel, or edit `content.json` / `README.md` on the `main` branch through GitHub.
 2. The **Sync main to pages** workflow mirrors `main` to the `pages` branch.
 3. GitHub Pages deploys from `pages`.
 4. The live site updates in roughly 1–2 minutes.
@@ -25,7 +71,10 @@ Do **not** edit the `pages` branch. It is a generated mirror. If an update does 
 
 | File | Purpose |
 | --- | --- |
-| `content.json` | All site content — edit this |
+| `content.json` | All site content — the source of truth |
+| `admin.html` | Owner-only content admin shell |
+| `admin.css` | Admin layout and form styling |
+| `admin.js` | Token auth, GitHub API, editor, and project forms |
 | `index.html` | Terminal shell; content is rendered into it |
 | `styles.css` | Both themes and layout |
 | `script.js` | Content renderer, command palette, intro, case studies |
@@ -114,7 +163,7 @@ The landing page plays a short ASCII `JC` boot sequence once per browser session
 
 ## README edits
 
-`README.md` is a normal Markdown file for your GitHub profile. It is separate from `content.json`; edit it directly on GitHub. The profile updates as soon as the `main` commit is saved. If you change the selected-work table or contact details in the portfolio, update the README table manually too.
+`README.md` is a normal Markdown file for your GitHub profile. Open the **README** tab in the admin panel to load and save it, or edit it directly on GitHub. It is separate from `content.json`; the GitHub profile updates as soon as the `main` commit is saved. If you change the selected-work table or contact details in the portfolio, update the README table too.
 
 ## Screenshots and OG image
 
@@ -132,10 +181,10 @@ From the repo root:
 python -m http.server 8000
 ```
 
-Then open `http://localhost:8000/`.
+Then open `http://localhost:8000/` and `http://localhost:8000/admin.html`.
 
 Test both themes with your browser's “Emulate CSS media feature prefers-color-scheme” setting, and check 360 px, 768 px, and 1440 px widths.
 
 ## If JSON is invalid
 
-The site keeps its built-in fallback copy and the page will not reflect the bad edit. Fix the JSON and commit again. Use your editor's JSON validation or a formatter before saving.
+The admin's raw JSON editor and save action reject invalid JSON before committing. If a manual edit leaves `content.json` invalid, the site keeps its built-in fallback copy and will not reflect the bad edit. Fix the JSON and commit again. Use your editor's JSON validation or a formatter before saving.

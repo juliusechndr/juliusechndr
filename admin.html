@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Content admin — Julius E. Chandra</title>
+  <meta name="description" content="Owner-only content admin for Julius E. Chandra's portfolio.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#012456" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#060a08" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="dark">
+
+  <link rel="icon" href="assets/favicon-powershell.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-terminal.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+
+  <script>
+    document.documentElement.classList.add('js');
+  </script>
+</head>
+<body class="admin-body">
+  <a class="skip-link" href="#admin-main">Skip to admin content</a>
+
+  <div class="admin-shell">
+    <header class="admin-topbar">
+      <span class="admin-brand"><span class="admin-brand__mark" aria-hidden="true">&gt;_</span> <strong>julius</strong> // content admin</span>
+      <span class="admin-auth" data-admin-auth>not connected</span>
+      <a class="admin-topbar__link" href="index.html" target="_blank" rel="noreferrer noopener">view site ↗</a>
+      <button class="admin-topbar__signout" type="button" data-admin-signout hidden>sign out</button>
+    </header>
+
+    <section class="admin-gate" data-admin-gate>
+      <div class="admin-gate__card">
+        <span class="kicker">owner access</span>
+        <h1>Edit your portfolio.</h1>
+        <p class="admin-gate__intro">Connect a GitHub token to edit the site, publish projects, and update the profile README. Only the account <strong>juliusechndr</strong> is accepted.</p>
+
+        <ol class="admin-steps">
+          <li>
+            Open
+            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer noopener">GitHub → fine-grained tokens ↗</a>
+            and create a token.
+          </li>
+          <li>Repository access: <strong>only select repositories</strong> → <code>juliusechndr/juliusechndr</code>.</li>
+          <li>Permissions: <strong>Contents — Read and write</strong>; Metadata — Read-only.</li>
+          <li>Set a short expiry, generate, and paste it below.</li>
+        </ol>
+
+        <form class="admin-token-form" data-token-form>
+          <label class="admin-field">
+            <span>fine-grained GitHub token</span>
+            <input
+              type="password"
+              name="token"
+              data-token-input
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="github_pat_..."
+              required
+            >
+          </label>
+          <button class="btn btn--primary" type="submit" data-token-submit>verify &amp; open</button>
+        </form>
+
+        <p class="admin-error" role="alert" data-auth-error></p>
+        <p class="admin-hint">The token stays in this browser tab only. Use a private device and sign out when finished. It is sent only to <code>api.github.com</code>.</p>
+      </div>
+    </section>
+
+    <div class="admin-layout" data-admin-workspace hidden>
+      <nav class="admin-nav" aria-label="Admin sections">
+        <button class="admin-tab is-active" type="button" data-view="overview">overview</button>
+        <button class="admin-tab" type="button" data-view="work">work</button>
+        <button class="admin-tab" type="button" data-view="focus">focus + toolkit</button>
+        <button class="admin-tab" type="button" data-view="about">about + contact</button>
+        <button class="admin-tab" type="button" data-view="new">new project</button>
+        <button class="admin-tab" type="button" data-view="readme">README</button>
+        <button class="admin-tab" type="button" data-view="raw">raw JSON</button>
+      </nav>
+
+      <main class="admin-main" id="admin-main">
+        <div class="admin-content">
+          <section class="admin-view" data-admin-view="overview">
+            <header class="admin-view__head">
+              <span class="admin-kicker">profile</span>
+              <h2>Overview</h2>
+              <p>Identity, section headings, and the small terminal notes.</p>
+            </header>
+
+            <section class="admin-section">
+              <h3>Profile</h3>
+              <div class="admin-grid">
+                <label class="admin-field"><span>name</span><input type="text" data-path="profile.name"></label>
+                <label class="admin-field"><span>role</span><input type="text" data-path="profile.role"></label>
+                <label class="admin-field"><span>role parts <small>(comma-separated)</small></span><input type="text" data-path="profile.roleParts" data-list="roleParts"></label>
+                <label class="admin-field"><span>status</span><input type="text" data-path="profile.status"></label>
+              </div>
+              <label class="admin-field"><span>tagline</span><textarea data-path="profile.tagline" rows="2"></textarea></label>
+              <label class="admin-field"><span>lede / intro paragraph</span><textarea data-path="profile.lede" rows="3"></textarea></label>
+            </section>
+
+            <section class="admin-section">
+              <h3>Section headings</h3>
+              <div class="admin-grid">
+                <label class="admin-field"><span>work title</span><input type="text" data-path="sections.work.title"></label>
+                <label class="admin-field"><span>focus title</span><input type="text" data-path="sections.focus.title"></label>
+                <label class="admin-field"><span>toolkit title</span><input type="text" data-path="sections.toolkit.title"></label>
+                <label class="admin-field"><span>about title</span><input type="text" data-path="sections.about.title"></label>
+                <label class="admin-field"><span>contact title</span><input type="text" data-path="sections.contact.title"></label>
+              </div>
+              <label class="admin-field"><span>work intro</span><textarea data-path="sections.work.lede" rows="2"></textarea></label>
+              <label class="admin-field"><span>focus intro</span><textarea data-path="sections.focus.lede" rows="2"></textarea></label>
+              <label class="admin-field"><span>toolkit intro</span><textarea data-path="sections.toolkit.lede" rows="2"></textarea></label>
+              <label class="admin-field"><span>contact intro</span><textarea data-path="sections.contact.lede" rows="2"></textarea></label>
+            </section>
+
+            <section class="admin-section">
+              <h3>Terminal notes</h3>
+              <label class="admin-field"><span>response note</span><input type="text" data-path="notes.response"></label>
+              <label class="admin-field"><span>focus footer note</span><input type="text" data-path="notes.focus"></label>
+              <label class="admin-field"><span>end-of-session line</span><input type="text" data-path="notes.end"></label>
+            </section>
+          </section>
+
+          <section class="admin-view" data-admin-view="work" hidden>
+            <header class="admin-view__head">
+              <span class="admin-kicker">projects</span>
+              <h2>Work</h2>
+              <p>Each card is one project. Enable a case study to publish a full page at <code>work/case-study.html?slug=...</code>.</p>
+            </header>
+            <div class="admin-actions">
+              <button class="btn btn--ghost btn--small" type="button" data-add-work>+ add project</button>
+            </div>
+            <div data-work-editor></div>
+          </section>
+
+          <section class="admin-view" data-admin-view="focus" hidden>
+            <header class="admin-view__head">
+              <span class="admin-kicker">skills</span>
+              <h2>Focus + toolkit</h2>
+              <p>One row per line. Use <code>|</code> between the label and the values, and <code>·</code> between values.</p>
+            </header>
+            <section class="admin-section">
+              <h3>Focus</h3>
+              <p class="admin-hint">Example: <code>build | maintainable systems · clear boundaries</code>. Label <code>secure</code> gets the amber row.</p>
+              <textarea class="admin-lines" data-lines="focus" rows="7" spellcheck="false"></textarea>
+            </section>
+            <section class="admin-section">
+              <h3>Toolkit</h3>
+              <p class="admin-hint">Example: <code>languages | JavaScript · Python · C</code></p>
+              <textarea class="admin-lines" data-lines="toolkit" rows="8" spellcheck="false"></textarea>
+            </section>
+          </section>
+
+          <section class="admin-view" data-admin-view="about" hidden>
+            <header class="admin-view__head">
+              <span class="admin-kicker">identity</span>
+              <h2>About + contact</h2>
+              <p>The bio, principles, and contact rows.</p>
+            </header>
+            <section class="admin-section">
+              <h3>About</h3>
+              <label class="admin-field"><span>paragraphs <small>(blank line between)</small></span><textarea class="admin-lines" data-about-paragraphs rows="7"></textarea></label>
+              <label class="admin-field"><span>principles <small>(one per line)</small></span><textarea class="admin-lines" data-about-principles rows="5"></textarea></label>
+            </section>
+            <section class="admin-section">
+              <h3>Contact</h3>
+              <div class="admin-grid">
+                <label class="admin-field"><span>email</span><input type="email" data-path="contact.email"></label>
+                <label class="admin-field"><span>GitHub URL</span><input type="url" data-path="contact.github"></label>
+                <label class="admin-field"><span>GitHub label</span><input type="text" data-path="contact.githubLabel"></label>
+                <label class="admin-field"><span>status</span><input type="text" data-path="contact.status"></label>
+              </div>
+              <label class="admin-field"><span>extra links <small>(one per line: label | value | url)</small></span><textarea class="admin-lines" data-contact-links rows="4" spellcheck="false"></textarea></label>
+            </section>
+          </section>
+
+          <section class="admin-view" data-admin-view="new" hidden>
+            <header class="admin-view__head">
+              <span class="admin-kicker">publish</span>
+              <h2>New project</h2>
+              <p>Create a work item and an optional case-study post. It is added locally; click <strong>save to GitHub</strong> when ready.</p>
+            </header>
+            <form class="admin-form" data-new-project>
+              <div class="admin-grid">
+                <label class="admin-field"><span>title</span><input type="text" name="title" required></label>
+                <label class="admin-field"><span>slug <small>(optional)</small></span><input type="text" name="slug" placeholder="auto-from-title"></label>
+                <label class="admin-field"><span>category</span><select name="category"><option value="build">build</option><option value="secure">secure</option></select></label>
+                <label class="admin-field"><span>status</span><input type="text" name="status" placeholder="case study in progress"></label>
+                <label class="admin-field"><span>tags <small>(comma-separated)</small></span><input type="text" name="tags" placeholder="architecture, security"></label>
+                <label class="admin-field"><span>repository URL</span><input type="url" name="repoUrl" placeholder="https://github.com/..."></label>
+              </div>
+              <label class="admin-field"><span>work-list summary</span><textarea name="summary" rows="2"></textarea></label>
+
+              <section class="admin-section">
+                <label class="admin-check"><input type="checkbox" name="includeCaseStudy" checked> <span>publish a case-study page</span></label>
+                <div class="admin-grid">
+                  <label class="admin-field"><span>case-study summary</span><input type="text" name="studySummary"></label>
+                  <label class="admin-field"><span>role</span><input type="text" name="role"></label>
+                  <label class="admin-field"><span>timeline</span><input type="text" name="timeline"></label>
+                  <label class="admin-field"><span>stack</span><input type="text" name="stack"></label>
+                  <label class="admin-field"><span>case-study status</span><input type="text" name="studyStatus"></label>
+                </div>
+                <label class="admin-field">
+                  <span>case-study body <small>(## headings, blank lines, - bullets, &gt; callout)</small></span>
+                  <textarea class="admin-lines admin-lines--tall" name="body" rows="12" spellcheck="false">## Context
+Write the situation here.
+
+## Approach
+Write what you built and the tradeoffs.
+
+## Results
+Write what changed.</textarea>
+                </label>
+              </section>
+
+              <div class="admin-actions">
+                <button class="btn btn--primary" type="submit">add project</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="admin-view" data-admin-view="readme" hidden>
+            <header class="admin-view__head">
+              <span class="admin-kicker">github profile</span>
+              <h2>README.md</h2>
+              <p>Markdown shown on your GitHub profile. Saved directly to <code>main</code>.</p>
+            </header>
+            <div class="admin-actions">
+              <button class="btn btn--ghost btn--small" type="button" data-load-readme>load README</button>
+            </div>
+            <label class="admin-field">
+              <span>README.md</span>
+              <textarea class="admin-lines admin-lines--tall" data-readme rows="24" spellcheck="false" placeholder="Click “load README” to fetch the current file."></textarea>
+            </label>
+          </section>
+
+          <section class="admin-view" data-admin-view="raw" hidden>
+            <header class="admin-view__head">
+              <span class="admin-kicker">advanced</span>
+              <h2>Raw content.json</h2>
+              <p>Escape hatch for anything not covered by the forms. Apply before saving; invalid JSON is rejected.</p>
+            </header>
+            <label class="admin-field">
+              <span>content.json</span>
+              <textarea class="admin-lines admin-lines--tall" data-raw-json rows="24" spellcheck="false"></textarea>
+            </label>
+            <div class="admin-actions">
+              <button class="btn btn--primary btn--small" type="button" data-apply-json>apply JSON</button>
+              <button class="btn btn--ghost btn--small" type="button" data-load-json>load current</button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <footer class="admin-savebar" data-admin-savebar hidden>
+      <span class="admin-savebar__status" data-admin-status role="status" aria-live="polite"></span>
+      <button class="btn btn--ghost btn--small" type="button" data-admin-reload>reload</button>
+      <button class="btn btn--primary btn--small" type="button" data-admin-save disabled>save to GitHub</button>
+    </footer>
+  </div>
+
+  <noscript>
+    <p class="admin-noscript">This admin page requires JavaScript. Use the <code>content.json</code> file on GitHub instead.</p>
+  </noscript>
+
+  <script src="admin.js" defer></script>
+</body>
+</html>
