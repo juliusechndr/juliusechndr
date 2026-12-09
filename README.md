@@ -14,31 +14,6 @@ I build software — and think like the person trying to break it.
 
 </div>
 
----
-
-```console
-$ whoami
-julius e. chandra
-cybersecurity analyst & software engineer
-
-$ cat focus.txt
-building software that holds up under pressure.
-```
-
-My portfolio is a full-screen terminal workspace in the browser. It opens with a short ASCII boot intro, follows your system theme, and uses the command palette as navigation: type `work`, `about`, `contact`, or pick a suggestion. No menus, no window chrome — just the shell. Run `intro` in the composer to replay the boot sequence.
-
-<div align="center">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/portfolio-terminal.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/portfolio-powershell.png">
-  <img src="assets/portfolio-powershell.png" alt="The portfolio running as a full-screen terminal workspace" width="100%">
-</picture>
-
-<sub>PowerShell blue in light mode. Green terminal in dark mode.</sub>
-
-</div>
-
 ## What I'm focused on
 
 - **Secure by construction** — designing systems with clear trust boundaries, least privilege, and failure modes in mind.
