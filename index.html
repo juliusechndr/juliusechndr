@@ -71,7 +71,7 @@
   }
   </script>
 </head>
-<body>
+<body data-content-url="content.json">
   <a class="skip-link" href="#terminal-main">Skip to content</a>
 
   <div class="intro" data-intro hidden aria-hidden="true">
@@ -135,8 +135,8 @@
       <main class="pane" id="terminal-main" data-pane tabindex="-1">
         <div class="pane__inner">
           <header class="session-head" id="overview" data-section>
-            <h1>Julius E. Chandra</h1>
-            <div class="session-head__meta">
+            <h1 data-profile-name>Julius E. Chandra</h1>
+            <div class="session-head__meta" data-profile-meta>
               <span class="meta-item">cybersecurity analyst</span>
               <span class="meta-item">software engineer</span>
               <span class="meta-item"><span class="status-dot" aria-hidden="true"></span>open to work</span>
@@ -148,20 +148,20 @@
           </div>
 
           <div class="response">
-            <p class="response__lead">I build software — and think like the person trying to break it.</p>
-            <p>I work where engineering meets security: designing reliable systems, then stress-testing the assumptions they're built on.</p>
+            <p class="response__lead" data-profile-tagline>I build software — and think like the person trying to break it.</p>
+            <p data-profile-lede>I work where engineering meets security: designing reliable systems, then stress-testing the assumptions they're built on.</p>
             <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="#work">work</a><span class="muted">selected case studies</span></p>
             <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="#focus">focus</a><span class="muted">engineering and security practice</span></p>
             <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="#contact">contact</a><span class="muted">email and GitHub</span></p>
-            <p class="tool-line tool-line--note"><span class="tilde" aria-hidden="true">~</span>portfolio v1 — case studies in progress.</p>
+            <p class="tool-line tool-line--note"><span class="tilde" aria-hidden="true">~</span><span data-response-note>portfolio v1 — case studies in progress.</span></p>
           </div>
 
           <section class="chapter" id="work" data-section aria-labelledby="work-title">
-            <h2 id="work-title">Selected work</h2>
-            <p class="chapter__lede">Engineering and security case studies. The first write-ups are in progress; the code and experiments are on GitHub.</p>
+            <h2 id="work-title" data-section-title="work">Selected work</h2>
+            <p class="chapter__lede" data-section-lede="work">Engineering and security case studies. The first write-ups are in progress; the code and experiments are on GitHub.</p>
 
-            <!-- EDIT: replace these three items with your case studies. -->
-            <div class="work-list">
+            <!-- The work list is rendered from content.json. The items below are the no-JS fallback. -->
+            <div class="work-list" data-work-list>
               <article class="work-item">
                 <span class="work-item__arrow" aria-hidden="true">→</span>
                 <div class="work-item__body">
@@ -214,13 +214,13 @@
               </article>
             </div>
 
-            <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener">github.com/juliusechndr</a><span class="muted">code and experiments</span></p>
+            <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener" data-github-link>github.com/juliusechndr</a><span class="muted">code and experiments</span></p>
           </section>
 
           <section class="chapter" id="focus" data-section aria-labelledby="focus-title">
-            <h2 id="focus-title">Focus</h2>
-            <p class="chapter__lede">Two disciplines, one threat model. The overlap is the point: secure by construction, not by afterthought.</p>
-            <dl class="kv-list">
+            <h2 id="focus-title" data-section-title="focus">Focus</h2>
+            <p class="chapter__lede" data-section-lede="focus">Two disciplines, one threat model. The overlap is the point: secure by construction, not by afterthought.</p>
+            <dl class="kv-list" data-focus-list>
               <div class="kv-row">
                 <dt>build</dt>
                 <dd>Design maintainable systems with clear boundaries · work across the stack, from data models to interface · automate the parts that should not be manual.</dd>
@@ -230,13 +230,13 @@
                 <dd>Map attack surfaces and model threats · test assumptions and triage findings · harden systems and document the tradeoffs.</dd>
               </div>
             </dl>
-            <p class="tool-line tool-line--note"><span class="tilde" aria-hidden="true">~</span>build for failure. least privilege by default. document the tradeoffs.</p>
+            <p class="tool-line tool-line--note"><span class="tilde" aria-hidden="true">~</span><span data-focus-note>build for failure. least privilege by default. document the tradeoffs.</span></p>
           </section>
 
           <section class="chapter" id="toolkit" data-section aria-labelledby="toolkit-title">
-            <h2 id="toolkit-title">Toolkit</h2>
-            <p class="chapter__lede">Known languages and practices from the work so far. Tool-specific detail belongs in the case studies.</p>
-            <dl class="kv-list">
+            <h2 id="toolkit-title" data-section-title="toolkit">Toolkit</h2>
+            <p class="chapter__lede" data-section-lede="toolkit">Known languages and practices from the work so far. Tool-specific detail belongs in the case studies.</p>
+            <dl class="kv-list" data-toolkit-list>
               <div class="kv-row">
                 <dt>languages</dt>
                 <dd>JavaScript · Python · C · HTML/CSS</dd>
@@ -257,43 +257,44 @@
           </section>
 
           <section class="chapter" id="about" data-section aria-labelledby="about-title">
-            <h2 id="about-title">About</h2>
-            <p>I'm Julius, a cybersecurity analyst and software engineer. I like understanding how systems work, why they fail, and how to make them hold up under pressure. My work sits at the intersection of building and breaking: writing code, testing assumptions, and documenting what I learn.</p>
-            <p>This site is where I collect the case studies, experiments, and notes that do not fit in a résumé. The details are being added as the work is documented.</p>
-            <p class="principles-line"><span class="prompt-mark" aria-hidden="true">&gt;</span> build for failure · least privilege by default · document the tradeoffs · measure, then optimize.</p>
+            <h2 id="about-title" data-section-title="about">About</h2>
+            <div data-about-paragraphs>
+              <p>I'm Julius, a cybersecurity analyst and software engineer. I like understanding how systems work, why they fail, and how to make them hold up under pressure. My work sits at the intersection of building and breaking: writing code, testing assumptions, and documenting what I learn.</p>
+              <p>This site is where I collect the case studies, experiments, and notes that do not fit in a résumé. The details are being added as the work is documented.</p>
+            </div>
+            <p class="principles-line" data-about-principles><span class="prompt-mark" aria-hidden="true">&gt;</span> build for failure · least privilege by default · document the tradeoffs · measure, then optimize.</p>
           </section>
 
           <section class="chapter" id="contact" data-section aria-labelledby="contact-title">
-            <h2 id="contact-title">Contact</h2>
-            <p class="chapter__lede">Have a role, a project, or a problem worth picking apart? My inbox is open.</p>
+            <h2 id="contact-title" data-section-title="contact">Contact</h2>
+            <p class="chapter__lede" data-section-lede="contact">Have a role, a project, or a problem worth picking apart? My inbox is open.</p>
 
             <div class="contact-lines">
-              <!-- EDIT: replace the email address in the link, visible text, and data-copy-email. -->
               <div class="contact-line">
                 <span class="arrow" aria-hidden="true">→</span>
                 <span class="contact-line__key">email</span>
-                <a class="contact-line__value" href="mailto:hello@example.com">hello@example.com</a>
-                <button class="copy-btn" type="button" data-copy-email="hello@example.com" aria-label="Copy email address">[copy]</button>
+                <a class="contact-line__value" href="mailto:hello@example.com" data-contact-email-link>hello@example.com</a>
+                <button class="copy-btn" type="button" data-copy-email="hello@example.com" data-contact-copy aria-label="Copy email address">[copy]</button>
               </div>
               <div class="contact-line">
                 <span class="arrow" aria-hidden="true">→</span>
                 <span class="contact-line__key">github</span>
-                <a class="contact-line__value" href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener">github.com/juliusechndr</a>
+                <a class="contact-line__value" href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener" data-contact-github-link>github.com/juliusechndr</a>
                 <span class="contact-line__meta" aria-hidden="true">↗</span>
               </div>
               <div class="contact-line">
                 <span class="arrow" aria-hidden="true">→</span>
                 <span class="contact-line__key">status</span>
-                <span class="contact-line__value">open to work</span>
+                <span class="contact-line__value" data-contact-status>open to work</span>
                 <span class="contact-line__meta"><span class="status-dot" aria-hidden="true"></span>now</span>
               </div>
-              <!-- Add LinkedIn and résumé rows here when they are ready. -->
+              <div data-contact-links></div>
             </div>
 
             <p class="copy-status" role="status" aria-live="polite" data-copy-status></p>
           </section>
 
-          <p class="end-line">// end of session — build. break. harden.</p>
+          <p class="end-line" data-end-note>// end of session — build. break. harden.</p>
         </div>
       </main>
 
@@ -345,7 +346,7 @@
           <span class="statusbar__hint"><kbd>/</kbd> command</span>
           <span class="statusbar__hint statusbar__hint--desktop"><kbd>esc</kbd> clear</span>
           <span class="statusbar__hint statusbar__hint--mobile-hide"><kbd>ctrl</kbd>+<kbd>k</kbd> focus</span>
-          <a href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener">github ↗</a>
+          <a href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener" data-github-href>github ↗</a>
         </span>
       </footer>
     </div>

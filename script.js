@@ -687,4 +687,850 @@
       }
     });
   }
+
+  /* ---------- content-driven editing ---------- */
+
+  var contentUrl = document.body.dataset.contentUrl;
+
+  var slugify = function (value, fallback) {
+    var slug = String(value || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return slug || fallback;
+  };
+
+  var safeUrl = function (value) {
+    if (typeof value !== 'string') {
+      return '';
+    }
+
+    var trimmed = value.trim();
+
+    if (!trimmed) {
+      return '';
+    }
+
+    if (trimmed.charAt(0) === '#') {
+      return trimmed;
+    }
+
+    try {
+      var parsed = new URL(trimmed, window.location.href);
+
+      if (
+        parsed.protocol === 'http:' ||
+        parsed.protocol === 'https:' ||
+        parsed.protocol === 'mailto:'
+      ) {
+        return trimmed;
+      }
+    } catch (error) {
+      return '';
+    }
+
+    return '';
+  };
+
+  var setMeta = function (attribute, name, value) {
+    if (!value) {
+      return;
+    }
+
+    var meta = document.querySelector(
+      'meta[' + attribute + '="' + name + '"]'
+    );
+
+    if (meta) {
+      meta.setAttribute('content', value);
+    }
+  };
+
+  var setText = function (selector, value, allowEmpty) {
+    var node = document.querySelector(selector);
+
+    if (!node || typeof value !== 'string') {
+      return;
+    }
+
+    if (!allowEmpty && !value.trim()) {
+      return;
+    }
+
+    node.textContent = value;
+  };
+
+  var clearChildren = function (node) {
+    while (node.firstChild) {
+      node.removeChild(node.firstChild);
+    }
+  };
+
+  var make = function (tag, className, text) {
+    var node = document.createElement(tag);
+
+    if (className) {
+      node.className = className;
+    }
+
+    if (text !== undefined && text !== null) {
+      node.textContent = text;
+    }
+
+    return node;
+  };
+
+  var setNote = function (selector, value) {
+    var node = document.querySelector(selector);
+
+    if (!node) {
+      return;
+    }
+
+    var line = node.closest('.tool-line--note') || node;
+
+    if (value) {
+      node.textContent = value;
+      line.hidden = false;
+    } else {
+      node.textContent = '';
+      line.hidden = true;
+    }
+  };
+
+  var applyProfile = function (profile) {
+    profile = profile || {};
+
+    var name = profile.name || 'Julius E. Chandra';
+    var role = profile.role || 'Cybersecurity Analyst & Software Engineer';
+    var status = typeof profile.status === 'string' ? profile.status : '';
+    var tagline = typeof profile.tagline === 'string' ? profile.tagline : '';
+    var lede = typeof profile.lede === 'string' ? profile.lede : '';
+
+    setText('[data-profile-name]', name);
+    setText('.intro__name', name.toLowerCase());
+    setText('.intro__role', role.toLowerCase());
+    setText('[data-profile-tagline]', tagline);
+    setText('[data-profile-lede]', lede);
+
+    var meta = document.querySelector('[data-profile-meta]');
+
+    if (meta) {
+      clearChildren(meta);
+
+      var parts =
+        Array.isArray(profile.roleParts) && profile.roleParts.length
+          ? profile.roleParts
+          : [role];
+
+      parts.forEach(function (part) {
+        if (!part) {
+          return;
+        }
+
+        meta.appendChild(make('span', 'meta-item', String(part)));
+      });
+
+      if (status) {
+        var statusItem = make('span', 'meta-item');
+        var dot = make('span', 'status-dot');
+        dot.setAttribute('aria-hidden', 'true');
+        statusItem.appendChild(dot);
+        statusItem.appendChild(document.createTextNode(status));
+        meta.appendChild(statusItem);
+      }
+    }
+
+    var title = name + ' — ' + role;
+    document.title = title;
+    setMeta('property', 'og:title', title);
+    setMeta('name', 'twitter:title', title);
+    setMeta('property', 'og:site_name', name);
+    setMeta('name', 'author', name);
+
+    if (lede) {
+      setMeta('name', 'description', lede);
+    }
+
+    if (tagline) {
+      setMeta('property', 'og:description', tagline);
+      setMeta('name', 'twitter:description', tagline);
+    }
+  };
+
+  var applySections = function (sections) {
+    if (!sections || typeof sections !== 'object') {
+      return;
+    }
+
+    Object.keys(sections).forEach(function (key) {
+      var section = sections[key];
+
+      if (!section) {
+        return;
+      }
+
+      setText('[data-section-title="' + key + '"]', section.title);
+      setText('[data-section-lede="' + key + '"]', section.lede);
+    });
+  };
+
+  var applyNotes = function (notes) {
+    if (!notes || typeof notes !== 'object') {
+      return;
+    }
+
+    setNote('[data-response-note]', notes.response);
+    setNote('[data-focus-note]', notes.focus);
+
+    var end = document.querySelector('[data-end-note]');
+
+    if (end) {
+      if (notes.end) {
+        end.textContent = notes.end;
+        end.hidden = false;
+      } else {
+        end.hidden = true;
+      }
+    }
+  };
+
+  var renderWork = function (items) {
+    var list = document.querySelector('[data-work-list]');
+
+    if (!list) {
+      return;
+    }
+
+    clearChildren(list);
+
+    if (!Array.isArray(items) || !items.length) {
+      list.appendChild(
+        make('p', 'chapter__lede', 'No case studies published yet.')
+      );
+      return;
+    }
+
+    items.forEach(function (item, index) {
+      if (!item || !item.title) {
+        return;
+      }
+
+      var category = item.category === 'secure' ? 'secure' : 'build';
+      var card = make('article', 'work-item');
+      card.dataset.category = category;
+
+      var arrow = make('span', 'work-item__arrow', '→');
+      arrow.setAttribute('aria-hidden', 'true');
+
+      var body = make('div', 'work-item__body');
+      var head = make('div', 'work-item__head');
+
+      head.appendChild(
+        make('span', 'work-item__index', String(index + 1).padStart(2, '0'))
+      );
+      head.appendChild(make('h3', null, item.title));
+      head.appendChild(
+        make(
+          'span',
+          'tag tag--' + category,
+          category === 'secure' ? '[secure]' : '[build]'
+        )
+      );
+
+      body.appendChild(head);
+
+      if (item.summary) {
+        body.appendChild(make('p', 'work-item__desc', item.summary));
+      }
+
+      var meta = make('div', 'work-item__meta');
+
+      if (Array.isArray(item.tags) && item.tags.length) {
+        meta.appendChild(make('span', null, item.tags.join(' · ')));
+      }
+
+      if (item.status) {
+        meta.appendChild(make('span', 'work-item__status', item.status));
+      }
+
+      var link = null;
+
+      if (item.caseStudy) {
+        var studySlug =
+          item.slug || slugify(item.title, 'case-study');
+        link = make('a', 'work-item__link', 'read case study →');
+        link.href =
+          'work/case-study.html?slug=' + encodeURIComponent(studySlug);
+      } else if (item.caseStudyUrl) {
+        var caseUrl = safeUrl(item.caseStudyUrl);
+
+        if (caseUrl) {
+          link = make('a', 'work-item__link', 'read case study →');
+          link.href = caseUrl;
+
+          if (/^https?:/i.test(caseUrl)) {
+            link.target = '_blank';
+            link.rel = 'noreferrer noopener';
+          }
+        }
+      } else if (item.repoUrl) {
+        var repoUrl = safeUrl(item.repoUrl);
+
+        if (repoUrl) {
+          link = make('a', 'work-item__link', 'github ↗');
+          link.href = repoUrl;
+
+          if (/^https?:/i.test(repoUrl)) {
+            link.target = '_blank';
+            link.rel = 'noreferrer noopener';
+          }
+        }
+      }
+
+      if (link) {
+        meta.appendChild(link);
+      }
+
+      body.appendChild(meta);
+      card.appendChild(arrow);
+      card.appendChild(body);
+      list.appendChild(card);
+    });
+  };
+
+  var renderFocus = function (items) {
+    var list = document.querySelector('[data-focus-list]');
+
+    if (!list || !Array.isArray(items)) {
+      return;
+    }
+
+    clearChildren(list);
+
+    items.forEach(function (item) {
+      if (!item || !item.label) {
+        return;
+      }
+
+      var row = make(
+        'div',
+        'kv-row' + (item.secure ? ' kv-row--secure' : '')
+      );
+      row.appendChild(make('dt', null, item.label));
+
+      var text = Array.isArray(item.items)
+        ? item.items.join(' · ')
+        : item.text || '';
+
+      row.appendChild(make('dd', null, text));
+      list.appendChild(row);
+    });
+  };
+
+  var renderToolkit = function (items) {
+    var list = document.querySelector('[data-toolkit-list]');
+
+    if (!list || !Array.isArray(items)) {
+      return;
+    }
+
+    clearChildren(list);
+
+    items.forEach(function (item) {
+      if (!item || !item.label) {
+        return;
+      }
+
+      var row = make('div', 'kv-row');
+      row.appendChild(make('dt', null, item.label));
+      row.appendChild(
+        make(
+          'dd',
+          null,
+          Array.isArray(item.values)
+            ? item.values.join(' · ')
+            : String(item.values || '')
+        )
+      );
+      list.appendChild(row);
+    });
+  };
+
+  var renderAbout = function (about) {
+    if (!about || typeof about !== 'object') {
+      return;
+    }
+
+    var paragraphs = document.querySelector('[data-about-paragraphs]');
+
+    if (paragraphs && Array.isArray(about.paragraphs)) {
+      clearChildren(paragraphs);
+
+      about.paragraphs.forEach(function (text) {
+        if (text) {
+          paragraphs.appendChild(make('p', null, text));
+        }
+      });
+    }
+
+    var principles = document.querySelector('[data-about-principles]');
+
+    if (principles && Array.isArray(about.principles)) {
+      clearChildren(principles);
+
+      var mark = make('span', 'prompt-mark', '>');
+      mark.setAttribute('aria-hidden', 'true');
+      principles.appendChild(mark);
+
+      var line = about.principles.filter(Boolean).join(' · ');
+
+      if (line && !/[.!?]$/.test(line)) {
+        line += '.';
+      }
+
+      principles.appendChild(document.createTextNode(' ' + line));
+      principles.hidden = !line;
+    }
+  };
+
+  var applyContact = function (contact, profile) {
+    contact = contact || {};
+
+    var email =
+      typeof contact.email === 'string' ? contact.email.trim() : '';
+    var github = safeUrl(contact.github);
+    var githubLabel =
+      contact.githubLabel ||
+      (github
+        ? github.replace(/^https?:\/\//i, '').replace(/\/$/, '')
+        : '');
+    var status =
+      contact.status || (profile && profile.status) || '';
+
+    var emailLink = document.querySelector('[data-contact-email-link]');
+    var copyButton = document.querySelector('[data-contact-copy]');
+
+    if (emailLink) {
+      if (email) {
+        emailLink.href = 'mailto:' + email;
+        emailLink.textContent = email;
+      } else {
+        emailLink.textContent = 'add email';
+        emailLink.removeAttribute('href');
+      }
+    }
+
+    if (copyButton) {
+      if (email) {
+        copyButton.dataset.copyEmail = email;
+        copyButton.hidden = false;
+      } else {
+        copyButton.hidden = true;
+      }
+    }
+
+    var githubLink = document.querySelector('[data-contact-github-link]');
+
+    if (githubLink) {
+      if (github) {
+        githubLink.href = github;
+        githubLink.textContent = githubLabel;
+        githubLink.target = '_blank';
+        githubLink.rel = 'noreferrer noopener';
+      } else {
+        githubLink.textContent = 'add github';
+        githubLink.removeAttribute('href');
+        githubLink.removeAttribute('target');
+        githubLink.removeAttribute('rel');
+      }
+    }
+
+    document.querySelectorAll('[data-github-link]').forEach(function (link) {
+      if (github) {
+        link.href = github;
+        link.textContent = githubLabel;
+        link.target = '_blank';
+        link.rel = 'noreferrer noopener';
+      }
+    });
+
+    document.querySelectorAll('[data-github-href]').forEach(function (link) {
+      if (github) {
+        link.href = github;
+        link.target = '_blank';
+        link.rel = 'noreferrer noopener';
+      }
+    });
+
+    var statusEl = document.querySelector('[data-contact-status]');
+
+    if (statusEl) {
+      var row = statusEl.closest('.contact-line');
+
+      if (status) {
+        statusEl.textContent = status;
+
+        if (row) {
+          row.hidden = false;
+        }
+      } else if (row) {
+        row.hidden = true;
+      }
+    }
+
+    var extra = document.querySelector('[data-contact-links]');
+
+    if (extra) {
+      clearChildren(extra);
+
+      (Array.isArray(contact.links) ? contact.links : []).forEach(
+        function (link) {
+          if (!link || !link.url) {
+            return;
+          }
+
+          var url = safeUrl(link.url);
+
+          if (!url) {
+            return;
+          }
+
+          var extraRow = make('div', 'contact-line');
+          var arrow = make('span', 'arrow', '→');
+          arrow.setAttribute('aria-hidden', 'true');
+          extraRow.appendChild(arrow);
+          extraRow.appendChild(
+            make('span', 'contact-line__key', link.label || 'link')
+          );
+
+          var anchor = make(
+            'a',
+            'contact-line__value',
+            link.value || link.url
+          );
+          anchor.href = url;
+
+          if (/^https?:/i.test(url)) {
+            anchor.target = '_blank';
+            anchor.rel = 'noreferrer noopener';
+          }
+
+          extraRow.appendChild(anchor);
+
+          var extraMeta = make(
+            'span',
+            'contact-line__meta',
+            /^https?:/i.test(url) ? '↗' : ''
+          );
+          extraMeta.setAttribute('aria-hidden', 'true');
+          extraRow.appendChild(extraMeta);
+          extra.appendChild(extraRow);
+        }
+      );
+    }
+  };
+
+  var applySiteContent = function (content) {
+    if (!content || typeof content !== 'object') {
+      return;
+    }
+
+    applyProfile(content.profile);
+    applySections(content.sections);
+    applyNotes(content.notes);
+    renderWork(content.work);
+    renderFocus(content.focus);
+    renderToolkit(content.toolkit);
+    renderAbout(content.about);
+    applyContact(content.contact, content.profile);
+  };
+
+  var renderCaseStudyMessage = function (
+    title,
+    message,
+    item,
+    profileName
+  ) {
+    var container = document.querySelector('[data-case-study]');
+
+    if (!container) {
+      return;
+    }
+
+    clearChildren(container);
+
+    var head = make('header', 'doc-head');
+    head.appendChild(make('h1', null, title));
+
+    if (message) {
+      head.appendChild(make('p', 'doc-head__summary', message));
+    }
+
+    container.appendChild(head);
+
+    var nav = make('nav', 'doc-nav');
+    nav.setAttribute('aria-label', 'Case study navigation');
+
+    var back = make('a', null, '← back to selected work');
+    back.href = '../index.html#work';
+    nav.appendChild(back);
+
+    var contact = make('a', null, 'discuss a project →');
+    contact.href = '../index.html#contact';
+    nav.appendChild(contact);
+
+    container.appendChild(nav);
+    document.title =
+      title + ' — ' + (profileName || 'Julius E. Chandra');
+
+    var file = document.querySelector('[data-case-file]');
+
+    if (file) {
+      file.textContent =
+        (item && item.slug ? item.slug : 'case-study') + '.md';
+    }
+  };
+
+  var applyCaseStudy = function (content) {
+    var container = document.querySelector('[data-case-study]');
+
+    if (!container) {
+      return;
+    }
+
+    var profile = content.profile || {};
+    var profileName = profile.name || 'Julius E. Chandra';
+    var params = new URLSearchParams(window.location.search);
+    var requestedSlug = params.get('slug') || '';
+    var items = Array.isArray(content.work) ? content.work : [];
+    var item = null;
+
+    items.forEach(function (entry) {
+      if (
+        !item &&
+        entry &&
+        ((entry.slug && entry.slug === requestedSlug) ||
+          slugify(entry.title, '') === requestedSlug)
+      ) {
+        item = entry;
+      }
+    });
+
+    if (!item) {
+      renderCaseStudyMessage(
+        'Case study not found',
+        'This case study does not exist yet. Head back to selected work to see what is available.',
+        null,
+        profileName
+      );
+      return;
+    }
+
+    var study = item.caseStudy;
+
+    if (!study || typeof study !== 'object') {
+      renderCaseStudyMessage(
+        item.title || 'Case study in progress',
+        item.summary || 'The write-up is being prepared.',
+        item,
+        profileName
+      );
+      return;
+    }
+
+    var title = item.title || 'Case study';
+    var summary = study.summary || item.summary || '';
+    var sections = Array.isArray(study.sections)
+      ? study.sections
+      : [];
+    var sectionIds = sections.map(function (section, index) {
+      return section.id
+        ? slugify(section.id, 'section-' + (index + 1))
+        : slugify(section.title, 'section-' + (index + 1));
+    });
+
+    var meta = make('dl', 'doc-meta');
+
+    [
+      ['role', study.role],
+      ['timeline', study.timeline],
+      ['stack', study.stack],
+      ['status', study.status || item.status]
+    ].forEach(function (pair) {
+      var wrap = make('div');
+      wrap.appendChild(make('dt', null, pair[0]));
+      wrap.appendChild(make('dd', null, pair[1] || '—'));
+      meta.appendChild(wrap);
+    });
+
+    var toc = make('div', 'doc-toc');
+    toc.appendChild(make('span', 'doc-toc__label', '~ contents'));
+
+    sections.forEach(function (section, index) {
+      var link = make(
+        'a',
+        null,
+        section.title || 'section ' + (index + 1)
+      );
+      link.href = '#' + sectionIds[index];
+      toc.appendChild(link);
+    });
+
+    clearChildren(container);
+
+    var head = make('header', 'doc-head');
+    head.appendChild(make('h1', null, title));
+
+    if (summary) {
+      head.appendChild(make('p', 'doc-head__summary', summary));
+    }
+
+    head.appendChild(meta);
+
+    if (Array.isArray(study.links) && study.links.length) {
+      var linksLine = make('p', 'tool-line');
+
+      study.links.forEach(function (link) {
+        if (!link || !link.url) {
+          return;
+        }
+
+        var url = safeUrl(link.url);
+
+        if (!url) {
+          return;
+        }
+
+        var arrow = make('span', 'arrow', '→');
+        arrow.setAttribute('aria-hidden', 'true');
+        linksLine.appendChild(arrow);
+
+        var anchor = make('a', null, link.label || link.url);
+        anchor.href = url;
+
+        if (/^https?:/i.test(url)) {
+          anchor.target = '_blank';
+          anchor.rel = 'noreferrer noopener';
+        }
+
+        linksLine.appendChild(anchor);
+      });
+
+      if (linksLine.children.length) {
+        head.appendChild(linksLine);
+      }
+    }
+
+    if (sections.length) {
+      head.appendChild(toc);
+    }
+
+    container.appendChild(head);
+
+    sections.forEach(function (section, index) {
+      var block = make('section', 'chapter');
+      block.id = sectionIds[index];
+      block.appendChild(
+        make('h2', null, section.title || 'Section ' + (index + 1))
+      );
+
+      (Array.isArray(section.paragraphs)
+        ? section.paragraphs
+        : []
+      ).forEach(function (text) {
+        if (text) {
+          block.appendChild(make('p', null, text));
+        }
+      });
+
+      if (Array.isArray(section.bullets) && section.bullets.length) {
+        var list = make('ul');
+
+        section.bullets.forEach(function (text) {
+          if (text) {
+            list.appendChild(make('li', null, text));
+          }
+        });
+
+        block.appendChild(list);
+      }
+
+      if (section.callout) {
+        var callout = make('div', 'callout');
+        callout.appendChild(make('p', null, section.callout));
+        block.appendChild(callout);
+      }
+
+      container.appendChild(block);
+    });
+
+    if (!sections.length) {
+      container.appendChild(
+        make('p', 'chapter__lede', 'The write-up is being prepared.')
+      );
+    }
+
+    var nav = make('nav', 'doc-nav');
+    nav.setAttribute('aria-label', 'Case study navigation');
+
+    var back = make('a', null, '← back to selected work');
+    back.href = '../index.html#work';
+    nav.appendChild(back);
+
+    var contact = make('a', null, 'discuss this project →');
+    contact.href = '../index.html#contact';
+    nav.appendChild(contact);
+
+    container.appendChild(nav);
+
+    document.title = title + ' — ' + profileName;
+
+    if (summary) {
+      setMeta('name', 'description', summary);
+    }
+
+    setMeta('property', 'og:title', title + ' — ' + profileName);
+
+    if (summary) {
+      setMeta('property', 'og:description', summary);
+    }
+
+    var file = document.querySelector('[data-case-file]');
+
+    if (file) {
+      file.textContent =
+        (item.slug || slugify(item.title, 'case-study')) + '.md';
+    }
+  };
+
+  if (contentUrl) {
+    fetch(contentUrl, { cache: 'no-cache' })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error('Content request failed');
+        }
+
+        return response.json();
+      })
+      .then(function (content) {
+        if (document.querySelector('[data-work-list]')) {
+          applySiteContent(content);
+        }
+
+        if (document.querySelector('[data-case-study]')) {
+          applyCaseStudy(content);
+        }
+      })
+      .catch(function () {
+        if (document.querySelector('[data-case-study]')) {
+          renderCaseStudyMessage(
+            'Case study unavailable',
+            'The case study could not be loaded right now. Please try again shortly.',
+            null,
+            'Julius E. Chandra'
+          );
+        }
+      });
+  }
 })();
