@@ -52,6 +52,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="edit.css">
 
   <script>
     document.documentElement.classList.add('js');
@@ -105,13 +106,14 @@
       if (!intro) return;
       var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var force = new URLSearchParams(window.location.search).get('intro') === '1';
+      var editMode = new URLSearchParams(window.location.search).get('edit') === '1';
       var seen = false;
       try {
         seen = window.sessionStorage.getItem('jcIntroSeen') === '1';
       } catch (error) {
         seen = false;
       }
-      if (reduced || (seen && !force)) return;
+      if (reduced || editMode || (seen && !force)) return;
       intro.hidden = false;
       intro.classList.add('is-playing');
       try {
@@ -348,10 +350,17 @@
           <span class="statusbar__hint statusbar__hint--mobile-hide"><kbd>ctrl</kbd>+<kbd>k</kbd> focus</span>
           <a href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener" data-github-href>github ↗</a>
         </span>
+        <span class="statusbar__edit" data-editbar hidden>
+          <span class="statusbar__edit-state" data-edit-state>editing</span>
+          <button class="edit-button" type="button" data-edit-discard>discard</button>
+          <button class="edit-button edit-button--primary" type="button" data-edit-save disabled>save</button>
+          <button class="edit-button" type="button" data-edit-exit>exit</button>
+        </span>
       </footer>
     </div>
   </div>
 
   <script src="script.js" defer></script>
+  <script src="edit.js" defer></script>
 </body>
 </html>

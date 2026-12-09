@@ -691,6 +691,8 @@
   /* ---------- content-driven editing ---------- */
 
   var contentUrl = document.body.dataset.contentUrl;
+  var editRequested =
+    new URLSearchParams(window.location.search).get('edit') === '1';
 
   var slugify = function (value, fallback) {
     var slug = String(value || '')
@@ -760,6 +762,26 @@
     node.textContent = value;
   };
 
+  var markEdit = function (node, path, kind) {
+    if (!node || !path) {
+      return node;
+    }
+
+    node.setAttribute('data-edit', path);
+
+    if (kind) {
+      node.setAttribute('data-edit-kind', kind);
+    }
+
+    return node;
+  };
+
+  var markEmpty = function (node, isEmpty) {
+    if (node) {
+      node.hidden = Boolean(isEmpty);
+    }
+  };
+
   var clearChildren = function (node) {
     while (node.firstChild) {
       node.removeChild(node.firstChild);
@@ -813,6 +835,13 @@
     setText('[data-profile-tagline]', tagline);
     setText('[data-profile-lede]', lede);
 
+    markEdit(document.querySelector('[data-profile-name]'), 'profile.name');
+    markEdit(
+      document.querySelector('[data-profile-tagline]'),
+      'profile.tagline'
+    );
+    markEdit(document.querySelector('[data-profile-lede]'), 'profile.lede');
+
     var meta = document.querySelector('[data-profile-meta]');
 
     if (meta) {
@@ -823,22 +852,26 @@
           ? profile.roleParts
           : [role];
 
-      parts.forEach(function (part) {
+      parts.forEach(function (part, index) {
         if (!part) {
           return;
         }
 
-        meta.appendChild(make('span', 'meta-item', String(part)));
+        var partNode = make('span', 'meta-item', String(part));
+        markEdit(partNode, 'profile.roleParts.' + index);
+        meta.appendChild(partNode);
       });
 
-      if (status) {
-        var statusItem = make('span', 'meta-item');
-        var dot = make('span', 'status-dot');
-        dot.setAttribute('aria-hidden', 'true');
-        statusItem.appendChild(dot);
-        statusItem.appendChild(document.createTextNode(status));
-        meta.appendChild(statusItem);
-      }
+      var statusItem = make('span', 'meta-item');
+      var dot = make('span', 'status-dot');
+      dot.setAttribute('aria-hidden', 'true');
+      statusItem.appendChild(dot);
+
+      var statusText = make('span', null, status);
+      markEdit(statusText, 'profile.status');
+      statusItem.appendChild(statusText);
+      statusItem.hidden = !status;
+      meta.appendChild(statusItem);
     }
 
     var title = name + ' — ' + role;
@@ -870,8 +903,17 @@
         return;
       }
 
+      var titleNode = document.querySelector(
+        '[data-section-title="' + key + '"]'
+      );
+      var ledeNode = document.querySelector(
+        '[data-section-lede="' + key + '"]'
+      );
+
       setText('[data-section-title="' + key + '"]', section.title);
       setText('[data-section-lede="' + key + '"]', section.lede);
+      markEdit(titleNode, 'sections.' + key + '.title');
+      markEdit(ledeNode, 'sections.' + key + '.lede');
     });
   };
 
@@ -883,7 +925,14 @@
     setNote('[data-response-note]', notes.response);
     setNote('[data-focus-note]', notes.focus);
 
+    markEdit(
+      document.querySelector('[data-response-note]'),
+      'notes.response'
+    );
+    markEdit(document.querySelector('[data-focus-note]'), 'notes.focus');
+
     var end = document.querySelector('[data-end-note]');
+    markEdit(end, 'notes.end');
 
     if (end) {
       if (notes.end) {
@@ -919,6 +968,9 @@
       var category = item.category === 'secure' ? 'secure' : 'build';
       var card = make('article', 'work-item');
       card.dataset.category = category;
+      card.dataset.workIndex = String(index);
+      card.setAttribute('data-edit-row', 'work');
+      card.setAttribute('data-edit-index', String(index));
 
       var arrow = make('span', 'work-item__arrow', '→');
       arrow.setAttribute('aria-hidden', 'true');
@@ -929,30 +981,41 @@
       head.appendChild(
         make('span', 'work-item__index', String(index + 1).padStart(2, '0'))
       );
-      head.appendChild(make('h3', null, item.title));
-      head.appendChild(
-        make(
-          'span',
-          'tag tag--' + category,
-          category === 'secure' ? '[secure]' : '[build]'
-        )
+
+      var title = make('h3', null, item.title);
+      markEdit(title, 'work.' + index + '.title');
+      head.appendChild(title);
+
+      var categoryTag = make(
+        'span',
+        'tag tag--' + category,
+        category === 'secure' ? '[secure]' : '[build]'
       );
+      categoryTag.setAttribute('data-edit-category', String(index));
+      categoryTag.setAttribute('title', 'Switch build / secure');
+      head.appendChild(categoryTag);
 
       body.appendChild(head);
 
-      if (item.summary) {
-        body.appendChild(make('p', 'work-item__desc', item.summary));
-      }
+      var summary = make('p', 'work-item__desc', item.summary || '');
+      markEdit(summary, 'work.' + index + '.summary');
+      summary.setAttribute('data-edit-placeholder', 'add a summary');
+      summary.hidden = !item.summary;
+      body.appendChild(summary);
 
       var meta = make('div', 'work-item__meta');
+      var tagsText = Array.isArray(item.tags) ? item.tags.join(' · ') : '';
+      var tags = make('span', null, tagsText);
+      markEdit(tags, 'work.' + index + '.tags', 'list');
+      tags.setAttribute('data-edit-placeholder', 'add tags');
+      tags.hidden = !tagsText;
+      meta.appendChild(tags);
 
-      if (Array.isArray(item.tags) && item.tags.length) {
-        meta.appendChild(make('span', null, item.tags.join(' · ')));
-      }
-
-      if (item.status) {
-        meta.appendChild(make('span', 'work-item__status', item.status));
-      }
+      var status = make('span', 'work-item__status', item.status || '');
+      markEdit(status, 'work.' + index + '.status');
+      status.setAttribute('data-edit-placeholder', 'add a status');
+      status.hidden = !item.status;
+      meta.appendChild(status);
 
       var link = null;
 
@@ -961,7 +1024,9 @@
           item.slug || slugify(item.title, 'case-study');
         link = make('a', 'work-item__link', 'read case study →');
         link.href =
-          'work/case-study.html?slug=' + encodeURIComponent(studySlug);
+          'work/case-study.html?slug=' +
+          encodeURIComponent(studySlug) +
+          (editRequested ? '&edit=1' : '');
       } else if (item.caseStudyUrl) {
         var caseUrl = safeUrl(item.caseStudyUrl);
 
@@ -989,6 +1054,7 @@
       }
 
       if (link) {
+        link.setAttribute('data-work-link', String(index));
         meta.appendChild(link);
       }
 
@@ -1008,7 +1074,7 @@
 
     clearChildren(list);
 
-    items.forEach(function (item) {
+    items.forEach(function (item, index) {
       if (!item || !item.label) {
         return;
       }
@@ -1017,13 +1083,20 @@
         'div',
         'kv-row' + (item.secure ? ' kv-row--secure' : '')
       );
-      row.appendChild(make('dt', null, item.label));
+      row.setAttribute('data-edit-row', 'focus');
+      row.setAttribute('data-edit-index', String(index));
+
+      var label = make('dt', null, item.label);
+      markEdit(label, 'focus.' + index + '.label');
+      row.appendChild(label);
 
       var text = Array.isArray(item.items)
         ? item.items.join(' · ')
         : item.text || '';
-
-      row.appendChild(make('dd', null, text));
+      var values = make('dd', null, text);
+      markEdit(values, 'focus.' + index + '.items', 'list');
+      values.setAttribute('data-edit-placeholder', 'add focus items');
+      row.appendChild(values);
       list.appendChild(row);
     });
   };
@@ -1037,22 +1110,29 @@
 
     clearChildren(list);
 
-    items.forEach(function (item) {
+    items.forEach(function (item, index) {
       if (!item || !item.label) {
         return;
       }
 
       var row = make('div', 'kv-row');
-      row.appendChild(make('dt', null, item.label));
-      row.appendChild(
-        make(
-          'dd',
-          null,
-          Array.isArray(item.values)
-            ? item.values.join(' · ')
-            : String(item.values || '')
-        )
+      row.setAttribute('data-edit-row', 'toolkit');
+      row.setAttribute('data-edit-index', String(index));
+
+      var label = make('dt', null, item.label);
+      markEdit(label, 'toolkit.' + index + '.label');
+      row.appendChild(label);
+
+      var values = make(
+        'dd',
+        null,
+        Array.isArray(item.values)
+          ? item.values.join(' · ')
+          : String(item.values || '')
       );
+      markEdit(values, 'toolkit.' + index + '.values', 'list');
+      values.setAttribute('data-edit-placeholder', 'add tools');
+      row.appendChild(values);
       list.appendChild(row);
     });
   };
@@ -1067,10 +1147,15 @@
     if (paragraphs && Array.isArray(about.paragraphs)) {
       clearChildren(paragraphs);
 
-      about.paragraphs.forEach(function (text) {
-        if (text) {
-          paragraphs.appendChild(make('p', null, text));
-        }
+      about.paragraphs.forEach(function (text, index) {
+        var paragraph = make('p', null, text || '');
+        markEdit(paragraph, 'about.paragraphs.' + index);
+        paragraph.setAttribute(
+          'data-edit-placeholder',
+          'write a paragraph'
+        );
+        paragraph.hidden = !text;
+        paragraphs.appendChild(paragraph);
       });
     }
 
@@ -1089,7 +1174,13 @@
         line += '.';
       }
 
-      principles.appendChild(document.createTextNode(' ' + line));
+      var principleText = make('span', null, ' ' + line);
+      markEdit(principleText, 'about.principles', 'list');
+      principleText.setAttribute(
+        'data-edit-placeholder',
+        'add principles'
+      );
+      principles.appendChild(principleText);
       principles.hidden = !line;
     }
   };
@@ -1119,6 +1210,9 @@
         emailLink.textContent = 'add email';
         emailLink.removeAttribute('href');
       }
+
+      markEdit(emailLink, 'contact.email', 'email');
+      emailLink.setAttribute('data-edit-placeholder', 'add email');
     }
 
     if (copyButton) {
@@ -1144,6 +1238,10 @@
         githubLink.removeAttribute('target');
         githubLink.removeAttribute('rel');
       }
+
+      markEdit(githubLink, 'contact.githubLabel');
+      githubLink.setAttribute('data-edit-link', 'contact.github');
+      githubLink.setAttribute('data-edit-placeholder', 'add github');
     }
 
     document.querySelectorAll('[data-github-link]').forEach(function (link) {
@@ -1177,6 +1275,9 @@
       } else if (row) {
         row.hidden = true;
       }
+
+      markEdit(statusEl, 'contact.status');
+      statusEl.setAttribute('data-edit-placeholder', 'add status');
     }
 
     var extra = document.querySelector('[data-contact-links]');
@@ -1185,7 +1286,7 @@
       clearChildren(extra);
 
       (Array.isArray(contact.links) ? contact.links : []).forEach(
-        function (link) {
+        function (link, index) {
           if (!link || !link.url) {
             return;
           }
@@ -1197,12 +1298,20 @@
           }
 
           var extraRow = make('div', 'contact-line');
+          extraRow.setAttribute('data-edit-row', 'contactLinks');
+          extraRow.setAttribute('data-edit-index', String(index));
+
           var arrow = make('span', 'arrow', '→');
           arrow.setAttribute('aria-hidden', 'true');
           extraRow.appendChild(arrow);
-          extraRow.appendChild(
-            make('span', 'contact-line__key', link.label || 'link')
+
+          var label = make(
+            'span',
+            'contact-line__key',
+            link.label || 'link'
           );
+          markEdit(label, 'contact.links.' + index + '.label');
+          extraRow.appendChild(label);
 
           var anchor = make(
             'a',
@@ -1210,6 +1319,11 @@
             link.value || link.url
           );
           anchor.href = url;
+          markEdit(anchor, 'contact.links.' + index + '.value');
+          anchor.setAttribute(
+            'data-edit-link',
+            'contact.links.' + index + '.url'
+          );
 
           if (/^https?:/i.test(url)) {
             anchor.target = '_blank';
@@ -1344,6 +1458,7 @@
     var sections = Array.isArray(study.sections)
       ? study.sections
       : [];
+    var workIndex = items.indexOf(item);
     var sectionIds = sections.map(function (section, index) {
       return section.id
         ? slugify(section.id, 'section-' + (index + 1))
@@ -1353,14 +1468,21 @@
     var meta = make('dl', 'doc-meta');
 
     [
-      ['role', study.role],
-      ['timeline', study.timeline],
-      ['stack', study.stack],
-      ['status', study.status || item.status]
+      ['role', 'role', study.role],
+      ['timeline', 'timeline', study.timeline],
+      ['stack', 'stack', study.stack],
+      ['status', 'status', study.status || item.status]
     ].forEach(function (pair) {
       var wrap = make('div');
       wrap.appendChild(make('dt', null, pair[0]));
-      wrap.appendChild(make('dd', null, pair[1] || '—'));
+      var value = pair[2] || '';
+      var dd = make('dd', null, value || (editRequested ? '' : '—'));
+      markEdit(
+        dd,
+        'work.' + workIndex + '.caseStudy.' + pair[1]
+      );
+      dd.setAttribute('data-edit-placeholder', 'add ' + pair[0]);
+      wrap.appendChild(dd);
       meta.appendChild(wrap);
     });
 
@@ -1380,44 +1502,87 @@
     clearChildren(container);
 
     var head = make('header', 'doc-head');
-    head.appendChild(make('h1', null, title));
+    var caseTitle = make('h1', null, title);
+    markEdit(caseTitle, 'work.' + workIndex + '.title');
+    head.appendChild(caseTitle);
 
-    if (summary) {
-      head.appendChild(make('p', 'doc-head__summary', summary));
+    if (summary || editRequested) {
+      var caseSummary = make(
+        'p',
+        'doc-head__summary',
+        summary || ''
+      );
+      markEdit(
+        caseSummary,
+        'work.' + workIndex + '.caseStudy.summary'
+      );
+      caseSummary.setAttribute(
+        'data-edit-placeholder',
+        'add a case-study summary'
+      );
+      caseSummary.hidden = !summary;
+      head.appendChild(caseSummary);
     }
 
     head.appendChild(meta);
 
-    if (Array.isArray(study.links) && study.links.length) {
-      var linksLine = make('p', 'tool-line');
+    var linksLine = null;
 
-      study.links.forEach(function (link) {
-        if (!link || !link.url) {
-          return;
+    if (
+      (Array.isArray(study.links) && study.links.length) ||
+      editRequested
+    ) {
+      linksLine = make('p', 'tool-line');
+      linksLine.setAttribute(
+        'data-edit-case-links',
+        String(workIndex)
+      );
+
+      (Array.isArray(study.links) ? study.links : []).forEach(
+        function (link, linkIndex) {
+          if (!link || !link.url) {
+            return;
+          }
+
+          var url = safeUrl(link.url);
+
+          if (!url) {
+            return;
+          }
+
+          var arrow = make('span', 'arrow', '→');
+          arrow.setAttribute('aria-hidden', 'true');
+          linksLine.appendChild(arrow);
+
+          var anchor = make('a', null, link.label || link.url);
+          anchor.href = url;
+          markEdit(
+            anchor,
+            'work.' +
+              workIndex +
+              '.caseStudy.links.' +
+              linkIndex +
+              '.label'
+          );
+          anchor.setAttribute(
+            'data-edit-link',
+            'work.' +
+              workIndex +
+              '.caseStudy.links.' +
+              linkIndex +
+              '.url'
+          );
+
+          if (/^https?:/i.test(url)) {
+            anchor.target = '_blank';
+            anchor.rel = 'noreferrer noopener';
+          }
+
+          linksLine.appendChild(anchor);
         }
+      );
 
-        var url = safeUrl(link.url);
-
-        if (!url) {
-          return;
-        }
-
-        var arrow = make('span', 'arrow', '→');
-        arrow.setAttribute('aria-hidden', 'true');
-        linksLine.appendChild(arrow);
-
-        var anchor = make('a', null, link.label || link.url);
-        anchor.href = url;
-
-        if (/^https?:/i.test(url)) {
-          anchor.target = '_blank';
-          anchor.rel = 'noreferrer noopener';
-        }
-
-        linksLine.appendChild(anchor);
-      });
-
-      if (linksLine.children.length) {
+      if (linksLine.children.length || editRequested) {
         head.appendChild(linksLine);
       }
     }
@@ -1431,26 +1596,74 @@
     sections.forEach(function (section, index) {
       var block = make('section', 'chapter');
       block.id = sectionIds[index];
-      block.appendChild(
-        make('h2', null, section.title || 'Section ' + (index + 1))
+      block.setAttribute('data-edit-row', 'caseStudySections');
+      block.setAttribute('data-edit-index', String(index));
+      block.setAttribute(
+        'data-edit-section',
+        String(workIndex) + '.' + String(index)
       );
+
+      var heading = make(
+        'h2',
+        null,
+        section.title || 'Section ' + (index + 1)
+      );
+      markEdit(
+        heading,
+        'work.' +
+          workIndex +
+          '.caseStudy.sections.' +
+          index +
+          '.title'
+      );
+      block.appendChild(heading);
 
       (Array.isArray(section.paragraphs)
         ? section.paragraphs
         : []
-      ).forEach(function (text) {
-        if (text) {
-          block.appendChild(make('p', null, text));
+      ).forEach(function (text, paragraphIndex) {
+        if (!text && !editRequested) {
+          return;
         }
+
+        var paragraph = make('p', null, text || '');
+        markEdit(
+          paragraph,
+          'work.' +
+            workIndex +
+            '.caseStudy.sections.' +
+            index +
+            '.paragraphs.' +
+            paragraphIndex
+        );
+        paragraph.setAttribute(
+          'data-edit-placeholder',
+          'write a paragraph'
+        );
+        block.appendChild(paragraph);
       });
 
       if (Array.isArray(section.bullets) && section.bullets.length) {
         var list = make('ul');
 
-        section.bullets.forEach(function (text) {
-          if (text) {
-            list.appendChild(make('li', null, text));
-          }
+        section.bullets.forEach(function (text, bulletIndex) {
+          var bullet = make('li');
+          var bulletText = make('span', null, text || '');
+          markEdit(
+            bulletText,
+            'work.' +
+              workIndex +
+              '.caseStudy.sections.' +
+              index +
+              '.bullets.' +
+              bulletIndex
+          );
+          bulletText.setAttribute(
+            'data-edit-placeholder',
+            'add a bullet'
+          );
+          bullet.appendChild(bulletText);
+          list.appendChild(bullet);
         });
 
         block.appendChild(list);
@@ -1458,7 +1671,16 @@
 
       if (section.callout) {
         var callout = make('div', 'callout');
-        callout.appendChild(make('p', null, section.callout));
+        var calloutText = make('p', null, section.callout);
+        markEdit(
+          calloutText,
+          'work.' +
+            workIndex +
+            '.caseStudy.sections.' +
+            index +
+            '.callout'
+        );
+        callout.appendChild(calloutText);
         block.appendChild(callout);
       }
 
@@ -1504,6 +1726,45 @@
     }
   };
 
+  var currentContent = null;
+
+  var publishContent = function (content) {
+    currentContent = content;
+
+    if (document.querySelector('[data-work-list]')) {
+      applySiteContent(content);
+    }
+
+    if (document.querySelector('[data-case-study]')) {
+      applyCaseStudy(content);
+    }
+
+    document.dispatchEvent(
+      new CustomEvent('portfolio:content', {
+        detail: content
+      })
+    );
+  };
+
+  window.portfolio = {
+    get content() {
+      return currentContent;
+    },
+    setContent: publishContent,
+    applySiteContent: applySiteContent,
+    applyCaseStudy: applyCaseStudy,
+    applyProfile: applyProfile,
+    applySections: applySections,
+    applyNotes: applyNotes,
+    renderWork: renderWork,
+    renderFocus: renderFocus,
+    renderToolkit: renderToolkit,
+    renderAbout: renderAbout,
+    applyContact: applyContact,
+    slugify: slugify,
+    safeUrl: safeUrl
+  };
+
   if (contentUrl) {
     fetch(contentUrl, { cache: 'no-cache' })
       .then(function (response) {
@@ -1514,13 +1775,7 @@
         return response.json();
       })
       .then(function (content) {
-        if (document.querySelector('[data-work-list]')) {
-          applySiteContent(content);
-        }
-
-        if (document.querySelector('[data-case-study]')) {
-          applyCaseStudy(content);
-        }
+        publishContent(content);
       })
       .catch(function () {
         if (document.querySelector('[data-case-study]')) {

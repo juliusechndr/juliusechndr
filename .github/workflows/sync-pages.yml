@@ -22,5 +22,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Mirror main to pages
-        run: git push origin HEAD:pages --force
+      - name: Mirror site files to pages
+        run: |
+          git rm -q --ignore-unmatch README.md CONTENT.md
+          git rm -rq --ignore-unmatch .github
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Deploy site" || true
+          git push origin HEAD:pages --force

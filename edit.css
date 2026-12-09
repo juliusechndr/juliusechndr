@@ -1,0 +1,527 @@
+/* ============================================================
+   In-place edit mode
+   Only active when edit.js adds .is-editing to <body>.
+   ============================================================ */
+
+.edit-gate,
+.edit-popover {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: clamp(14px, 4vw, 40px);
+}
+
+.edit-gate[hidden],
+.edit-popover[hidden],
+.statusbar__edit[hidden] {
+  display: none !important;
+}
+
+.edit-gate__backdrop,
+.edit-popover__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(3px);
+}
+
+.edit-gate__panel,
+.edit-popover__panel {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-family: var(--font-mono);
+}
+
+.edit-gate__panel h2,
+.edit-popover__panel h2 {
+  margin: 8px 0 10px;
+  color: var(--heading);
+  font-size: clamp(18px, 3vw, 26px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.edit-gate__prompt,
+.edit-popover__prompt {
+  margin: 0;
+  color: var(--accent);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.edit-gate__intro,
+.edit-gate__hint,
+.edit-popover__hint {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+.edit-gate__hint,
+.edit-popover__hint {
+  margin: 12px 0 0;
+  color: var(--faint);
+  font-size: 10px;
+}
+
+.edit-gate__hint a,
+.edit-gate__intro a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.edit-gate__form,
+.edit-popover__form {
+  display: grid;
+  gap: 10px;
+}
+
+.edit-field {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.edit-field span {
+  color: var(--faint);
+}
+
+.edit-field input,
+.edit-field textarea,
+.edit-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  outline: none;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.edit-field input:focus,
+.edit-field textarea:focus,
+.edit-field select:focus {
+  border-color: var(--accent);
+  background: var(--surface-strong);
+}
+
+.edit-field textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.edit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 27px;
+  padding: 4px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    opacity 120ms ease;
+}
+
+.edit-button:hover {
+  border-color: var(--accent);
+  background: var(--surface-strong);
+  color: var(--heading);
+}
+
+.edit-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.edit-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.edit-button--primary {
+  border-color: var(--heading);
+  background: var(--heading);
+  color: var(--pane-bg);
+  font-weight: 700;
+}
+
+.edit-button--primary:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--pane-bg);
+}
+
+.edit-button--ghost {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--text);
+}
+
+.edit-gate__actions,
+.edit-popover__actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.edit-gate__actions .edit-button--ghost,
+.edit-popover__actions .edit-button--ghost {
+  margin-left: auto;
+}
+
+.edit-gate__error,
+.edit-popover__error {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--warning);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+/* ---------- edit controls in the page ---------- */
+
+.statusbar__edit {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+}
+
+.statusbar__edit-state {
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.statusbar__edit-state[data-state="dirty"] {
+  color: var(--warning);
+}
+
+.statusbar__edit-state[data-state="saved"] {
+  color: var(--success);
+}
+
+.statusbar__edit .edit-button {
+  min-height: 21px;
+  padding: 2px 6px;
+  font-size: 9px;
+}
+
+body.is-editing .statusbar__right {
+  display: none;
+}
+
+body.is-editing [data-edit] {
+  position: relative;
+  min-width: 0.5em;
+  border-radius: 2px;
+  outline: 1px dashed transparent;
+  outline-offset: 3px;
+  cursor: text;
+  transition:
+    outline-color 120ms ease,
+    background-color 120ms ease;
+}
+
+body.is-editing [data-edit]:hover {
+  outline-color: var(--border-strong);
+  background: var(--accent-soft);
+}
+
+body.is-editing [data-edit]:focus {
+  outline-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+body.is-editing [data-edit]:empty::before {
+  content: attr(data-edit-placeholder);
+  color: var(--faint);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+body.is-editing [data-edit]:focus:empty::before {
+  content: "";
+}
+
+body.is-editing a[data-edit] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+body.is-editing [data-edit-category] {
+  outline: 1px dashed transparent;
+  outline-offset: 3px;
+  cursor: pointer;
+}
+
+body.is-editing [data-edit-category]:hover,
+body.is-editing [data-edit-category]:focus-visible {
+  outline-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+body.is-editing .work-item,
+body.is-editing .kv-row,
+body.is-editing .contact-line,
+body.is-editing .chapter,
+body.is-editing .edit-row--about {
+  position: relative;
+}
+
+body.is-editing .kv-row .edit-kv-key {
+  color: var(--accent);
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+
+body.is-editing .kv-row--secure .edit-kv-key {
+  color: var(--warning);
+}
+
+body.is-editing .kv-row .edit-kv-value {
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.edit-row-tools,
+.edit-section-tools {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+body.is-editing .edit-row-tools,
+body.is-editing .edit-section-tools {
+  opacity: 0.62;
+  pointer-events: auto;
+}
+
+body.is-editing .work-item:hover > .edit-row-tools,
+body.is-editing .work-item:focus-within > .edit-row-tools,
+body.is-editing .kv-row:hover > .edit-row-tools,
+body.is-editing .kv-row:focus-within > .edit-row-tools,
+body.is-editing .contact-line:hover > .edit-row-tools,
+body.is-editing .contact-line:focus-within > .edit-row-tools,
+body.is-editing .chapter:hover > .edit-section-tools,
+body.is-editing .chapter:focus-within > .edit-section-tools,
+body.is-editing .edit-row--about:hover > .edit-row-tools,
+body.is-editing .edit-row--about:focus-within > .edit-row-tools {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.edit-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 2px 5px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.edit-tool:hover {
+  border-color: var(--accent);
+  color: var(--heading);
+}
+
+.edit-tool--grip {
+  cursor: grab;
+  touch-action: none;
+}
+
+.edit-tool--grip:active {
+  cursor: grabbing;
+}
+
+.edit-tool--danger:hover {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.edit-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 9px 0 2px;
+  padding: 4px 9px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.edit-add:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--heading);
+}
+
+.edit-profile-meta {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 9px;
+  vertical-align: middle;
+}
+
+.edit-inline-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+
+.edit-inline-tools .edit-tool {
+  min-width: 17px;
+  min-height: 17px;
+  padding: 1px 4px;
+  font-size: 8px;
+}
+
+.edit-row--about {
+  padding-right: 58px;
+}
+
+.edit-row--about > p {
+  margin-top: 0;
+}
+
+.edit-row--about > .edit-row-tools {
+  top: 0;
+}
+
+.is-dragging {
+  opacity: 0.55;
+  outline: 1px dashed var(--accent) !important;
+  background: var(--accent-soft) !important;
+}
+
+body.is-dragging,
+body.is-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+/* ---------- popover ---------- */
+
+.edit-popover__panel {
+  width: min(460px, 100%);
+}
+
+.edit-popover__panel .edit-field {
+  margin-bottom: 0;
+}
+
+.edit-popover__panel h2 {
+  margin-bottom: 14px;
+}
+
+.edit-popover__panel .edit-gate__actions {
+  margin-top: 14px;
+}
+
+.edit-popover__actions {
+  margin-top: 14px;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 780px) {
+  .edit-gate,
+  .edit-popover {
+    padding: 10px;
+  }
+
+  .edit-gate__panel,
+  .edit-popover__panel {
+    max-height: calc(100vh - 20px);
+    padding: 18px;
+  }
+
+  .statusbar__edit {
+    gap: 4px;
+  }
+
+  .statusbar__edit-state {
+    display: none;
+  }
+
+  .statusbar__edit .edit-button {
+    padding: 2px 5px;
+    font-size: 8.5px;
+  }
+
+  .edit-row-tools,
+  .edit-section-tools {
+    top: 2px;
+    right: 2px;
+  }
+
+  .edit-row--about {
+    padding-right: 46px;
+  }
+
+  body.is-editing .kv-row .edit-kv-key {
+    margin-bottom: 2px;
+    font-size: 10.5px;
+  }
+
+  body.is-editing .kv-row .edit-kv-value {
+    font-size: 12px;
+  }
+}
