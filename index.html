@@ -74,6 +74,62 @@
 <body>
   <a class="skip-link" href="#terminal-main">Skip to content</a>
 
+  <div class="intro" data-intro hidden aria-hidden="true">
+    <span class="intro__scan" aria-hidden="true"></span>
+    <div class="intro__inner">
+      <div class="intro__ascii" aria-hidden="true">
+        <span class="intro__line">     ██╗ ██████╗</span>
+        <span class="intro__line">     ██║██╔════╝</span>
+        <span class="intro__line">     ██║██║</span>
+        <span class="intro__line">██   ██║██║</span>
+        <span class="intro__line">╚█████╔╝╚██████╗</span>
+        <span class="intro__line"> ╚════╝  ╚═════╝</span>
+      </div>
+      <p class="intro__name">julius e. chandra</p>
+      <p class="intro__role">cybersecurity analyst &amp; software engineer</p>
+      <div class="intro__boot" aria-hidden="true">
+        <p><span class="intro__prompt">$</span> boot --portfolio</p>
+        <p><span class="intro__ok">[ok]</span> identity loaded</p>
+        <p><span class="intro__ok">[ok]</span> shell initialized</p>
+        <p><span class="intro__ok">[ok]</span> ready</p>
+      </div>
+      <div class="intro__progress" aria-hidden="true"><span></span></div>
+      <button class="intro__skip" type="button" data-intro-skip tabindex="-1">skip intro <span aria-hidden="true">→</span></button>
+      <p class="intro__hint" aria-hidden="true">tap anywhere or press any key to skip</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var intro = document.querySelector('[data-intro]');
+      if (!intro) return;
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var force = new URLSearchParams(window.location.search).get('intro') === '1';
+      var seen = false;
+      try {
+        seen = window.sessionStorage.getItem('jcIntroSeen') === '1';
+      } catch (error) {
+        seen = false;
+      }
+      if (reduced || (seen && !force)) return;
+      intro.hidden = false;
+      intro.classList.add('is-playing');
+      try {
+        window.sessionStorage.setItem('jcIntroSeen', '1');
+      } catch (error) {
+        // Storage is optional; the intro still runs.
+      }
+      window.__introFallback = window.setTimeout(function () {
+        if (intro.hidden) return;
+        intro.classList.add('is-leaving');
+        window.setTimeout(function () {
+          intro.hidden = true;
+          intro.classList.remove('is-playing', 'is-leaving');
+        }, 400);
+      }, 5000);
+    })();
+  </script>
+
   <div class="shell">
     <div class="window">
       <main class="pane" id="terminal-main" data-pane tabindex="-1">
@@ -275,11 +331,12 @@
           <button class="suggestion" type="button" data-command="github" role="option"><span class="suggestion__cmd">github</span><span class="suggestion__desc">open the profile in a new tab</span></button>
           <button class="suggestion" type="button" data-command="copy" role="option"><span class="suggestion__cmd">copy</span><span class="suggestion__desc">copy the email address</span></button>
           <button class="suggestion" type="button" data-command="theme" role="option"><span class="suggestion__cmd">theme</span><span class="suggestion__desc">show the active shell</span></button>
+          <button class="suggestion" type="button" data-command="intro" role="option"><span class="suggestion__cmd">intro</span><span class="suggestion__desc">replay the boot intro</span></button>
           <button class="suggestion" type="button" data-command="clear" role="option"><span class="suggestion__cmd">clear</span><span class="suggestion__desc">clear the command line</span></button>
           <div class="suggestion__empty" role="option" aria-disabled="true" data-suggestions-empty hidden>no matching command</div>
         </div>
 
-        <p class="sr-only" id="command-description">Commands: overview, work, focus, toolkit, about, contact, github, copy, theme, clear.</p>
+        <p class="sr-only" id="command-description">Commands: overview, work, focus, toolkit, about, contact, github, copy, theme, intro, clear.</p>
       </form>
 
       <footer class="statusbar">

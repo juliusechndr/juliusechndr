@@ -188,6 +188,344 @@ a:hover {
   }
 }
 
+/* ---------- boot intro ---------- */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background-color: var(--pane-bg);
+  background-image: radial-gradient(
+    circle at 50% 44%,
+    var(--accent-soft),
+    transparent 46%
+  );
+  color: var(--text);
+  opacity: 1;
+  transition: opacity 350ms ease;
+}
+
+.intro[hidden] {
+  display: none !important;
+}
+
+.intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity: 0.2;
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 46%,
+    #000 0%,
+    rgba(0, 0, 0, 0.8) 38%,
+    transparent 72%
+  );
+  mask-image: radial-gradient(
+    circle at 50% 46%,
+    #000 0%,
+    rgba(0, 0, 0, 0.8) 38%,
+    transparent 72%
+  );
+}
+
+.intro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.22) 0 1px,
+    transparent 1px 4px
+  );
+  opacity: 0.1;
+}
+
+.intro.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro.is-leaving .intro__inner {
+  transform: translateY(-4px) scale(0.985);
+}
+
+.intro__scan {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--accent) 12%,
+    var(--accent) 88%,
+    transparent
+  );
+  box-shadow: 0 0 10px var(--accent-soft);
+  opacity: 0;
+}
+
+.intro.is-playing .intro__scan {
+  opacity: 0.45;
+  animation: intro-scan 2.6s linear infinite;
+}
+
+.intro__inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(calc(100% - 48px), 720px);
+  text-align: center;
+  transform: none;
+  transition: transform 350ms ease;
+}
+
+.intro__ascii {
+  margin: 0 0 18px;
+  color: var(--heading);
+  font-family: var(--font-mono);
+  font-size: clamp(20px, 5.8vw, 34px);
+  line-height: 1.05;
+  text-align: left;
+  text-shadow:
+    0 0 24px var(--accent-soft),
+    0 0 4px var(--accent);
+}
+
+.intro.is-playing .intro__ascii {
+  animation: intro-glow 2.4s ease-in-out infinite alternate;
+}
+
+.intro__line {
+  display: block;
+  white-space: pre;
+  opacity: 0;
+  transform: translateY(8px);
+  filter: blur(2px);
+}
+
+.intro.is-playing .intro__line {
+  animation: intro-line 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.intro.is-playing .intro__line:nth-child(1) {
+  animation-delay: 80ms;
+}
+
+.intro.is-playing .intro__line:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.intro.is-playing .intro__line:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+.intro.is-playing .intro__line:nth-child(4) {
+  animation-delay: 320ms;
+}
+
+.intro.is-playing .intro__line:nth-child(5) {
+  animation-delay: 400ms;
+}
+
+.intro.is-playing .intro__line:nth-child(6) {
+  animation-delay: 480ms;
+}
+
+.intro__name {
+  margin: 0;
+  color: var(--heading);
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 1.4vw, 14px);
+  letter-spacing: 0.28em;
+  line-height: 1.6;
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.intro__name::before {
+  content: "// ";
+  color: var(--accent);
+}
+
+.intro.is-playing .intro__name {
+  animation: intro-reveal 400ms ease 700ms forwards;
+}
+
+.intro__role {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: clamp(10px, 1.2vw, 12px);
+  letter-spacing: 0.07em;
+  line-height: 1.6;
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.intro.is-playing .intro__role {
+  animation: intro-reveal 400ms ease 850ms forwards;
+}
+
+.intro__boot {
+  width: min(100%, 390px);
+  margin-top: clamp(20px, 4vh, 34px);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: clamp(10px, 1.1vw, 11.5px);
+  line-height: 1.9;
+  text-align: left;
+}
+
+.intro__boot p {
+  margin: 0;
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.intro.is-playing .intro__boot p:nth-child(1) {
+  animation: intro-reveal 300ms ease 1000ms forwards;
+}
+
+.intro.is-playing .intro__boot p:nth-child(2) {
+  animation: intro-reveal 300ms ease 1180ms forwards;
+}
+
+.intro.is-playing .intro__boot p:nth-child(3) {
+  animation: intro-reveal 300ms ease 1360ms forwards;
+}
+
+.intro.is-playing .intro__boot p:nth-child(4) {
+  animation: intro-reveal 300ms ease 1540ms forwards;
+}
+
+.intro__prompt {
+  color: var(--accent);
+}
+
+.intro__ok {
+  color: var(--success);
+}
+
+.intro__progress {
+  width: min(100%, 390px);
+  height: 2px;
+  margin-top: 12px;
+  background: var(--border);
+  opacity: 0;
+}
+
+.intro.is-playing .intro__progress {
+  animation: intro-reveal 200ms ease 900ms forwards;
+}
+
+.intro__progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-soft);
+}
+
+.intro.is-playing .intro__progress span {
+  animation: intro-progress 1.8s ease 900ms forwards;
+}
+
+.intro__skip {
+  margin-top: clamp(16px, 3vh, 24px);
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.intro.is-playing .intro__skip {
+  animation: intro-reveal 300ms ease 1700ms forwards;
+}
+
+.intro__skip:hover {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--heading);
+}
+
+.intro__hint {
+  margin: 8px 0 0;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+  opacity: 0;
+}
+
+.intro.is-playing .intro__hint {
+  animation: intro-reveal 300ms ease 1800ms forwards;
+}
+
+@keyframes intro-line {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes intro-reveal {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes intro-scan {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100vh);
+  }
+}
+
+@keyframes intro-progress {
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes intro-glow {
+  from {
+    text-shadow:
+      0 0 20px var(--accent-soft),
+      0 0 3px var(--accent);
+  }
+  to {
+    text-shadow:
+      0 0 36px var(--accent-soft),
+      0 0 7px var(--accent);
+  }
+}
+
 /* ---------- native terminal surface ---------- */
 
 .shell {

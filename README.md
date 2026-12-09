@@ -25,7 +25,7 @@ $ cat focus.txt
 building software that holds up under pressure.
 ```
 
-My portfolio is a full-screen terminal workspace in the browser. It follows your system theme, and the command palette is the navigation: type `work`, `about`, `contact`, or pick a suggestion. No menus, no window chrome — just the shell.
+My portfolio is a full-screen terminal workspace in the browser. It opens with a short ASCII boot intro, follows your system theme, and uses the command palette as navigation: type `work`, `about`, `contact`, or pick a suggestion. No menus, no window chrome — just the shell. Run `intro` in the composer to replay the boot sequence.
 
 <div align="center">
 

@@ -12,6 +12,89 @@
     el.textContent = String(new Date().getFullYear());
   });
 
+  /* ---------- boot intro ---------- */
+
+  var intro = document.querySelector('[data-intro]');
+  var introTimer = null;
+  var introCloseTimer = null;
+
+  if (window.__introFallback) {
+    window.clearTimeout(window.__introFallback);
+    window.__introFallback = null;
+  }
+
+  var closeIntro = function () {
+    if (!intro || intro.hidden || intro.classList.contains('is-leaving')) {
+      return;
+    }
+
+    window.clearTimeout(introTimer);
+    window.clearTimeout(introCloseTimer);
+    intro.classList.add('is-leaving');
+
+    introCloseTimer = window.setTimeout(function () {
+      intro.hidden = true;
+      intro.classList.remove('is-playing', 'is-leaving');
+    }, 380);
+  };
+
+  var bindIntroSkip = function () {
+    if (!intro || intro.dataset.bound === '1') {
+      return;
+    }
+
+    intro.dataset.bound = '1';
+    intro.addEventListener('click', closeIntro);
+
+    document.addEventListener(
+      'keydown',
+      function (event) {
+        if (!intro || intro.hidden || intro.classList.contains('is-leaving')) {
+          return;
+        }
+
+        if (event.metaKey || event.ctrlKey || event.altKey) {
+          return;
+        }
+
+        event.preventDefault();
+        closeIntro();
+      },
+      true
+    );
+  };
+
+  var playIntro = function () {
+    if (!intro || prefersReducedMotion) {
+      return false;
+    }
+
+    window.clearTimeout(introTimer);
+    window.clearTimeout(introCloseTimer);
+    intro.hidden = false;
+    intro.classList.remove('is-leaving', 'is-playing');
+    void intro.offsetWidth;
+    intro.classList.add('is-playing');
+
+    try {
+      window.sessionStorage.setItem('jcIntroSeen', '1');
+    } catch (error) {
+      // Storage is optional; the intro still runs.
+    }
+
+    bindIntroSkip();
+    introTimer = window.setTimeout(closeIntro, 3300);
+    return true;
+  };
+
+  if (intro) {
+    bindIntroSkip();
+
+    if (!intro.hidden) {
+      introTimer = window.setTimeout(closeIntro, 3300);
+    }
+  }
+
   /* ---------- terminal page context ---------- */
 
   var body = document.body;
@@ -447,6 +530,22 @@
 
     if (value === 'theme') {
       setStatus('auto · ' + activeTheme());
+      finishCommand();
+      return;
+    }
+
+    if (value === 'intro') {
+      if (!intro) {
+        setStatus('intro is only on the main page', true);
+        return;
+      }
+
+      if (prefersReducedMotion) {
+        setStatus('intro disabled — reduced motion', true);
+        return;
+      }
+
+      playIntro();
       finishCommand();
       return;
     }

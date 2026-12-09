@@ -2,7 +2,16 @@
 
 This repo is both the GitHub profile README and the GitHub Pages site.
 
-The site is a full-screen terminal workspace. There is no top navigation: the command palette is the navigation. Focus the composer at the bottom or press `/`, then type `overview`, `work`, `focus`, `toolkit`, `about`, `contact`, `github`, `copy`, `theme`, or `clear`. There is intentionally no `help` command; the autofill list appears when the composer is focused.
+The site is a full-screen terminal workspace. There is no top navigation: the command palette is the navigation. Focus the composer at the bottom or press `/`, then type `overview`, `work`, `focus`, `toolkit`, `about`, `contact`, `github`, `copy`, `theme`, `intro`, or `clear`. There is intentionally no `help` command; the autofill list appears when the composer is focused.
+
+## Boot intro
+
+The landing page opens with a short ASCII `JC` boot sequence.
+
+- It plays once per browser session, then gets out of the way.
+- Replay it with the `intro` command or by adding `?intro=1` to the URL.
+- It is skipped automatically for visitors who prefer reduced motion.
+- The markup lives in `index.html` (`.intro`), the animation in `styles.css`, and the timing/skip logic in `script.js`.
 
 ## Files
 
@@ -55,7 +64,7 @@ The README banner and preview screenshots are theme-aware too. They use `assets/
 - `assets/portfolio-powershell.png` and `assets/portfolio-terminal.png` are 1200 × 630 screenshots used in the README.
 - `assets/apple-touch-icon.png` is rendered from `assets/apple-touch-icon.svg` at 180 × 180.
 
-Re-capture the screenshots after changing content so the README and social preview stay accurate. The README previews use the light and dark versions; the OG image uses the dark hero.
+Re-capture the screenshots after changing content so the README and social preview stay accurate. The README previews use the light and dark versions; the OG image uses the dark hero. When capturing with a fresh browser session, let the boot intro finish or set `sessionStorage.setItem('jcIntroSeen', '1')` before taking the screenshot.
 
 ## Local preview
 
