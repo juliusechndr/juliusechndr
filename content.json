@@ -49,7 +49,44 @@
         "reliability"
       ],
       "status": "case study in progress",
-      "repoUrl": "https://github.com/juliusechndr"
+      "repoUrl": "https://github.com/juliusechndr",
+      "caseStudy": {
+        "summary": "A flagship build focused on clean architecture, failure modes, and maintainability. Replace this summary with the problem, the approach, and the measurable outcome.",
+        "role": "",
+        "timeline": "",
+        "stack": "",
+        "status": "case study in progress",
+        "sections": [
+          {
+            "title": "Context",
+            "paragraphs": [
+              "Write the situation here."
+            ],
+            "bullets": [],
+            "callout": "",
+            "id": "context"
+          },
+          {
+            "title": "Approach",
+            "paragraphs": [
+              "Write what you built and the tradeoffs."
+            ],
+            "bullets": [],
+            "callout": "",
+            "id": "approach"
+          },
+          {
+            "title": "Results",
+            "paragraphs": [
+              "Write what changed."
+            ],
+            "bullets": [],
+            "callout": "",
+            "id": "results"
+          }
+        ],
+        "links": []
+      }
     },
     {
       "slug": "assume-compromise",
@@ -62,7 +99,44 @@
         "hardening"
       ],
       "status": "case study in progress",
-      "repoUrl": "https://github.com/juliusechndr"
+      "repoUrl": "https://github.com/juliusechndr",
+      "caseStudy": {
+        "summary": "A defensive engagement: mapping attack surfaces, triaging findings, and hardening the fixes. Replace this with your security case study.",
+        "role": "",
+        "timeline": "",
+        "stack": "",
+        "status": "case study in progress",
+        "sections": [
+          {
+            "title": "Context",
+            "paragraphs": [
+              "Write the situation here."
+            ],
+            "bullets": [],
+            "callout": "",
+            "id": "context"
+          },
+          {
+            "title": "Approach",
+            "paragraphs": [
+              "Write what you built and the tradeoffs."
+            ],
+            "bullets": [],
+            "callout": "",
+            "id": "approach"
+          },
+          {
+            "title": "Results",
+            "paragraphs": [
+              "Write what changed."
+            ],
+            "bullets": [],
+            "callout": "",
+            "id": "results"
+          }
+        ],
+        "links": []
+      }
     },
     {
       "slug": "remove-the-friction",
@@ -75,7 +149,44 @@
         "developer experience"
       ],
       "status": "case study in progress",
-      "repoUrl": "https://github.com/juliusechndr"
+      "repoUrl": "https://github.com/juliusechndr",
+      "caseStudy": {
+        "summary": "An automation or tooling project that turns a manual workflow into something repeatable. Replace this with the workflow and the result.",
+        "role": "",
+        "timeline": "",
+        "stack": "",
+        "status": "case study in progress",
+        "sections": [
+          {
+            "title": "Context",
+            "paragraphs": [
+              "Write the situation here."
+            ],
+            "bullets": [],
+            "callout": "",
+            "id": "context"
+          },
+          {
+            "title": "Approach",
+            "paragraphs": [
+              "Write what you built and the tradeoffs."
+            ],
+            "bullets": [],
+            "callout": "",
+            "id": "approach"
+          },
+          {
+            "title": "Results",
+            "paragraphs": [
+              "Write what changed."
+            ],
+            "bullets": [],
+            "callout": "",
+            "id": "results"
+          }
+        ],
+        "links": []
+      }
     },
     {
       "slug": "alison-madley",
