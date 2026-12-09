@@ -252,6 +252,12 @@
         "test assumptions and triage findings",
         "harden systems and document the tradeoffs."
       ]
+    },
+    {
+      "label": "sleep",
+      "items": [
+        "best thing to ever been created for human being"
+      ]
     }
   ],
   "toolkit": [
