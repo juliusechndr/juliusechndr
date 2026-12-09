@@ -76,6 +76,52 @@
       ],
       "status": "case study in progress",
       "repoUrl": "https://github.com/juliusechndr"
+    },
+    {
+      "slug": "alison-madley",
+      "title": "Alison Madley",
+      "category": "secure",
+      "summary": "",
+      "tags": [],
+      "status": "",
+      "repoUrl": "",
+      "caseStudy": {
+        "summary": "",
+        "role": "",
+        "timeline": "",
+        "stack": "",
+        "status": "",
+        "sections": [
+          {
+            "title": "Context",
+            "paragraphs": [
+              "Write the situation here."
+            ],
+            "bullets": [],
+            "callout": "",
+            "id": "context"
+          },
+          {
+            "title": "Approach",
+            "paragraphs": [
+              "Write what you built and the tradeoffs."
+            ],
+            "bullets": [],
+            "callout": "",
+            "id": "approach"
+          },
+          {
+            "title": "Results",
+            "paragraphs": [
+              "Write what changed."
+            ],
+            "bullets": [],
+            "callout": "",
+            "id": "results"
+          }
+        ],
+        "links": []
+      }
     }
   ],
   "focus": [
