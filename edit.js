@@ -693,7 +693,7 @@
       }
 
       if (element.getAttribute('data-edit-kind') === 'list') {
-        element.setAttribute('title', 'Separate values with ·');
+        element.setAttribute('aria-description', 'Separate values with ·');
       }
     });
 
@@ -773,7 +773,7 @@
     }
 
     var tools = makeEl('div', 'edit-row-tools');
-    var grip = makeButton('⠿', 'edit-tool--grip', {
+    var grip = makeButton('⋮⋮', 'edit-tool--grip', {
       'data-drag-handle': kind,
       'data-edit-index': String(index),
       'aria-label': 'Drag to reorder'
@@ -1077,7 +1077,7 @@
 
     var tools = makeEl('div', 'edit-section-tools');
     tools.appendChild(
-      makeButton('⠿', 'edit-tool--grip', {
+      makeButton('⋮⋮', 'edit-tool--grip', {
         'data-drag-handle': 'caseStudySections',
         'data-edit-index': sectionIndex,
         'aria-label': 'Drag section'

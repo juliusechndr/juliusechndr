@@ -282,14 +282,17 @@ body.is-editing a[data-edit] {
 }
 
 body.is-editing [data-edit-category] {
-  outline: 1px dashed transparent;
-  outline-offset: 3px;
+  border-radius: 2px;
   cursor: pointer;
 }
 
-body.is-editing [data-edit-category]:hover,
+body.is-editing [data-edit-category]:hover {
+  background: var(--accent-soft);
+}
+
 body.is-editing [data-edit-category]:focus-visible {
-  outline-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
   background: var(--accent-soft);
 }
 
@@ -299,6 +302,23 @@ body.is-editing .contact-line,
 body.is-editing .chapter,
 body.is-editing .edit-row--about {
   position: relative;
+}
+
+/* Reserve the top-right control area so it never covers content. */
+body.is-editing .work-item__head {
+  padding-right: 84px;
+}
+
+body.is-editing .kv-row {
+  padding-right: 56px;
+}
+
+body.is-editing .contact-line {
+  padding-right: 80px;
+}
+
+body.is-editing .chapter > h2 {
+  padding-right: 130px;
 }
 
 body.is-editing .kv-row .edit-kv-key {

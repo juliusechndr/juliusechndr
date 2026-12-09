@@ -992,7 +992,6 @@
         category === 'secure' ? '[secure]' : '[build]'
       );
       categoryTag.setAttribute('data-edit-category', String(index));
-      categoryTag.setAttribute('title', 'Switch build / secure');
       head.appendChild(categoryTag);
 
       body.appendChild(head);
