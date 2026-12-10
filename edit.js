@@ -54,8 +54,10 @@
   var popError;
   var popForm;
   var popCancel;
+  var popSubmit;
   var popState = null;
   var categoryMenu = null;
+  var blockMenu = null;
 
   /* ---------- small helpers ---------- */
 
@@ -166,6 +168,20 @@
       return 'content.json is missing about/contact.';
     }
 
+    if (
+      candidate.customSections !== undefined &&
+      !Array.isArray(candidate.customSections)
+    ) {
+      return 'content.json customSections must be an array.';
+    }
+
+    if (
+      candidate.hiddenSections !== undefined &&
+      !Array.isArray(candidate.hiddenSections)
+    ) {
+      return 'content.json hiddenSections must be an array.';
+    }
+
     return '';
   };
 
@@ -251,10 +267,10 @@
           'GitHub denied the request. Check the token has Contents: Read and write.';
       } else if (response.status === 404) {
         message =
-          'GitHub could not find content.json. Check the token repository access.';
+          'GitHub could not find the requested file. Check the token repository access.';
       } else if (response.status === 409) {
         message =
-          'content.json changed on GitHub. Reload the editor and try again.';
+          'The file changed on GitHub. Reload the editor and try again.';
       }
 
       try {
@@ -329,6 +345,88 @@
     return response.json();
   };
 
+  var fileToBase64 = function (file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+
+      reader.onload = function () {
+        var bytes = new Uint8Array(reader.result);
+        var binary = '';
+        var chunk = 0x8000;
+
+        for (var index = 0; index < bytes.length; index += chunk) {
+          binary += String.fromCharCode.apply(
+            null,
+            bytes.subarray(index, index + chunk)
+          );
+        }
+
+        resolve(btoa(binary));
+      };
+
+      reader.onerror = function () {
+        reject(new Error('Could not read the selected image.'));
+      };
+
+      reader.readAsArrayBuffer(file);
+    });
+  };
+
+  var uploadImage = async function (file) {
+    if (!file) {
+      return '';
+    }
+
+    if (!/^image\//i.test(file.type || '')) {
+      throw new Error('Choose an image file.');
+    }
+
+    if (file.size > 8 * 1024 * 1024) {
+      throw new Error('Images must be smaller than 8 MB.');
+    }
+
+    var original = file.name || 'image';
+    var dot = original.lastIndexOf('.');
+    var extension = dot >= 0 ? original.slice(dot + 1).toLowerCase() : '';
+    var base = dot >= 0 ? original.slice(0, dot) : original;
+    var safeBase = window.portfolio.slugify(base, 'image');
+    var allowed = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'avif'];
+
+    if (allowed.indexOf(extension) === -1) {
+      throw new Error(
+        'Use a PNG, JPG, GIF, WebP, SVG, or AVIF image.'
+      );
+    }
+
+    var path =
+      'assets/media/' +
+      Date.now() +
+      '-' +
+      Math.random().toString(36).slice(2, 7) +
+      '-' +
+      safeBase +
+      '.' +
+      extension;
+    var data = await fileToBase64(file);
+
+    await apiFetch(
+      '/repos/' + OWNER + '/' + REPO + '/contents/' + path,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: 'Upload portfolio image',
+          content: data,
+          branch: BRANCH
+        })
+      }
+    );
+
+    return path;
+  };
+
   /* ---------- token gate ---------- */
 
   var buildGate = function () {
@@ -353,7 +451,7 @@
     var intro = makeEl(
       'p',
       'edit-gate__intro',
-      'Connect a fine-grained GitHub token to edit the page in place. Only the account juliusechndr is accepted. This editor writes content.json only; README.md is not touched.'
+      'Connect a fine-grained GitHub token to edit the page in place. Only the account juliusechndr is accepted. This editor writes content.json and uploaded images; README.md is not touched.'
     );
     panel.appendChild(intro);
 
@@ -468,13 +566,13 @@
     popForm.appendChild(popFields);
 
     var actions = makeEl('div', 'edit-gate__actions');
-    var apply = makeEl(
+    popSubmit = makeEl(
       'button',
       'edit-button edit-button--primary',
       'apply'
     );
-    apply.type = 'submit';
-    actions.appendChild(apply);
+    popSubmit.type = 'submit';
+    actions.appendChild(popSubmit);
 
     popCancel = makeEl(
       'button',
@@ -504,19 +602,47 @@
         return;
       }
 
-      var formData = new FormData(popForm);
+      popError.textContent = '';
       var values = {};
 
-      formData.forEach(function (value, key) {
-        values[key] = String(value);
+      $$('[name]', popForm).forEach(function (field) {
+        if (field.type === 'file') {
+          values[field.name] = field.files && field.files[0]
+            ? field.files[0]
+            : null;
+        } else {
+          values[field.name] = field.value;
+        }
       });
 
+      var result;
+
       try {
-        popState.submit(values);
-        closePopover();
+        result = popState.submit(values);
       } catch (error) {
         popError.textContent = errorMessage(error);
+        return;
       }
+
+      if (result && typeof result.then === 'function') {
+        popSubmit.disabled = true;
+        popSubmit.textContent = 'working…';
+
+        result
+          .then(function () {
+            closePopover();
+          })
+          .catch(function (error) {
+            popError.textContent = errorMessage(error);
+          })
+          .finally(function () {
+            popSubmit.disabled = false;
+            popSubmit.textContent = 'apply';
+          });
+        return;
+      }
+
+      closePopover();
     });
   };
 
@@ -526,21 +652,63 @@
     popFields.textContent = '';
     popError.textContent = '';
 
+    if (popSubmit) {
+      popSubmit.disabled = false;
+      popSubmit.textContent = 'apply';
+    }
+
     state.fields.forEach(function (field) {
       var label = makeEl('label', 'edit-field');
       label.appendChild(makeEl('span', null, field.label));
 
-      var input = document.createElement('input');
-      input.type = field.type || 'text';
+      var input;
+
+      if (field.type === 'textarea') {
+        input = document.createElement('textarea');
+        input.rows = field.rows || 3;
+        input.value = field.value === undefined ? '' : field.value;
+      } else if (field.type === 'select') {
+        input = document.createElement('select');
+
+        (field.options || []).forEach(function (option) {
+          var value =
+            typeof option === 'string' ? option : option.value;
+          var optionLabel =
+            typeof option === 'string' ? option : option.label;
+          var optionNode = document.createElement('option');
+          optionNode.value = value;
+          optionNode.textContent = optionLabel;
+          input.appendChild(optionNode);
+        });
+
+        input.value =
+          field.value === undefined ? '' : String(field.value);
+      } else {
+        input = document.createElement('input');
+        input.type = field.type || 'text';
+        input.value = field.value === undefined ? '' : field.value;
+      }
+
       input.name = field.name;
-      input.value = field.value === undefined ? '' : field.value;
       input.placeholder = field.placeholder || '';
 
-      if (field.type === 'url') {
+      if (field.type === 'url' || field.inputMode === 'url') {
         input.inputMode = 'url';
       }
 
+      if (field.type === 'file') {
+        input.accept = field.accept || '';
+        input.value = '';
+      }
+
       label.appendChild(input);
+
+      if (field.hint) {
+        label.appendChild(
+          makeEl('span', 'edit-field__hint', field.hint)
+        );
+      }
+
       popFields.appendChild(label);
     });
 
@@ -554,11 +722,28 @@
           action.label
         );
         button.type = 'button';
+        button.setAttribute('data-pop-action', action.label);
         button.addEventListener('click', function () {
+          popError.textContent = '';
+          var result;
+
           try {
-            action.action();
+            result = action.action();
           } catch (error) {
             popError.textContent = errorMessage(error);
+            return;
+          }
+
+          if (result && typeof result.then === 'function') {
+            button.disabled = true;
+            result
+              .then(function () {
+                button.disabled = false;
+              })
+              .catch(function (error) {
+                button.disabled = false;
+                popError.textContent = errorMessage(error);
+              });
           }
         });
         extra.appendChild(button);
@@ -607,11 +792,131 @@
       typeof window.portfolio.normalizeSectionOrder === 'function'
     ) {
       return window.portfolio.normalizeSectionOrder(
-        content && content.sectionOrder
+        content && content.sectionOrder,
+        content && content.customSections
       );
     }
 
     return defaultSectionOrder.slice();
+  };
+
+  var customSectionIndex = function (id) {
+    return (Array.isArray(content.customSections)
+      ? content.customSections
+      : []
+    ).findIndex(function (section) {
+      return section && section.id === id;
+    });
+  };
+
+  var sectionTitle = function (id) {
+    var index = customSectionIndex(id);
+
+    if (index >= 0) {
+      return content.customSections[index].title || 'Section';
+    }
+
+    return (
+      (content.sections &&
+        content.sections[id] &&
+        content.sections[id].title) ||
+      id
+    );
+  };
+
+  var sectionIsHidden = function (id) {
+    return Boolean(
+      content &&
+        Array.isArray(content.hiddenSections) &&
+        content.hiddenSections.indexOf(id) !== -1
+    );
+  };
+
+  var blockPathFor = function (owner) {
+    if (!owner) {
+      return '';
+    }
+
+    if (owner.kind === 'custom') {
+      return 'customSections.' + owner.index + '.blocks';
+    }
+
+    if (owner.kind === 'caseStudy') {
+      return (
+        'work.' +
+        owner.workIndex +
+        '.caseStudy.sections.' +
+        owner.sectionIndex +
+        '.blocks'
+      );
+    }
+
+    return owner.path || '';
+  };
+
+  var ownerFromPath = function (path) {
+    var custom = /^customSections\.(\d+)\.blocks/.exec(path || '');
+
+    if (custom) {
+      return { kind: 'custom', index: Number(custom[1]) };
+    }
+
+    var study = /^work\.(\d+)\.caseStudy\.sections\.(\d+)\.blocks/.exec(
+      path || ''
+    );
+
+    if (study) {
+      return {
+        kind: 'caseStudy',
+        workIndex: Number(study[1]),
+        sectionIndex: Number(study[2])
+      };
+    }
+
+    return null;
+  };
+
+  var blocksFor = function (owner) {
+    var path = blockPathFor(owner);
+    var blocks = getPath(content, path);
+
+    if (!Array.isArray(blocks)) {
+      blocks = [];
+      setPath(content, path, blocks);
+    }
+
+    return blocks;
+  };
+
+  var uniqueCustomId = function (base) {
+    var used = {};
+    var source = base || 'section';
+
+    defaultSectionOrder.forEach(function (key) {
+      used[key] = true;
+    });
+
+    (Array.isArray(content.customSections)
+      ? content.customSections
+      : []
+    ).forEach(function (section) {
+      if (section && section.id) {
+        used[section.id] = true;
+      }
+    });
+
+    var id = window.portfolio.slugify(source, 'section');
+    var suffix = 2;
+
+    while (used[id]) {
+      id =
+        window.portfolio.slugify(source, 'section') +
+        '-' +
+        suffix;
+      suffix += 1;
+    }
+
+    return id;
   };
 
   var dockButton = function (label, attributes) {
@@ -625,13 +930,24 @@
     return button;
   };
 
-  var addDockGroup = function (key, title, actions, note) {
+  var addDockGroup = function (key, title, actions, note, options) {
+    options = options || {};
     var group = makeEl('section', 'edit-dock__group');
     group.setAttribute('data-dock-group', key);
+
+    if (options.hidden) {
+      group.classList.add('is-hidden');
+    }
 
     var head = makeEl('div', 'edit-dock__group-head');
     var heading = makeEl('h3', null, title);
     head.appendChild(heading);
+
+    if (options.hidden) {
+      head.appendChild(
+        makeEl('span', 'edit-dock__hidden', 'hidden')
+      );
+    }
 
     if (key !== 'profile' && key !== 'caseStudy') {
       var moves = makeEl('span', 'edit-dock__moves');
@@ -663,7 +979,13 @@
       var row = makeEl('div', 'edit-dock__group-actions');
 
       actions.forEach(function (action) {
-        row.appendChild(dockButton(action.label, action.attributes));
+        var button = dockButton(action.label, action.attributes);
+
+        if (action.className) {
+          button.classList.add(action.className);
+        }
+
+        row.appendChild(button);
       });
 
       group.appendChild(row);
@@ -681,6 +1003,7 @@
       return;
     }
 
+    var scrollTop = dockGroups.scrollTop;
     dockGroups.textContent = '';
 
     if (!isCaseStudyPage) {
@@ -697,12 +1020,17 @@
       );
 
       getSectionOrder().forEach(function (key) {
-        var section = content.sections && content.sections[key];
+        var customIndex = customSectionIndex(key);
+        var custom =
+          customIndex >= 0 && content.customSections[customIndex];
+        var section =
+          custom || (content.sections && content.sections[key]);
         var title =
           (section && section.title) ||
           key.charAt(0).toUpperCase() + key.slice(1);
         var actions = [];
         var note = '';
+        var hidden = sectionIsHidden(key);
 
         if (key === 'work') {
           actions.push({
@@ -733,8 +1061,48 @@
           });
         }
 
-        addDockGroup(key, title, actions, note);
+        if (custom) {
+          actions.push({
+            label: '+ block',
+            attributes: {
+              'data-edit-add': 'block',
+              'data-block-path':
+                'customSections.' + customIndex + '.blocks'
+            }
+          });
+          actions.push({
+            label: 'remove',
+            className: 'edit-button--danger',
+            attributes: { 'data-section-remove': key }
+          });
+          note =
+            'Add text and media blocks. Drag blocks by their grip.';
+        }
+
+        actions.push({
+          label: hidden ? 'show' : 'hide',
+          attributes: { 'data-section-toggle': key }
+        });
+
+        addDockGroup(key, title, actions, note, {
+          hidden: hidden
+        });
       });
+
+      var newSection = makeEl('div', 'edit-dock__new-section');
+      newSection.appendChild(
+        dockButton('+ content section', {
+          'data-edit-add': 'customSection'
+        })
+      );
+      newSection.appendChild(
+        makeEl(
+          'p',
+          'edit-dock__note',
+          'Content sections can hold text, images, videos, audio, and links.'
+        )
+      );
+      dockGroups.appendChild(newSection);
     } else {
       var caseStudy = currentCaseStudy();
       var actions = [];
@@ -754,15 +1122,24 @@
             'data-work-index': String(caseStudy.index)
           }
         });
+        actions.push({
+          label: 'cover',
+          attributes: {
+            'data-edit-meta': 'caseStudyCover',
+            'data-work-index': String(caseStudy.index)
+          }
+        });
       }
 
       addDockGroup(
         'caseStudy',
         'Case study',
         actions,
-        'Drag sections by their heading grips. Add paragraphs, bullets, and callouts from each section toolbar.'
+        'Drag sections by their heading grips. Use + on a section to add media blocks.'
       );
     }
+
+    dockGroups.scrollTop = scrollTop;
   };
 
   var moveSection = function (key, direction) {
@@ -782,7 +1159,7 @@
     order.splice(index, 1);
     order.splice(next, 0, key);
     content.sectionOrder = order;
-    window.portfolio.applySectionOrder(order);
+    window.portfolio.applySectionOrder(order, content.customSections);
     renderDockGroups();
     markDirty();
   };
@@ -1075,12 +1452,19 @@
     setPath(content, path, value);
 
     var sectionTitle = /^sections\.([a-z]+)\.title$/.exec(path);
+    var customTitle = /^customSections\.(\d+)\.title$/.exec(path);
+    var dockKey = '';
 
-    if (sectionTitle && dockGroups) {
+    if (sectionTitle) {
+      dockKey = sectionTitle[1];
+    } else if (customTitle) {
+      var customRow = content.customSections[Number(customTitle[1])];
+      dockKey = customRow && customRow.id;
+    }
+
+    if (dockKey && dockGroups) {
       var dockHeading = dockGroups.querySelector(
-        '[data-dock-group="' +
-          sectionTitle[1] +
-          '"] h3'
+        '[data-dock-group="' + dockKey + '"] h3'
       );
 
       if (dockHeading && value) {
@@ -1384,6 +1768,19 @@
     $$('.work-item[data-edit-row="work"]', list).forEach(function (card) {
       var index = Number(card.getAttribute('data-edit-index'));
       addRowTools(card, 'work', index, 'work');
+      var tools = card.querySelector(':scope > .edit-row-tools');
+
+      if (tools && !tools.querySelector('[data-edit-meta="workCover"]')) {
+        tools.insertBefore(
+          makeButton('▣', '', {
+            'data-edit-meta': 'workCover',
+            'data-edit-index': String(index),
+            'aria-label': 'Edit project cover',
+            title: 'Project cover'
+          }),
+          tools.children[1] || null
+        );
+      }
     });
 
   };
@@ -1666,7 +2063,10 @@
       var sectionIndex = coordinates[1];
 
       $$('p[data-edit]', section).forEach(function (paragraph) {
-        if (paragraph.closest('.callout')) {
+        if (
+          paragraph.closest('.callout') ||
+          paragraph.closest('[data-content-blocks]')
+        ) {
           return;
         }
 
@@ -1699,6 +2099,7 @@
         var item = bullet.parentElement;
 
         if (
+          bullet.closest('[data-content-blocks]') ||
           item.querySelector('.edit-inline-tools')
         ) {
           return;
@@ -1720,7 +2121,7 @@
         item.appendChild(tools);
       });
 
-      var callout = $('.callout p[data-edit]', section);
+      var callout = section.querySelector(':scope > .callout p[data-edit]');
 
       if (callout && !callout.parentNode.querySelector('.edit-inline-tools')) {
         var calloutTools = makeEl('span', 'edit-inline-tools');
@@ -1740,6 +2141,73 @@
     });
   };
 
+  var decorateBlocks = function () {
+    $$('[data-content-block]').forEach(function (block) {
+      if (block.querySelector(':scope > .edit-block-tools')) {
+        return;
+      }
+
+      var path = block.getAttribute('data-block-path');
+      var kind = block.getAttribute('data-block-kind');
+      var tools = makeEl('div', 'edit-block-tools');
+
+      block.classList.add('edit-content-block');
+      tools.appendChild(
+        makeButton('::', 'edit-tool--grip', {
+          'data-drag-handle': 'contentBlock',
+          'aria-label': 'Drag block'
+        })
+      );
+
+      if (
+        kind === 'image' ||
+        kind === 'video' ||
+        kind === 'audio' ||
+        kind === 'link'
+      ) {
+        tools.appendChild(
+          makeButton('⋯', '', {
+            'data-edit-meta': 'block',
+            'data-block-path': path,
+            'aria-label': 'Edit media block',
+            title: 'Edit media'
+          })
+        );
+      }
+
+      tools.appendChild(
+        makeButton('×', 'edit-tool--danger', {
+          'data-edit-remove': 'contentBlock',
+          'data-block-path': path,
+          'aria-label': 'Remove block'
+        })
+      );
+      block.appendChild(tools);
+    });
+  };
+
+  var decorateBlockContainers = function () {
+    $$('[data-content-blocks]').forEach(function (container) {
+      var path = container.getAttribute('data-block-path');
+
+      if (!path) {
+        return;
+      }
+
+      if (container.querySelector(':scope > .edit-block-add')) {
+        return;
+      }
+
+      container.appendChild(
+        makeButton('+ block', 'edit-block-add', {
+          'data-edit-add': 'block',
+          'data-block-path': path,
+          'aria-label': 'Add a block'
+        })
+      );
+    });
+  };
+
   var decoratePageSections = function () {
     if (isCaseStudyPage) {
       return;
@@ -1754,10 +2222,14 @@
           return;
         }
 
+        var heading = section.querySelector('h2');
+        var label =
+          (heading && heading.textContent.trim()) ||
+          section.id;
         var grip = makeButton('::', 'edit-tool--grip edit-section-grip', {
           'data-drag-handle': 'section',
           'data-section-id': section.id,
-          'aria-label': 'Drag ' + section.id + ' section'
+          'aria-label': 'Drag ' + label + ' section'
         });
         section.appendChild(grip);
       }
@@ -1772,6 +2244,8 @@
     decorateAbout();
     decorateContact();
     decorateCaseStudy();
+    decorateBlocks();
+    decorateBlockContainers();
     decorateEditable();
     adjustEditLinks();
   };
@@ -2257,10 +2731,27 @@
     item.caseStudy.sections = Array.isArray(item.caseStudy.sections)
       ? item.caseStudy.sections
       : [];
+
+    var existing = {};
+    item.caseStudy.sections.forEach(function (section) {
+      if (section && section.id) {
+        existing[section.id] = true;
+      }
+    });
+
+    var id = 'new-section';
+    var suffix = 2;
+
+    while (existing[id]) {
+      id = 'new-section-' + suffix;
+      suffix += 1;
+    }
+
     item.caseStudy.sections.push({
-      id: 'new-section',
+      id: id,
       title: 'New section',
-      paragraphs: ['']
+      paragraphs: [''],
+      blocks: []
     });
     refreshCaseStudy();
     markDirty();
@@ -2335,6 +2826,793 @@
     refreshCaseStudy();
     markDirty();
     focusEnd('[data-case-study] .callout p[data-edit]');
+  };
+
+  /* ---------- modular sections / blocks / media ---------- */
+
+  var refreshCustomSections = function (focusSelector) {
+    if (!window.portfolio || !content) {
+      return;
+    }
+
+    content.sectionOrder = getSectionOrder();
+    window.portfolio.renderCustomSections(content);
+    window.portfolio.applySectionOrder(
+      content.sectionOrder,
+      content.customSections
+    );
+    window.portfolio.applySectionVisibility(content);
+    renderDockGroups();
+    decorateAll();
+
+    if (focusSelector) {
+      focusEnd(focusSelector);
+    }
+  };
+
+  var addCustomSection = function () {
+    if (!Array.isArray(content.customSections)) {
+      content.customSections = [];
+    }
+
+    var id = uniqueCustomId('section');
+
+    content.customSections.push({
+      id: id,
+      type: 'content',
+      title: 'New section',
+      lede: '',
+      blocks: [{ type: 'paragraph', text: '' }]
+    });
+    content.sectionOrder = getSectionOrder();
+    refreshCustomSections(
+      '[data-custom-section="' + id + '"] h2'
+    );
+    markDirty();
+  };
+
+  var removeCustomSection = function (id) {
+    var index = customSectionIndex(id);
+
+    if (index < 0) {
+      return;
+    }
+
+    if (!window.confirm('Remove this section and its blocks?')) {
+      return;
+    }
+
+    content.customSections.splice(index, 1);
+    content.sectionOrder = getSectionOrder();
+    content.hiddenSections = (
+      Array.isArray(content.hiddenSections)
+        ? content.hiddenSections
+        : []
+    ).filter(function (key) {
+      return key !== id;
+    });
+    refreshCustomSections();
+    markDirty();
+  };
+
+  var toggleSectionHidden = function (id) {
+    if (!Array.isArray(content.hiddenSections)) {
+      content.hiddenSections = [];
+    }
+
+    var index = content.hiddenSections.indexOf(id);
+
+    if (index >= 0) {
+      content.hiddenSections.splice(index, 1);
+    } else {
+      content.hiddenSections.push(id);
+    }
+
+    window.portfolio.applySectionVisibility(content);
+    renderDockGroups();
+    markDirty();
+  };
+
+  var refreshBlockOwner = function (owner, focusSelector) {
+    if (!window.portfolio || !content || !owner) {
+      return;
+    }
+
+    if (owner.kind === 'custom') {
+      content.sectionOrder = getSectionOrder();
+      window.portfolio.renderCustomSections(content);
+      window.portfolio.applySectionOrder(
+        content.sectionOrder,
+        content.customSections
+      );
+      window.portfolio.applySectionVisibility(content);
+      renderDockGroups();
+    } else if (owner.kind === 'caseStudy') {
+      window.portfolio.applyCaseStudy(content);
+    }
+
+    decorateAll();
+
+    if (focusSelector) {
+      focusEnd(focusSelector);
+    }
+  };
+
+  var blockContainer = function (owner) {
+    var path = blockPathFor(owner);
+
+    return document.querySelector(
+      '.content-blocks[data-block-path="' + path + '"]'
+    );
+  };
+
+  var focusLastBlock = function (owner) {
+    var container = blockContainer(owner);
+
+    if (!container) {
+      return;
+    }
+
+    var blocks = $$('[data-content-block]', container);
+
+    if (!blocks.length) {
+      return;
+    }
+
+    var target = blocks[blocks.length - 1].querySelector(
+      '[data-edit]'
+    );
+
+    if (target) {
+      target.focus();
+
+      var range = document.createRange();
+      range.selectNodeContents(target);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  };
+
+  var defaultBlock = function (type) {
+    if (type === 'heading') {
+      return { type: 'heading', text: 'New heading' };
+    }
+
+    if (type === 'image') {
+      return { type: 'image', src: '', alt: '', caption: '' };
+    }
+
+    if (type === 'video') {
+      return {
+        type: 'video',
+        url: '',
+        title: '',
+        thumbnail: '',
+        caption: ''
+      };
+    }
+
+    if (type === 'audio') {
+      return {
+        type: 'audio',
+        url: '',
+        title: '',
+        artist: '',
+        caption: ''
+      };
+    }
+
+    if (type === 'link') {
+      return {
+        type: 'link',
+        url: '',
+        title: '',
+        description: '',
+        thumbnail: ''
+      };
+    }
+
+    if (type === 'quote') {
+      return { type: 'quote', text: '', cite: '' };
+    }
+
+    if (type === 'callout') {
+      return { type: 'callout', text: '' };
+    }
+
+    if (type === 'divider') {
+      return { type: 'divider' };
+    }
+
+    return { type: 'paragraph', text: '' };
+  };
+
+  var addTextBlock = function (owner, type) {
+    var blocks = blocksFor(owner);
+    blocks.push(defaultBlock(type));
+    refreshBlockOwner(owner);
+    markDirty();
+
+    if (type !== 'divider') {
+      focusLastBlock(owner);
+    }
+  };
+
+  var closeBlockMenu = function () {
+    if (!blockMenu) {
+      return;
+    }
+
+    blockMenu.remove();
+    blockMenu = null;
+  };
+
+  var mediaKindLabel = function (kind) {
+    if (kind === 'image') {
+      return 'image';
+    }
+
+    if (kind === 'video') {
+      return 'video';
+    }
+
+    if (kind === 'audio') {
+      return 'audio';
+    }
+
+    return 'link';
+  };
+
+  var openMediaEditor = function (state) {
+    var kind = state.kind;
+    var value = state.value || {};
+    var fields = [];
+    var actions = [];
+
+    if (kind === 'image') {
+      fields = [
+        {
+          name: 'src',
+          label: 'image URL',
+          type: 'text',
+          inputMode: 'url',
+          value: value.src || '',
+          placeholder: 'https://... or assets/media/...'
+        },
+        {
+          name: 'file',
+          label: 'or upload an image',
+          type: 'file',
+          accept: 'image/*',
+          hint: 'Uploads to assets/media via GitHub. The file wins over the URL.'
+        },
+        {
+          name: 'alt',
+          label: 'alt text',
+          value: value.alt || '',
+          placeholder: 'describe the image'
+        },
+        {
+          name: 'caption',
+          label: 'caption',
+          value: value.caption || '',
+          placeholder: 'optional caption'
+        }
+      ];
+    } else if (kind === 'video') {
+      fields = [
+        {
+          name: 'url',
+          label: 'video URL',
+          type: 'url',
+          value: value.url || '',
+          placeholder: 'YouTube, Instagram, TikTok, Vimeo, or MP4'
+        },
+        {
+          name: 'title',
+          label: 'title',
+          value: value.title || '',
+          placeholder: 'optional title'
+        },
+        {
+          name: 'thumbnail',
+          label: 'thumbnail URL',
+          type: 'url',
+          value: value.thumbnail || '',
+          placeholder: 'auto-filled when possible'
+        },
+        {
+          name: 'caption',
+          label: 'caption',
+          value: value.caption || '',
+          placeholder: 'optional caption'
+        }
+      ];
+      actions.push({
+        label: 'fetch thumbnail',
+        action: function () {
+          return fetchThumbnailFields();
+        }
+      });
+    } else if (kind === 'audio') {
+      fields = [
+        {
+          name: 'url',
+          label: 'audio URL',
+          type: 'url',
+          value: value.url || '',
+          placeholder: 'MP3, WAV, OGG, M4A, or Spotify'
+        },
+        {
+          name: 'title',
+          label: 'title',
+          value: value.title || '',
+          placeholder: 'optional title'
+        },
+        {
+          name: 'artist',
+          label: 'artist',
+          value: value.artist || '',
+          placeholder: 'optional artist'
+        },
+        {
+          name: 'caption',
+          label: 'caption',
+          value: value.caption || '',
+          placeholder: 'optional caption'
+        }
+      ];
+    } else {
+      fields = [
+        {
+          name: 'url',
+          label: 'link URL',
+          type: 'url',
+          value: value.url || '',
+          placeholder: 'https://...'
+        },
+        {
+          name: 'title',
+          label: 'title',
+          value: value.title || '',
+          placeholder: 'optional title'
+        },
+        {
+          name: 'description',
+          label: 'description',
+          type: 'textarea',
+          value: value.description || '',
+          placeholder: 'optional description'
+        },
+        {
+          name: 'thumbnail',
+          label: 'thumbnail URL',
+          type: 'url',
+          value: value.thumbnail || '',
+          placeholder: 'optional image'
+        },
+        {
+          name: 'caption',
+          label: 'caption',
+          value: value.caption || '',
+          placeholder: 'optional caption'
+        }
+      ];
+      actions.push({
+        label: 'fetch thumbnail',
+        action: function () {
+          return fetchThumbnailFields();
+        }
+      });
+    }
+
+    if (state.onRemove) {
+      actions.push({
+        label: 'remove',
+        action: function () {
+          if (window.confirm('Remove this media?')) {
+            state.onRemove();
+            closePopover();
+          }
+        }
+      });
+    }
+
+    openPopover({
+      title: state.title || 'Insert ' + mediaKindLabel(kind),
+      fields: fields,
+      actions: actions,
+      submit: async function (values) {
+        if (kind === 'image') {
+          var src = String(values.src || '').trim();
+          var file = values.file instanceof File ? values.file : null;
+
+          if (file) {
+            src = await uploadImage(file);
+          }
+
+          if (!src) {
+            throw new Error('Add an image URL or choose a file.');
+          }
+
+          if (!window.portfolio.safeMediaUrl(src)) {
+            throw new Error('Use a valid image URL or upload a file.');
+          }
+
+          var image = {
+            type: 'image',
+            src: src,
+            alt: String(values.alt || '').trim(),
+            caption: String(values.caption || '').trim()
+          };
+          state.onSave(image);
+          return;
+        }
+
+        var url = String(values.url || '').trim();
+        var parsed = window.portfolio.parseVideo(url);
+
+        if ((kind === 'video' || kind === 'link') && !url) {
+          throw new Error('Add a URL first.');
+        }
+
+        if (kind === 'video') {
+          if (!parsed || parsed.provider === 'link') {
+            throw new Error(
+              'Use a YouTube, Instagram, TikTok, Vimeo, or direct video URL.'
+            );
+          }
+
+          var title = String(values.title || '').trim();
+          var thumbnail = String(values.thumbnail || '').trim();
+
+          if (parsed.provider === 'instagram') {
+            thumbnail = thumbnail || parsed.thumbnail || '';
+            title = title || parsed.label || 'Instagram';
+          }
+
+          if (!thumbnail || !title) {
+            try {
+              var meta = await fetchOembed(url);
+              thumbnail =
+                thumbnail || meta.thumbnail || parsed.thumbnail || '';
+              title = title || meta.title || parsed.label || 'Video';
+            } catch (error) {
+              thumbnail = thumbnail || parsed.thumbnail || '';
+              title = title || parsed.label || 'Video';
+            }
+          }
+
+          state.onSave({
+            type: 'video',
+            url: url,
+            title: title,
+            thumbnail: thumbnail,
+            caption: String(values.caption || '').trim(),
+            provider: parsed.provider
+          });
+          return;
+        }
+
+        if (kind === 'audio') {
+          var audioUrl = String(values.url || '').trim();
+
+          if (!audioUrl) {
+            throw new Error('Add an audio URL first.');
+          }
+
+          state.onSave({
+            type: 'audio',
+            url: audioUrl,
+            title: String(values.title || '').trim(),
+            artist: String(values.artist || '').trim(),
+            caption: String(values.caption || '').trim()
+          });
+          return;
+        }
+
+        var linkTitle = String(values.title || '').trim();
+        var linkThumb = String(values.thumbnail || '').trim();
+
+        if (!linkTitle || !linkThumb) {
+          try {
+            var linkMeta = await fetchOembed(url);
+            linkTitle = linkTitle || linkMeta.title;
+            linkThumb = linkThumb || linkMeta.thumbnail;
+          } catch (error) {
+            // A link card still works without a thumbnail.
+          }
+        }
+
+        state.onSave({
+          type: 'link',
+          url: url,
+          title: linkTitle || url,
+          description: String(values.description || '').trim(),
+          thumbnail: linkThumb,
+          caption: String(values.caption || '').trim()
+        });
+      }
+    });
+  };
+
+  var fetchOembed = async function (url) {
+    var parsed = window.portfolio.parseVideo(url);
+    var endpoint =
+      'https://noembed.com/embed?url=' + encodeURIComponent(url);
+
+    if (parsed && parsed.provider === 'tiktok') {
+      endpoint =
+        'https://www.tiktok.com/oembed?url=' +
+        encodeURIComponent(url);
+    }
+
+    var controller = new AbortController();
+    var timer = window.setTimeout(function () {
+      controller.abort();
+    }, 6000);
+
+    try {
+      var response = await fetch(endpoint, {
+        signal: controller.signal
+      });
+
+      if (!response.ok) {
+        throw new Error('Thumbnail lookup failed.');
+      }
+
+      var data = await response.json();
+
+      if (!data || data.error) {
+        throw new Error('No preview metadata found.');
+      }
+
+      return {
+        title: data.title || '',
+        thumbnail: data.thumbnail_url || ''
+      };
+    } finally {
+      window.clearTimeout(timer);
+    }
+  };
+
+  var fetchThumbnailFields = async function () {
+    var urlInput = popFields.querySelector('[name="url"]');
+    var url = urlInput ? urlInput.value.trim() : '';
+
+    if (!url) {
+      throw new Error('Paste a video URL first.');
+    }
+
+    var parsed = window.portfolio.parseVideo(url);
+    var meta = {};
+
+    if (parsed && parsed.provider === 'instagram' && parsed.thumbnail) {
+      meta.thumbnail = parsed.thumbnail;
+      meta.title = parsed.label || 'Instagram';
+    } else {
+      try {
+        meta = await fetchOembed(url);
+      } catch (error) {
+        if (!parsed || !parsed.thumbnail) {
+          throw error;
+        }
+      }
+    }
+
+    var thumbnail = meta.thumbnail || (parsed && parsed.thumbnail) || '';
+    var title = meta.title || '';
+
+    if (thumbnail) {
+      var thumbInput = popFields.querySelector('[name="thumbnail"]');
+
+      if (thumbInput) {
+        thumbInput.value = thumbnail;
+      }
+    }
+
+    if (title) {
+      var titleInput = popFields.querySelector('[name="title"]');
+
+      if (titleInput && !titleInput.value) {
+        titleInput.value = title;
+      }
+    }
+
+    if (!thumbnail) {
+      throw new Error('No thumbnail found. Paste one manually.');
+    }
+  };
+
+  var openBlockMenu = function (anchor, owner) {
+    closeBlockMenu();
+
+    var menu = makeEl('div', 'edit-block-menu');
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', 'Add a block');
+    var items = [
+      ['paragraph', '¶', 'text'],
+      ['heading', 'H', 'heading'],
+      ['image', '▣', 'image'],
+      ['video', '▶', 'video'],
+      ['audio', '♪', 'audio'],
+      ['link', '↗', 'link'],
+      ['quote', '“', 'quote'],
+      ['callout', '!', 'callout'],
+      ['divider', '—', 'divider']
+    ];
+
+    items.forEach(function (item) {
+      var type = item[0];
+      var button = makeEl(
+        'button',
+        'edit-block-option',
+        item[1] + '  ' + item[2]
+      );
+      button.type = 'button';
+      button.setAttribute('role', 'menuitem');
+      button.addEventListener('click', function () {
+        closeBlockMenu();
+
+        if (
+          type === 'image' ||
+          type === 'video' ||
+          type === 'audio' ||
+          type === 'link'
+        ) {
+          openMediaEditor({
+            kind: type,
+            title: 'Insert ' + type,
+            onSave: function (block) {
+              var blocks = blocksFor(owner);
+              blocks.push(block);
+              refreshBlockOwner(owner);
+              markDirty();
+              focusLastBlock(owner);
+            }
+          });
+          return;
+        }
+
+        addTextBlock(owner, type);
+      });
+      menu.appendChild(button);
+    });
+
+    document.body.appendChild(menu);
+
+    var rect = anchor.getBoundingClientRect();
+    var width = Math.max(190, menu.offsetWidth);
+    var left = Math.min(rect.left, window.innerWidth - width - 8);
+    var top = rect.bottom + 6;
+
+    if (top + menu.offsetHeight > window.innerHeight - 8) {
+      top = Math.max(8, rect.top - menu.offsetHeight - 6);
+    }
+
+    menu.style.left = Math.max(8, left) + 'px';
+    menu.style.top = Math.max(8, top) + 'px';
+    blockMenu = menu;
+
+    var first = menu.querySelector('button');
+
+    if (first) {
+      first.focus();
+    }
+  };
+
+  var openWorkCover = function (index) {
+    var item = content.work[index];
+
+    if (!item) {
+      return;
+    }
+
+    openMediaEditor({
+      kind: 'image',
+      title: 'Project cover',
+      value: item.cover || {},
+      onRemove: item.cover
+        ? function () {
+            delete item.cover;
+            refreshWork();
+            markDirty();
+          }
+        : null,
+      onSave: function (block) {
+        item.cover = {
+          src: block.src,
+          alt: block.alt,
+          caption: block.caption
+        };
+        refreshWork();
+        markDirty();
+      }
+    });
+  };
+
+  var openCaseStudyCover = function (workIndex) {
+    var item = content.work[workIndex];
+
+    if (!item) {
+      return;
+    }
+
+    openMediaEditor({
+      kind: 'image',
+      title: 'Case-study cover',
+      value: item.cover || {},
+      onRemove: item.cover
+        ? function () {
+            delete item.cover;
+            refreshCaseStudy();
+            markDirty();
+          }
+        : null,
+      onSave: function (block) {
+        item.cover = {
+          src: block.src,
+          alt: block.alt,
+          caption: block.caption
+        };
+        refreshCaseStudy();
+        markDirty();
+      }
+    });
+  };
+
+  var openBlockMedia = function (path) {
+    var block = getPath(content, path);
+    var owner = ownerFromPath(path);
+
+    if (!block || !owner) {
+      return;
+    }
+
+    if (
+      block.type !== 'image' &&
+      block.type !== 'video' &&
+      block.type !== 'audio' &&
+      block.type !== 'link'
+    ) {
+      return;
+    }
+
+    openMediaEditor({
+      kind: block.type,
+      title: 'Edit ' + block.type,
+      value: block,
+      onSave: function (next) {
+        Object.keys(block).forEach(function (key) {
+          delete block[key];
+        });
+        Object.keys(next).forEach(function (key) {
+          block[key] = next[key];
+        });
+        refreshBlockOwner(owner);
+        markDirty();
+      }
+    });
+  };
+
+  var removeBlock = function (path) {
+    var owner = ownerFromPath(path);
+    var block = getPath(content, path);
+
+    if (!owner || !block || !window.confirm('Remove this block?')) {
+      return;
+    }
+
+    var blocks = blocksFor(owner);
+    var index = Number(path.split('.').pop());
+
+    if (Number.isInteger(index)) {
+      blocks.splice(index, 1);
+    }
+
+    refreshBlockOwner(owner);
+    markDirty();
   };
 
   var removeWork = function (index) {
@@ -2542,21 +3820,62 @@
       var sectionIds = $$(
         '[data-edit-row="pageSection"]',
         container
-      )
-        .map(function (row) {
-          return row.id;
-        })
-        .filter(function (id) {
-          return defaultSectionOrder.indexOf(id) !== -1;
-        });
+      ).map(function (row) {
+        return row.id;
+      });
 
       if (sectionIds.length < 2) {
         return;
       }
 
       content.sectionOrder = sectionIds;
-      window.portfolio.applySectionOrder(sectionIds);
+      window.portfolio.applySectionOrder(
+        sectionIds,
+        content.customSections
+      );
       renderDockGroups();
+      markDirty();
+      return;
+    }
+
+    if (kind === 'contentBlock') {
+      var blockPath = container.getAttribute('data-block-path');
+      var original = getPath(content, blockPath);
+
+      if (!Array.isArray(original)) {
+        return;
+      }
+
+      var blockRows = $$(
+        '[data-edit-row="contentBlock"]',
+        container
+      );
+      var blockOrder = blockRows
+        .map(function (row) {
+          return Number(row.getAttribute('data-edit-index'));
+        })
+        .filter(function (index) {
+          return Number.isInteger(index) && index >= 0;
+        });
+
+      if (blockOrder.length < 2) {
+        return;
+      }
+
+      setPath(
+        content,
+        blockPath,
+        blockOrder.map(function (index) {
+          return original[index];
+        })
+      );
+
+      var blockOwner = ownerFromPath(blockPath);
+
+      if (blockOwner) {
+        refreshBlockOwner(blockOwner);
+      }
+
       markDirty();
       return;
     }
@@ -2783,7 +4102,8 @@
       ) {
         content.sectionOrder =
           window.portfolio.normalizeSectionOrder(
-            content.sectionOrder
+            content.sectionOrder,
+            content.customSections
           );
       } else {
         content.sectionOrder = defaultSectionOrder.slice();
@@ -2879,7 +4199,38 @@
       seen[slug] = true;
     });
 
+    if (Array.isArray(content.customSections)) {
+      content.customSections.forEach(function (section) {
+        if (!section || typeof section !== 'object') {
+          return;
+        }
+
+        if (
+          !section.title ||
+          !String(section.title).trim()
+        ) {
+          section.title = 'Section';
+        }
+
+        if (!Array.isArray(section.blocks)) {
+          section.blocks = [];
+        }
+      });
+    }
+
     content.sectionOrder = getSectionOrder();
+
+    if (Array.isArray(content.hiddenSections)) {
+      content.hiddenSections = content.hiddenSections.filter(
+        function (key, index, array) {
+          return (
+            content.sectionOrder.indexOf(key) !== -1 &&
+            array.indexOf(key) === index
+          );
+        }
+      );
+    }
+
     saving = true;
     updateUi();
     setEditState('saving…', '');
@@ -2934,12 +4285,26 @@
       }
 
       normalizeEditable(target);
+
+      if (
+        /^customSections\.\d+\.(title|lede)$/.test(
+          target.getAttribute('data-edit') || ''
+        )
+      ) {
+        window.portfolio.applySectionVisibility(content);
+      }
     });
 
     document.addEventListener('keydown', function (event) {
       var target = event.target;
 
       if (event.key === 'Escape') {
+        if (blockMenu) {
+          event.preventDefault();
+          closeBlockMenu();
+          return;
+        }
+
         if (categoryMenu) {
           event.preventDefault();
           closeCategoryMenu();
@@ -3046,6 +4411,14 @@
         closeCategoryMenu();
       }
 
+      if (
+        blockMenu &&
+        !event.target.closest('.edit-block-menu') &&
+        !event.target.closest('[data-edit-add="block"]')
+      ) {
+        closeBlockMenu();
+      }
+
       var category = event.target.closest('[data-edit-category]');
 
       if (category) {
@@ -3076,6 +4449,14 @@
           openCaseStudyLink(
             Number(meta.getAttribute('data-work-index')),
             Number(meta.getAttribute('data-link-index'))
+          );
+        } else if (kind === 'block') {
+          openBlockMedia(meta.getAttribute('data-block-path'));
+        } else if (kind === 'workCover') {
+          openWorkCover(metaIndex);
+        } else if (kind === 'caseStudyCover') {
+          openCaseStudyCover(
+            Number(meta.getAttribute('data-work-index'))
           );
         }
 
@@ -3126,8 +4507,28 @@
             Number(remove.getAttribute('data-work-index')),
             Number(remove.getAttribute('data-link-index'))
           );
+        } else if (removeKind === 'contentBlock') {
+          removeBlock(remove.getAttribute('data-block-path'));
         }
 
+        return;
+      }
+
+      var sectionToggle = event.target.closest('[data-section-toggle]');
+
+      if (sectionToggle) {
+        event.preventDefault();
+        toggleSectionHidden(sectionToggle.getAttribute('data-section-toggle'));
+        return;
+      }
+
+      var sectionRemove = event.target.closest('[data-section-remove]');
+
+      if (sectionRemove) {
+        event.preventDefault();
+        removeCustomSection(
+          sectionRemove.getAttribute('data-section-remove')
+        );
         return;
       }
 
@@ -3171,6 +4572,13 @@
         } else if (addKind === 'caseStudyLink') {
           openNewCaseStudyLink(
             Number(add.getAttribute('data-work-index'))
+          );
+        } else if (addKind === 'customSection') {
+          addCustomSection();
+        } else if (addKind === 'block') {
+          openBlockMenu(
+            add,
+            ownerFromPath(add.getAttribute('data-block-path'))
           );
         }
 

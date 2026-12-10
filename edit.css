@@ -484,7 +484,7 @@ body.is-editing .edit-row--about {
 
 /* Reserve the top-right control area so it never covers content. */
 body.is-editing .work-item__head {
-  padding-right: 84px;
+  padding-right: 108px;
 }
 
 body.is-editing .kv-row {
@@ -740,6 +740,140 @@ body.is-dragging * {
 
 .edit-popover__actions {
   margin-top: 14px;
+}
+
+.edit-field__hint {
+  color: var(--faint);
+  font-size: 8.5px;
+  line-height: 1.5;
+}
+
+.edit-button--danger {
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+.edit-button--danger:hover {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+/* ---------- modular blocks ---------- */
+
+.edit-dock__group.is-hidden {
+  border-style: dashed;
+  opacity: 0.72;
+}
+
+.edit-dock__hidden {
+  margin-left: auto;
+  color: var(--warning);
+  font-size: 8px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.edit-dock__groups > .edit-dock__group.is-hidden .edit-dock__group-head {
+  margin-bottom: 6px;
+}
+
+.edit-dock__new-section {
+  padding: 7px 8px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 3px;
+}
+
+.edit-dock__new-section .edit-button {
+  width: 100%;
+}
+
+.edit-content-block {
+  padding-right: 0;
+}
+
+.edit-block-tools {
+  position: absolute;
+  top: -9px;
+  right: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--pane-bg);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+body.is-editing .edit-block-tools {
+  opacity: 0.62;
+  pointer-events: auto;
+}
+
+body.is-editing .edit-content-block:hover > .edit-block-tools,
+body.is-editing .edit-content-block:focus-within > .edit-block-tools {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.edit-block-tools .edit-tool {
+  min-width: 18px;
+  min-height: 18px;
+  padding: 1px 4px;
+  font-size: 8px;
+}
+
+.edit-block-add {
+  margin-top: 8px;
+  border-style: dashed;
+  color: var(--faint);
+}
+
+.edit-block-add:hover {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--heading);
+}
+
+.edit-block-menu {
+  position: fixed;
+  z-index: 145;
+  min-width: 190px;
+  padding: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--pane-bg);
+  box-shadow: var(--shadow);
+  font-family: var(--font-mono);
+}
+
+.edit-block-option {
+  display: block;
+  width: 100%;
+  padding: 6px 9px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  white-space: pre;
+}
+
+.edit-block-option:hover,
+.edit-block-option:focus-visible {
+  border-color: var(--border);
+  background: var(--accent-soft);
+  color: var(--heading);
+  outline: none;
 }
 
 /* ---------- responsive ---------- */
