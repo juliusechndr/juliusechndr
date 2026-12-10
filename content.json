@@ -187,52 +187,6 @@
         ],
         "links": []
       }
-    },
-    {
-      "slug": "alison-madley",
-      "title": "Alison Madley",
-      "category": "secure",
-      "summary": "",
-      "tags": [],
-      "status": "",
-      "repoUrl": "",
-      "caseStudy": {
-        "summary": "",
-        "role": "",
-        "timeline": "",
-        "stack": "",
-        "status": "",
-        "sections": [
-          {
-            "title": "Context",
-            "paragraphs": [
-              "Write the situation here."
-            ],
-            "bullets": [],
-            "callout": "",
-            "id": "context"
-          },
-          {
-            "title": "Approach",
-            "paragraphs": [
-              "Write what you built and the tradeoffs."
-            ],
-            "bullets": [],
-            "callout": "",
-            "id": "approach"
-          },
-          {
-            "title": "Results",
-            "paragraphs": [
-              "Write what changed."
-            ],
-            "bullets": [],
-            "callout": "",
-            "id": "results"
-          }
-        ],
-        "links": []
-      }
     }
   ],
   "focus": [
@@ -251,12 +205,6 @@
         "Map attack surfaces and model threats",
         "test assumptions and triage findings",
         "harden systems and document the tradeoffs."
-      ]
-    },
-    {
-      "label": "sleep",
-      "items": [
-        "best thing to ever been created for human being"
       ]
     }
   ],
@@ -315,5 +263,12 @@
     "githubLabel": "github.com/juliusechndr",
     "status": "open to work",
     "links": []
-  }
+  },
+  "sectionOrder": [
+    "focus",
+    "work",
+    "toolkit",
+    "about",
+    "contact"
+  ]
 }
