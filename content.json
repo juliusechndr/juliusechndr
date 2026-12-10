@@ -254,7 +254,7 @@
       "build for failure",
       "least privilege by default",
       "document the tradeoffs",
-      "measure, then optimize"
+      "measure, then optimize."
     ]
   },
   "contact": {
@@ -269,6 +269,29 @@
     "work",
     "toolkit",
     "about",
-    "contact"
+    "contact",
+    "section"
+  ],
+  "customSections": [
+    {
+      "id": "section",
+      "type": "content",
+      "title": "Idk what you expect here",
+      "lede": "Fine tuning coffee",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": ""
+        },
+        {
+          "type": "video",
+          "url": "https://youtu.be/dQw4w9WgXcQ",
+          "title": "Never gonna... Yeah I know it is so boring",
+          "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+          "caption": "",
+          "provider": "youtube"
+        }
+      ]
+    }
   ]
 }
