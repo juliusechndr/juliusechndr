@@ -294,6 +294,14 @@ a:hover {
   transition: transform 350ms ease;
 }
 
+.intro__canvas {
+  display: block;
+  width: min(100%, 720px);
+  height: auto;
+  margin: 0 0 18px;
+  filter: drop-shadow(0 0 16px var(--accent-soft));
+}
+
 .intro__ascii {
   margin: 0 0 18px;
   color: var(--heading);

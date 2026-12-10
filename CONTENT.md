@@ -24,11 +24,15 @@ Paste the token into the owner gate and click **verify & open**. The page calls 
 ### Editing in place
 
 - Click any text to edit it. Hovering shows the editable areas; there are no tabs or grouped forms.
-- Drag handles reorder projects within Work, rows within Focus/Toolkit, paragraphs within About, links within Contact, and sections within a case study. The main section order is fixed.
-- Inline `+` and `×` controls add and remove items.
+- A **draggable editor dock** groups the controls by page heading: Profile, Selected work, Focus, Toolkit, About, and Contact (and Case study on case-study pages). Drag it by its `::` header, collapse it with the `–` button, or reopen it after collapsing.
+- Each dock group has its own actions: add a project, Focus row, Toolkit row, paragraph, or contact link. The `↑` / `↓` buttons move a whole section group.
+- The dock is view-only in the sense that the actual fields stay on the page; the dock is the clean action surface.
+- Drag handles reorder projects within Work, rows within Focus/Toolkit, paragraphs within About, links within Contact, and sections within a case study.
+- Section headings have their own `::` grip; drag a whole section by its heading to change the page order. Section order is saved in `content.json` and reflected in the public page and command palette.
 - The `⋯` control on a project opens a small terminal-style properties prompt for its slug, repository URL, custom case-study URL, and case-study actions.
+- Project category chips are **dropdowns populated from Focus labels**. Add a new Focus row and its label becomes available in every project category dropdown immediately. Renaming a Focus label cascades to projects using that category; removing a category still in use is blocked until the projects are reassigned. Free-form descriptor tags remain separate.
 - Case-study pages open in edit mode and let you edit the title, summary, role, timeline, stack, status, links, and sections in place.
-- Use the statusbar to **save**, **discard**, or **exit** edit mode. The intro is skipped in edit mode.
+- Use the dock’s **save**, **discard**, and **exit** controls, or `Ctrl/Cmd+S`, to commit. The intro is skipped in edit mode.
 
 Save writes **`content.json` only** to `main`; the existing **Sync main to pages** workflow publishes the site in about 1–2 minutes.
 
@@ -67,10 +71,11 @@ Do **not** edit the `pages` branch. It is a generated mirror. If an update does 
 | --- | --- |
 | `content.json` | All site content — the source of truth |
 | `index.html` | Terminal shell; content is rendered into it; `?edit=1` opens owner edit mode |
-| `edit.js` | In-place editing, drag reorder, token gate, and GitHub save |
-| `edit.css` | Edit-mode affordances, controls, gate, and properties prompt |
-| `styles.css` | Both themes and layout |
-| `script.js` | Content renderer, command palette, intro, case studies |
+| `edit.js` | In-place editing, dock, section/category dragging, token gate, and GitHub save |
+| `edit.css` | Edit-mode affordances, dock, controls, gate, category menu, and properties prompt |
+| `styles.css` | Both themes, layout, and intro canvas presentation |
+| `script.js` | Content renderer, section order, command palette, intro, case studies |
+| `intro-canvas.js` | Glyph-resolve ASCII intro animation |
 | `work/case-study.html` | One reusable case-study page, rendered by `?slug=` |
 | `work/case-study-template.html` | Optional custom HTML template for advanced layouts |
 | `admin.html` | Legacy redirect to `index.html?edit=1` |
@@ -82,9 +87,10 @@ Do **not** edit the `pages` branch. It is a generated mirror. If an update does 
 
 - **`profile`** — name, role, `roleParts` (shown in the session header), status, tagline, lede.
 - **`sections`** — titles and intros for `work`, `focus`, `toolkit`, `about`, and `contact`.
+- **`sectionOrder`** — optional array controlling the public section order. Default: `["work","focus","toolkit","about","contact"]`; missing entries are appended automatically.
 - **`notes`** — the response note, focus footer note, and end-of-session line.
-- **`work`** — the selected work items. Add, remove, or reorder them.
-- **`focus`** — rows under Focus. Each has a `label` and `items` array. Add `"secure": true` for the amber styling.
+- **`work`** — the selected work items. Add, remove, or reorder them. Each item’s `category` should match a Focus label; its `tags` remain free-form descriptors.
+- **`focus`** — rows under Focus. Each has a `label` and `items` array. Focus labels are the canonical project categories. Add `"secure": true` for the amber styling; other labels use the standard tag style.
 - **`toolkit`** — rows under Toolkit. Each has a `label` and `values` array.
 - **`about`** — `paragraphs` array and `principles` array.
 - **`contact`** — email, GitHub URL/label, status, and optional `links` for LinkedIn, résumé, etc.
@@ -93,7 +99,7 @@ All strings are plain text. Links must be `https://`, `http://`, `mailto:`, or a
 
 ## Case study pages
 
-In edit mode, open a project’s `⋯` properties prompt and choose **create case study**. Open the generated link and edit the page in place: title, summary, role, timeline, stack, status, links, and sections. Use the section tools to add paragraphs, bullets, callouts, and sections, and the grip to reorder sections.
+In edit mode, open a project’s `⋯` properties prompt and choose **create case study**. Open the generated link and edit the page in place: title, summary, role, timeline, stack, status, links, and sections. Use the **Case study** dock group to add a section or a link; use each section’s toolbar to add paragraphs, bullets, and callouts, and the `::` grip to reorder sections. The category chip on the work card is a dropdown built from Focus labels.
 
 The work list automatically links to:
 
@@ -151,12 +157,13 @@ For a manual fallback, add a unique `slug` to a work item and add a `caseStudy` 
 
 ## The intro
 
-The landing page plays a short ASCII `JC` boot sequence once per browser session.
+The landing page plays a smooth glyph-resolve `JC` intro once per browser session.
 
+- Random ASCII glyphs resolve into the JC monogram inside a character-grid canvas, with a moving scanline, boot log, and progress bar.
 - Replay it with the `intro` command in the composer, or load the site with `?intro=1`.
 - It is skipped automatically for visitors who prefer reduced motion and whenever owner edit mode is open.
 - The name and role are pulled from `profile`.
-- The animation lives in `index.html` and `styles.css`; the timing and skip logic are in `script.js`.
+- The animation lives in `intro-canvas.js` and `styles.css`; the timing and skip logic are in `script.js`.
 
 ## README edits
 
@@ -168,7 +175,7 @@ The landing page plays a short ASCII `JC` boot sequence once per browser session
 - `assets/portfolio-powershell.png` and `assets/portfolio-terminal.png` are 1200 × 630 README previews.
 - `assets/apple-touch-icon.png` is rendered from its SVG at 180 × 180.
 
-Re-capture the screenshots after changing content. When capturing with a fresh browser session, let the boot intro finish or set `sessionStorage.setItem('jcIntroSeen', '1')` first.
+Re-capture the screenshots after changing content. When capturing with a fresh browser session, let the boot intro finish or set `sessionStorage.setItem('jcIntroSeenV2', '1')` first.
 
 ## Local preview
 

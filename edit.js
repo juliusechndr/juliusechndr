@@ -44,6 +44,9 @@
   var saveButton;
   var discardButton;
   var exitButton;
+  var dockBadge;
+  var dockGroups;
+  var dockHead;
 
   var popover;
   var popTitle;
@@ -52,6 +55,7 @@
   var popForm;
   var popCancel;
   var popState = null;
+  var categoryMenu = null;
 
   /* ---------- small helpers ---------- */
 
@@ -182,6 +186,10 @@
     editbar.hidden = !connected;
     saveButton.disabled = !connected || saving || !dirty;
     discardButton.disabled = !connected || saving || !dirty;
+
+    if (dockBadge) {
+      dockBadge.textContent = dirty ? '*' : '';
+    }
 
     if (saving) {
       setEditState('saving…', '');
@@ -581,73 +589,404 @@
     popError.textContent = '';
   };
 
-  /* ---------- statusbar controls ---------- */
+  /* ---------- draggable editor dock ---------- */
 
-  var buildEditbar = function () {
-    editbar = $('[data-editbar]');
-    var statusbar = $('.statusbar');
+  var dockPositionKey = 'jcEditDockPosition';
+  var dockCollapsedKey = 'jcEditDockCollapsed';
+  var defaultSectionOrder = [
+    'work',
+    'focus',
+    'toolkit',
+    'about',
+    'contact'
+  ];
 
-    if (!editbar && statusbar) {
-      editbar = makeEl('span', 'statusbar__edit');
-      editbar.setAttribute('data-editbar', '');
-      editbar.hidden = true;
-
-      editState = makeEl('span', 'statusbar__edit-state', 'editing');
-      editState.setAttribute('data-edit-state', '');
-      editbar.appendChild(editState);
-
-      discardButton = makeEl('button', 'edit-button', 'discard');
-      discardButton.type = 'button';
-      discardButton.setAttribute('data-edit-discard', '');
-      editbar.appendChild(discardButton);
-
-      saveButton = makeEl(
-        'button',
-        'edit-button edit-button--primary',
-        'save'
+  var getSectionOrder = function () {
+    if (
+      window.portfolio &&
+      typeof window.portfolio.normalizeSectionOrder === 'function'
+    ) {
+      return window.portfolio.normalizeSectionOrder(
+        content && content.sectionOrder
       );
-      saveButton.type = 'button';
-      saveButton.setAttribute('data-edit-save', '');
-      editbar.appendChild(saveButton);
-
-      exitButton = makeEl('button', 'edit-button', 'exit');
-      exitButton.type = 'button';
-      exitButton.setAttribute('data-edit-exit', '');
-      editbar.appendChild(exitButton);
-
-      statusbar.appendChild(editbar);
-    } else if (editbar) {
-      editState = $('[data-edit-state]', editbar);
-      discardButton = $('[data-edit-discard]', editbar);
-      saveButton = $('[data-edit-save]', editbar);
-      exitButton = $('[data-edit-exit]', editbar);
     }
 
-    if (saveButton) {
-      saveButton.addEventListener('click', save);
+    return defaultSectionOrder.slice();
+  };
+
+  var dockButton = function (label, attributes) {
+    var button = makeEl('button', 'edit-button', label);
+    button.type = 'button';
+
+    Object.keys(attributes || {}).forEach(function (key) {
+      button.setAttribute(key, attributes[key]);
+    });
+
+    return button;
+  };
+
+  var addDockGroup = function (key, title, actions, note) {
+    var group = makeEl('section', 'edit-dock__group');
+    group.setAttribute('data-dock-group', key);
+
+    var head = makeEl('div', 'edit-dock__group-head');
+    var heading = makeEl('h3', null, title);
+    head.appendChild(heading);
+
+    if (key !== 'profile' && key !== 'caseStudy') {
+      var moves = makeEl('span', 'edit-dock__moves');
+
+      [-1, 1].forEach(function (direction) {
+        var button = makeEl(
+          'button',
+          'edit-dock__move',
+          direction < 0 ? '↑' : '↓'
+        );
+        button.type = 'button';
+        button.setAttribute('data-dock-move', key);
+        button.setAttribute('data-dock-direction', String(direction));
+        button.setAttribute(
+          'aria-label',
+          (direction < 0 ? 'Move ' : 'Move ') +
+            title +
+            (direction < 0 ? ' up' : ' down')
+        );
+        moves.appendChild(button);
+      });
+
+      head.appendChild(moves);
     }
 
-    if (discardButton) {
-      discardButton.addEventListener('click', function () {
-        if ((dirty && !window.confirm('Discard unsaved changes?')) || !dirty) {
-          return;
+    group.appendChild(head);
+
+    if (actions && actions.length) {
+      var row = makeEl('div', 'edit-dock__group-actions');
+
+      actions.forEach(function (action) {
+        row.appendChild(dockButton(action.label, action.attributes));
+      });
+
+      group.appendChild(row);
+    }
+
+    if (note) {
+      group.appendChild(makeEl('p', 'edit-dock__note', note));
+    }
+
+    dockGroups.appendChild(group);
+  };
+
+  var renderDockGroups = function () {
+    if (!dockGroups || !content) {
+      return;
+    }
+
+    dockGroups.textContent = '';
+
+    if (!isCaseStudyPage) {
+      addDockGroup(
+        'profile',
+        'Profile',
+        [
+          {
+            label: 'role',
+            attributes: { 'data-edit-meta': 'profile' }
+          }
+        ],
+        'Name, role parts, and status are edited inline.'
+      );
+
+      getSectionOrder().forEach(function (key) {
+        var section = content.sections && content.sections[key];
+        var title =
+          (section && section.title) ||
+          key.charAt(0).toUpperCase() + key.slice(1);
+        var actions = [];
+        var note = '';
+
+        if (key === 'work') {
+          actions.push({
+            label: '+ project',
+            attributes: { 'data-edit-add': 'work' }
+          });
+          note = 'Project categories are chosen from Focus labels.';
+        } else if (key === 'focus') {
+          actions.push({
+            label: '+ focus',
+            attributes: { 'data-edit-add': 'focus' }
+          });
+          note = 'Focus labels become project categories.';
+        } else if (key === 'toolkit') {
+          actions.push({
+            label: '+ row',
+            attributes: { 'data-edit-add': 'toolkit' }
+          });
+        } else if (key === 'about') {
+          actions.push({
+            label: '+ paragraph',
+            attributes: { 'data-edit-add': 'aboutParagraph' }
+          });
+        } else if (key === 'contact') {
+          actions.push({
+            label: '+ link',
+            attributes: { 'data-edit-add': 'contactLink' }
+          });
         }
 
-        window.location.reload();
+        addDockGroup(key, title, actions, note);
       });
+    } else {
+      var caseStudy = currentCaseStudy();
+      var actions = [];
+
+      if (caseStudy && caseStudy.item.caseStudy) {
+        actions.push({
+          label: '+ section',
+          attributes: {
+            'data-edit-add': 'caseStudySection',
+            'data-work-index': String(caseStudy.index)
+          }
+        });
+        actions.push({
+          label: '+ link',
+          attributes: {
+            'data-edit-add': 'caseStudyLink',
+            'data-work-index': String(caseStudy.index)
+          }
+        });
+      }
+
+      addDockGroup(
+        'caseStudy',
+        'Case study',
+        actions,
+        'Drag sections by their heading grips. Add paragraphs, bullets, and callouts from each section toolbar.'
+      );
+    }
+  };
+
+  var moveSection = function (key, direction) {
+    var order = getSectionOrder();
+    var index = order.indexOf(key);
+
+    if (index < 0) {
+      return;
     }
 
-    if (exitButton) {
-      exitButton.addEventListener('click', function () {
-        if (dirty && !window.confirm('Discard unsaved changes and exit edit mode?')) {
-          return;
-        }
+    var next = index + direction;
 
-        exitToPublic();
-      });
+    if (next < 0 || next >= order.length) {
+      return;
     }
 
+    order.splice(index, 1);
+    order.splice(next, 0, key);
+    content.sectionOrder = order;
+    window.portfolio.applySectionOrder(order);
+    renderDockGroups();
+    markDirty();
+  };
+
+  var saveDockPosition = function () {
+    try {
+      window.sessionStorage.setItem(
+        dockPositionKey,
+        JSON.stringify({
+          left: editbar.offsetLeft,
+          top: editbar.offsetTop
+        })
+      );
+    } catch (error) {
+      // Position memory is optional.
+    }
+  };
+
+  var clampDock = function (left, top) {
+    var leftLimit = Math.max(8, window.innerWidth - editbar.offsetWidth - 8);
+    var topLimit = Math.max(8, window.innerHeight - editbar.offsetHeight - 8);
+
+    return {
+      left: Math.min(Math.max(8, left), leftLimit),
+      top: Math.min(Math.max(8, top), topLimit)
+    };
+  };
+
+  var placeDock = function (left, top) {
+    var position = clampDock(left, top);
+    editbar.style.left = position.left + 'px';
+    editbar.style.top = position.top + 'px';
+    editbar.style.right = 'auto';
+    editbar.style.bottom = 'auto';
+  };
+
+  var restoreDockPosition = function () {
+    var value = '';
+
+    try {
+      value = window.sessionStorage.getItem(dockPositionKey) || '';
+    } catch (error) {
+      value = '';
+    }
+
+    if (!value) {
+      return;
+    }
+
+    try {
+      var position = JSON.parse(value);
+
+      if (
+        position &&
+        typeof position.left === 'number' &&
+        typeof position.top === 'number'
+      ) {
+        placeDock(position.left, position.top);
+      }
+    } catch (error) {
+      // Ignore malformed saved position.
+    }
+  };
+
+  var startDockDrag = function (event) {
+    if (event.button !== 0 || event.target.closest('button')) {
+      return;
+    }
+
+    event.preventDefault();
+    var rect = editbar.getBoundingClientRect();
+    var offsetX = event.clientX - rect.left;
+    var offsetY = event.clientY - rect.top;
+
+    var move = function (moveEvent) {
+      placeDock(
+        moveEvent.clientX - offsetX,
+        moveEvent.clientY - offsetY
+      );
+    };
+
+    var end = function () {
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', end);
+      document.removeEventListener('pointercancel', end);
+      document.body.classList.remove('is-dock-dragging');
+      saveDockPosition();
+    };
+
+    document.body.classList.add('is-dock-dragging');
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
+  };
+
+  var toggleDockCollapsed = function () {
+    var collapsed = !editbar.classList.contains('is-collapsed');
+    editbar.classList.toggle('is-collapsed', collapsed);
+
+    try {
+      window.sessionStorage.setItem(
+        dockCollapsedKey,
+        collapsed ? '1' : '0'
+      );
+    } catch (error) {
+      // Ignore.
+    }
+
+    var button = $('[data-edit-collapse]', editbar);
+
+    if (button) {
+      button.textContent = collapsed ? '+' : '–';
+      button.setAttribute(
+        'aria-label',
+        collapsed ? 'Expand editor' : 'Collapse editor'
+      );
+    }
+  };
+
+  var buildDock = function () {
+    editbar = makeEl('div', 'edit-dock');
+    editbar.setAttribute('data-editbar', '');
+    editbar.hidden = true;
+
+    dockHead = makeEl('div', 'edit-dock__head');
+    var grip = makeEl('span', 'edit-dock__grip', '::');
+    grip.setAttribute('aria-hidden', 'true');
+    dockHead.appendChild(grip);
+    dockHead.appendChild(makeEl('span', 'edit-dock__title', '>_ editor'));
+    dockBadge = makeEl('span', 'edit-dock__badge', '');
+    dockHead.appendChild(dockBadge);
+
+    var collapse = makeEl('button', 'edit-dock__collapse', '–');
+    collapse.type = 'button';
+    collapse.setAttribute('data-edit-collapse', '');
+    collapse.setAttribute('aria-label', 'Collapse editor');
+    collapse.addEventListener('click', toggleDockCollapsed);
+    dockHead.appendChild(collapse);
+    editbar.appendChild(dockHead);
+
+    var body = makeEl('div', 'edit-dock__body');
+    dockGroups = makeEl('div', 'edit-dock__groups');
+    body.appendChild(dockGroups);
+    editbar.appendChild(body);
+
+    var foot = makeEl('div', 'edit-dock__foot');
+    editState = makeEl('span', 'edit-dock__state', 'saved');
+    editState.setAttribute('data-edit-state', '');
+    foot.appendChild(editState);
+
+    discardButton = dockButton('discard');
+    discardButton.setAttribute('data-edit-discard', '');
+    foot.appendChild(discardButton);
+
+    saveButton = dockButton('save', {
+      class: 'edit-button edit-button--primary'
+    });
+    saveButton.className = 'edit-button edit-button--primary';
+    saveButton.setAttribute('data-edit-save', '');
+    saveButton.disabled = true;
+    foot.appendChild(saveButton);
+
+    exitButton = dockButton('exit');
+    exitButton.setAttribute('data-edit-exit', '');
+    foot.appendChild(exitButton);
+
+    editbar.appendChild(foot);
+    document.body.appendChild(editbar);
+
+    dockHead.addEventListener('pointerdown', startDockDrag);
+    saveButton.addEventListener('click', save);
+    discardButton.addEventListener('click', function () {
+      if (!dirty || !window.confirm('Discard unsaved changes?')) {
+        return;
+      }
+
+      window.location.reload();
+    });
+    exitButton.addEventListener('click', function () {
+      if (dirty && !window.confirm('Discard unsaved changes and exit edit mode?')) {
+        return;
+      }
+
+      exitToPublic();
+    });
+
+    var collapsed = '';
+
+    try {
+      collapsed =
+        window.sessionStorage.getItem(dockCollapsedKey) || '';
+    } catch (error) {
+      collapsed = '';
+    }
+
+    if (collapsed === '1') {
+      editbar.classList.add('is-collapsed');
+      collapse.textContent = '+';
+      collapse.setAttribute('aria-label', 'Expand editor');
+    }
+
+    restoreDockPosition();
     updateUi();
+    renderDockGroups();
   };
 
   /* ---------- content / inline editing ---------- */
@@ -698,9 +1037,16 @@
     });
 
     $$('[data-edit-category]').forEach(function (element) {
+      var index = Number(element.getAttribute('data-edit-category'));
+      var item = content && content.work && content.work[index];
       element.setAttribute('tabindex', '0');
       element.setAttribute('role', 'button');
-      element.setAttribute('aria-label', 'Toggle build or secure');
+      element.setAttribute('aria-haspopup', 'listbox');
+      element.setAttribute(
+        'aria-label',
+        'Change project category; current ' +
+          (item && item.category ? item.category : 'build')
+      );
     });
   };
 
@@ -727,6 +1073,20 @@
     }
 
     setPath(content, path, value);
+
+    var sectionTitle = /^sections\.([a-z]+)\.title$/.exec(path);
+
+    if (sectionTitle && dockGroups) {
+      var dockHeading = dockGroups.querySelector(
+        '[data-dock-group="' +
+          sectionTitle[1] +
+          '"] h3'
+      );
+
+      if (dockHeading && value) {
+        dockHeading.textContent = String(value).trim();
+      }
+    }
 
     if (kind === 'email') {
       if (element.matches('a')) {
@@ -765,6 +1125,219 @@
     setInlineValue(element);
   };
 
+  var closeCategoryMenu = function () {
+    if (!categoryMenu) {
+      return;
+    }
+
+    categoryMenu.remove();
+    categoryMenu = null;
+  };
+
+  var categoryMenuLabels = function (current) {
+    var labels = [];
+    var seen = {};
+
+    (Array.isArray(content.focus) ? content.focus : []).forEach(
+      function (row) {
+        if (!row || !row.label) {
+          return;
+        }
+
+        var label = String(row.label).trim();
+        var key = label.toLowerCase();
+
+        if (!seen[key]) {
+          seen[key] = true;
+          labels.push({
+            label: label,
+            secure: Boolean(row.secure)
+          });
+        }
+      }
+    );
+
+    if (current) {
+      var currentKey = String(current).trim().toLowerCase();
+
+      if (!seen[currentKey]) {
+        labels.push({
+          label: current,
+          secure: currentKey === 'secure'
+        });
+      }
+    }
+
+    return labels;
+  };
+
+  var applyCategory = function (index, label) {
+    var item = content.work[index];
+
+    if (!item) {
+      return;
+    }
+
+    item.category = label;
+
+    var focusRow = (Array.isArray(content.focus)
+      ? content.focus
+      : []
+    ).filter(function (row) {
+      return row && row.label === label;
+    })[0];
+    var secure =
+      Boolean(focusRow && focusRow.secure) ||
+      label.toLowerCase() === 'secure';
+
+    $$('[data-edit-category="' + index + '"]').forEach(function (
+      chip
+    ) {
+      chip.className = 'tag ' + (secure ? 'tag--secure' : 'tag--build');
+      chip.textContent = '[' + label + ']';
+      chip.setAttribute(
+        'aria-label',
+        'Change project category; current ' + label
+      );
+
+      var card = chip.closest('.work-item');
+
+      if (card) {
+        card.dataset.category = label;
+      }
+    });
+
+    markDirty();
+  };
+
+  var openCategoryMenu = function (chip, index) {
+    closeCategoryMenu();
+
+    var item = content.work[index];
+
+    if (!item) {
+      return;
+    }
+
+    var labels = categoryMenuLabels(item.category || 'build');
+    var menu = makeEl('div', 'edit-category-menu');
+    menu.setAttribute('role', 'listbox');
+    menu.setAttribute('aria-label', 'Project category');
+
+    labels.forEach(function (option) {
+      var button = makeEl(
+        'button',
+        'edit-category-option' + (option.secure ? ' is-secure' : ''),
+        option.label
+      );
+      button.type = 'button';
+      button.setAttribute('role', 'option');
+      button.setAttribute(
+        'aria-selected',
+        option.label === item.category ? 'true' : 'false'
+      );
+
+      if (option.label === item.category) {
+        button.classList.add('is-current');
+      }
+
+      button.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        applyCategory(index, option.label);
+        closeCategoryMenu();
+        chip.focus();
+      });
+
+      menu.appendChild(button);
+    });
+
+    document.body.appendChild(menu);
+
+    var rect = chip.getBoundingClientRect();
+    var width = Math.max(170, menu.offsetWidth);
+    var left = Math.min(rect.left, window.innerWidth - width - 8);
+    var top = rect.bottom + 6;
+
+    if (top + menu.offsetHeight > window.innerHeight - 8) {
+      top = Math.max(8, rect.top - menu.offsetHeight - 6);
+    }
+
+    menu.style.left = Math.max(8, left) + 'px';
+    menu.style.top = Math.max(8, top) + 'px';
+    categoryMenu = menu;
+
+    var active =
+      menu.querySelector('.is-current') || menu.querySelector('button');
+
+    if (active) {
+      active.focus();
+    }
+  };
+
+  var focusLabelIndex = function (element) {
+    var path = element.getAttribute('data-edit') || '';
+    var match = /^focus\.(\d+)\.label$/.exec(path);
+    return match ? Number(match[1]) : -1;
+  };
+
+  var normalizeFocusLabel = function (element) {
+    var index = focusLabelIndex(element);
+
+    if (index < 0) {
+      return false;
+    }
+
+    var row = content.focus[index];
+
+    if (!row) {
+      return true;
+    }
+
+    var oldLabel = element.getAttribute('data-old-label') || '';
+    var label = element.textContent
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (!label) {
+      label = oldLabel || row.label || 'focus';
+    }
+
+    var duplicate = content.focus.some(function (entry, entryIndex) {
+      return (
+        entry &&
+        entryIndex !== index &&
+        String(entry.label || '').trim().toLowerCase() ===
+          label.toLowerCase()
+      );
+    });
+
+    if (duplicate) {
+      label = oldLabel || row.label;
+      element.textContent = label;
+      row.label = label;
+      updateUi();
+      setEditState('Focus labels must be unique', 'dirty');
+      return true;
+    }
+
+    element.textContent = label;
+    row.label = label;
+
+    if (oldLabel && oldLabel !== label) {
+      content.work.forEach(function (item) {
+        if (item.category === oldLabel) {
+          item.category = label;
+        }
+      });
+      refreshWork();
+    }
+
+    element.setAttribute('data-old-label', label);
+    markDirty();
+    return true;
+  };
+
   /* ---------- row tools / drag ---------- */
 
   var addRowTools = function (row, kind, index, metaKind) {
@@ -773,7 +1346,7 @@
     }
 
     var tools = makeEl('div', 'edit-row-tools');
-    var grip = makeButton('⋮⋮', 'edit-tool--grip', {
+    var grip = makeButton('::', 'edit-tool--grip', {
       'data-drag-handle': kind,
       'data-edit-index': String(index),
       'aria-label': 'Drag to reorder'
@@ -801,24 +1374,6 @@
     row.appendChild(tools);
   };
 
-  var addButton = function (anchor, kind, label, attributes) {
-    if (document.querySelector('[data-edit-add="' + kind + '"]')) {
-      return;
-    }
-
-    var button = makeEl('button', 'edit-add', label);
-    button.type = 'button';
-    button.setAttribute('data-edit-add', kind);
-
-    Object.keys(attributes || {}).forEach(function (key) {
-      button.setAttribute(key, attributes[key]);
-    });
-
-    if (anchor) {
-      anchor.parentNode.insertBefore(button, anchor.nextSibling);
-    }
-  };
-
   var decorateWork = function () {
     var list = $('[data-work-list]');
 
@@ -831,25 +1386,6 @@
       addRowTools(card, 'work', index, 'work');
     });
 
-    addButton(list, 'work', '+ project');
-
-    var profileName = $('[data-profile-name]');
-
-    if (profileName && !$('[data-edit-profile-meta]')) {
-      var roleButton = makeEl(
-        'button',
-        'edit-button edit-button--ghost edit-profile-meta',
-        'role'
-      );
-      roleButton.type = 'button';
-      roleButton.setAttribute('data-edit-profile-meta', '');
-      roleButton.setAttribute('data-edit-meta', 'profile');
-      roleButton.setAttribute('aria-label', 'Edit profile role');
-      profileName.parentNode.insertBefore(
-        roleButton,
-        profileName.nextSibling
-      );
-    }
   };
 
   var replaceKvNode = function (node, className) {
@@ -933,7 +1469,6 @@
       );
     });
 
-    addButton(list, 'focus', '+ focus row');
   };
 
   var decorateToolkit = function () {
@@ -951,7 +1486,6 @@
       );
     });
 
-    addButton(list, 'toolkit', '+ toolkit row');
   };
 
   var decorateAbout = function () {
@@ -984,7 +1518,6 @@
       );
     });
 
-    addButton(container, 'aboutParagraph', '+ paragraph');
   };
 
   var decorateContact = function () {
@@ -1000,8 +1533,6 @@
         addRowTools(row, 'contactLinks', index, 'contactLink');
       }
     );
-
-    addButton(extra, 'contactLink', '+ link');
 
     var github = $('[data-contact-github-link]');
 
@@ -1054,14 +1585,6 @@
       );
       anchor.parentNode.insertBefore(tools, anchor.nextSibling);
     });
-
-    if (!line.parentNode.querySelector('[data-edit-add="caseStudyLink"]')) {
-      var button = makeEl('button', 'edit-add', '+ link');
-      button.type = 'button';
-      button.setAttribute('data-edit-add', 'caseStudyLink');
-      button.setAttribute('data-work-index', String(workIndex));
-      line.parentNode.insertBefore(button, line.nextSibling);
-    }
   };
 
   var addCaseStudySectionTools = function (section) {
@@ -1077,7 +1600,7 @@
 
     var tools = makeEl('div', 'edit-section-tools');
     tools.appendChild(
-      makeButton('⋮⋮', 'edit-tool--grip', {
+      makeButton('::', 'edit-tool--grip', {
         'data-drag-handle': 'caseStudySections',
         'data-edit-index': sectionIndex,
         'aria-label': 'Drag section'
@@ -1215,22 +1738,34 @@
         );
       }
     });
+  };
 
-    if (!container.querySelector('[data-edit-add="caseStudySection"]')) {
-      var caseStudy = currentCaseStudy();
-
-      if (caseStudy && caseStudy.item.caseStudy) {
-        var add = makeEl('button', 'edit-add', '+ section');
-        add.type = 'button';
-        add.setAttribute('data-edit-add', 'caseStudySection');
-        add.setAttribute('data-work-index', String(caseStudy.index));
-        var nav = container.querySelector('.doc-nav');
-        container.insertBefore(add, nav || null);
-      }
+  var decoratePageSections = function () {
+    if (isCaseStudyPage) {
+      return;
     }
+
+    $$('.pane__inner > section.chapter[data-section]').forEach(
+      function (section) {
+        section.setAttribute('data-edit-row', 'pageSection');
+        section.classList.add('edit-page-section');
+
+        if (section.querySelector(':scope > .edit-section-grip')) {
+          return;
+        }
+
+        var grip = makeButton('::', 'edit-tool--grip edit-section-grip', {
+          'data-drag-handle': 'section',
+          'data-section-id': section.id,
+          'aria-label': 'Drag ' + section.id + ' section'
+        });
+        section.appendChild(grip);
+      }
+    );
   };
 
   var decorateAll = function () {
+    decoratePageSections();
     decorateWork();
     decorateFocus();
     decorateToolkit();
@@ -1274,7 +1809,7 @@
       return;
     }
 
-    window.portfolio.renderWork(content.work);
+    window.portfolio.renderWork(content.work, content.focus);
     decorateAll();
   };
 
@@ -1645,10 +2180,21 @@
   /* ---------- actions ---------- */
 
   var addProject = function () {
+    var defaultCategory = 'build';
+    var firstFocus = (Array.isArray(content.focus) ? content.focus : []).filter(
+      function (row) {
+        return row && row.label;
+      }
+    )[0];
+
+    if (firstFocus) {
+      defaultCategory = firstFocus.label;
+    }
+
     content.work.push({
       slug: '',
       title: 'Untitled project',
-      category: 'build',
+      category: defaultCategory,
       summary: '',
       tags: [],
       status: '',
@@ -1660,7 +2206,25 @@
   };
 
   var addFocus = function () {
-    content.focus.push({ label: 'new row', items: [] });
+    var seen = {};
+    var base = 'new focus';
+    var label = base;
+    var suffix = 2;
+
+    (Array.isArray(content.focus) ? content.focus : []).forEach(
+      function (row) {
+        if (row && row.label) {
+          seen[String(row.label).trim().toLowerCase()] = true;
+        }
+      }
+    );
+
+    while (seen[label.toLowerCase()]) {
+      label = base + ' ' + suffix;
+      suffix += 1;
+    }
+
+    content.focus.push({ label: label, items: [] });
     refreshFocus();
     markDirty();
     focusEnd('[data-focus-list] .edit-kv-key');
@@ -1786,7 +2350,32 @@
   };
 
   var removeFocus = function (index) {
-    if (!content.focus[index] || !window.confirm('Remove this focus row?')) {
+    var row = content.focus[index];
+
+    if (!row) {
+      return;
+    }
+
+    var usedBy = (Array.isArray(content.work) ? content.work : []).filter(
+      function (item) {
+        return item && item.category === row.label;
+      }
+    );
+
+    if (usedBy.length) {
+      updateUi();
+      setEditState(
+        'Category "' +
+          row.label +
+          '" is used by ' +
+          usedBy.length +
+          ' project(s); reassign first',
+        'dirty'
+      );
+      return;
+    }
+
+    if (!window.confirm('Remove this focus row?')) {
       return;
     }
 
@@ -1949,6 +2538,29 @@
   /* ---------- drag reorder ---------- */
 
   var reorder = function (kind, container) {
+    if (kind === 'pageSection') {
+      var sectionIds = $$(
+        '[data-edit-row="pageSection"]',
+        container
+      )
+        .map(function (row) {
+          return row.id;
+        })
+        .filter(function (id) {
+          return defaultSectionOrder.indexOf(id) !== -1;
+        });
+
+      if (sectionIds.length < 2) {
+        return;
+      }
+
+      content.sectionOrder = sectionIds;
+      window.portfolio.applySectionOrder(sectionIds);
+      renderDockGroups();
+      markDirty();
+      return;
+    }
+
     var rows = $$(
       '[data-edit-row="' + kind + '"]',
       container
@@ -2047,6 +2659,16 @@
 
     event.preventDefault();
 
+    var pane = document.querySelector('[data-pane]');
+
+    if (pane) {
+      if (event.clientY < 72) {
+        pane.scrollTop -= 14;
+      } else if (event.clientY > window.innerHeight - 72) {
+        pane.scrollTop += 14;
+      }
+    }
+
     var rows = $$(
       '[data-edit-row="' + dragState.kind + '"]',
       dragState.container
@@ -2082,10 +2704,12 @@
       var last = rows[rows.length - 1];
 
       if (last !== dragState.row) {
-        var nav = dragState.container.querySelector('.doc-nav');
+        var fallback =
+          dragState.container.querySelector('.doc-nav') ||
+          dragState.container.querySelector('[data-end-note]');
         dragState.container.insertBefore(
           dragState.row,
-          nav || null
+          fallback || null
         );
         dragState.moved = true;
       }
@@ -2152,6 +2776,19 @@
       }
 
       content = parsed;
+
+      if (
+        window.portfolio &&
+        typeof window.portfolio.normalizeSectionOrder === 'function'
+      ) {
+        content.sectionOrder =
+          window.portfolio.normalizeSectionOrder(
+            content.sectionOrder
+          );
+      } else {
+        content.sectionOrder = defaultSectionOrder.slice();
+      }
+
       connected = true;
       dirty = false;
       hideGate();
@@ -2187,6 +2824,7 @@
   var activate = function () {
     document.body.classList.add('is-editing');
     hideGate();
+    renderDockGroups();
     updateUi();
     decorateAll();
 
@@ -2200,6 +2838,17 @@
   var save = async function () {
     if (!content || !connected || saving) {
       return;
+    }
+
+    var active = document.activeElement;
+
+    if (
+      active &&
+      active.matches &&
+      active.matches('[data-edit]') &&
+      focusLabelIndex(active) >= 0
+    ) {
+      normalizeFocusLabel(active);
     }
 
     var missingIndex = content.work.findIndex(function (item) {
@@ -2230,6 +2879,7 @@
       seen[slug] = true;
     });
 
+    content.sectionOrder = getSectionOrder();
     saving = true;
     updateUi();
     setEditState('saving…', '');
@@ -2260,10 +2910,26 @@
       setInlineValue(target);
     });
 
+    document.addEventListener('focusin', function (event) {
+      var target = event.target.closest
+        ? event.target.closest('[data-edit]')
+        : null;
+
+      if (!connected || !target || focusLabelIndex(target) < 0) {
+        return;
+      }
+
+      target.setAttribute('data-old-label', target.textContent.trim());
+    });
+
     document.addEventListener('focusout', function (event) {
       var target = event.target;
 
       if (!connected || !target || !target.matches || !target.matches('[data-edit]')) {
+        return;
+      }
+
+      if (normalizeFocusLabel(target)) {
         return;
       }
 
@@ -2274,6 +2940,12 @@
       var target = event.target;
 
       if (event.key === 'Escape') {
+        if (categoryMenu) {
+          event.preventDefault();
+          closeCategoryMenu();
+          return;
+        }
+
         if (popover && !popover.hidden) {
           event.preventDefault();
           closePopover();
@@ -2285,6 +2957,21 @@
           exitToPublic();
           return;
         }
+      }
+
+      if (
+        target &&
+        target.matches &&
+        target.matches('[data-edit-category]') &&
+        (event.key === 'Enter' || event.key === ' ')
+      ) {
+        event.preventDefault();
+        closeCategoryMenu();
+        openCategoryMenu(
+          target,
+          Number(target.getAttribute('data-edit-category'))
+        );
+        return;
       }
 
       if (
@@ -2351,28 +3038,22 @@
         return;
       }
 
+      if (
+        categoryMenu &&
+        !event.target.closest('.edit-category-menu') &&
+        !event.target.closest('[data-edit-category]')
+      ) {
+        closeCategoryMenu();
+      }
+
       var category = event.target.closest('[data-edit-category]');
 
       if (category) {
         event.preventDefault();
-        var index = Number(category.getAttribute('data-edit-category'));
-        var item = content.work[index];
-
-        if (item) {
-          item.category =
-            item.category === 'secure' ? 'build' : 'secure';
-          category.className = 'tag tag--' + item.category;
-          category.textContent =
-            item.category === 'secure' ? '[secure]' : '[build]';
-          var card = category.closest('.work-item');
-
-          if (card) {
-            card.dataset.category = item.category;
-          }
-
-          markDirty();
-        }
-
+        openCategoryMenu(
+          category,
+          Number(category.getAttribute('data-edit-category'))
+        );
         return;
       }
 
@@ -2450,6 +3131,17 @@
         return;
       }
 
+      var move = event.target.closest('[data-dock-move]');
+
+      if (move) {
+        event.preventDefault();
+        moveSection(
+          move.getAttribute('data-dock-move'),
+          Number(move.getAttribute('data-dock-direction'))
+        );
+        return;
+      }
+
       var add = event.target.closest('[data-edit-add]');
 
       if (add) {
@@ -2517,6 +3209,7 @@
           window.portfolio.applySiteContent(content);
         }
 
+        renderDockGroups();
         decorateAll();
       }
     });
@@ -2527,7 +3220,7 @@
   var boot = function () {
     buildGate();
     buildPopover();
-    buildEditbar();
+    buildDock();
     bindEvents();
 
     var stored = '';

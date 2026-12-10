@@ -77,13 +77,14 @@
     intro.classList.add('is-playing');
 
     try {
-      window.sessionStorage.setItem('jcIntroSeen', '1');
+      window.sessionStorage.setItem('jcIntroSeenV2', '1');
     } catch (error) {
       // Storage is optional; the intro still runs.
     }
 
+    document.dispatchEvent(new CustomEvent('intro:play'));
     bindIntroSkip();
-    introTimer = window.setTimeout(closeIntro, 3300);
+    introTimer = window.setTimeout(closeIntro, 4200);
     return true;
   };
 
@@ -91,7 +92,7 @@
     bindIntroSkip();
 
     if (!intro.hidden) {
-      introTimer = window.setTimeout(closeIntro, 3300);
+      introTimer = window.setTimeout(closeIntro, 4200);
     }
   }
 
@@ -944,12 +945,19 @@
     }
   };
 
-  var renderWork = function (items) {
+  var renderWork = function (items, categories) {
     var list = document.querySelector('[data-work-list]');
+    var categoryMeta = {};
 
     if (!list) {
       return;
     }
+
+    (Array.isArray(categories) ? categories : []).forEach(function (row) {
+      if (row && row.label) {
+        categoryMeta[row.label] = row;
+      }
+    });
 
     clearChildren(list);
 
@@ -965,7 +973,11 @@
         return;
       }
 
-      var category = item.category === 'secure' ? 'secure' : 'build';
+      var category = String(item.category || 'build');
+      var categoryRow = categoryMeta[category];
+      var secure =
+        Boolean(categoryRow && categoryRow.secure) ||
+        category.toLowerCase() === 'secure';
       var card = make('article', 'work-item');
       card.dataset.category = category;
       card.dataset.workIndex = String(index);
@@ -988,8 +1000,8 @@
 
       var categoryTag = make(
         'span',
-        'tag tag--' + category,
-        category === 'secure' ? '[secure]' : '[build]'
+        'tag ' + (secure ? 'tag--secure' : 'tag--build'),
+        '[' + category + ']'
       );
       categoryTag.setAttribute('data-edit-category', String(index));
       head.appendChild(categoryTag);
@@ -1344,6 +1356,67 @@
     }
   };
 
+  var sectionKeys = ['work', 'focus', 'toolkit', 'about', 'contact'];
+
+  var normalizeSectionOrder = function (order) {
+    var source = Array.isArray(order) ? order : [];
+    var normalized = [];
+    var seen = {};
+
+    source.forEach(function (key) {
+      if (
+        typeof key === 'string' &&
+        sectionKeys.indexOf(key) !== -1 &&
+        !seen[key]
+      ) {
+        seen[key] = true;
+        normalized.push(key);
+      }
+    });
+
+    sectionKeys.forEach(function (key) {
+      if (!seen[key]) {
+        normalized.push(key);
+      }
+    });
+
+    return normalized;
+  };
+
+  var applySectionOrder = function (order) {
+    var paneInner = document.querySelector('.pane__inner');
+    var end = paneInner && paneInner.querySelector('[data-end-note]');
+
+    if (!paneInner) {
+      return;
+    }
+
+    normalizeSectionOrder(order).forEach(function (key) {
+      var section = document.getElementById(key);
+
+      if (section && section.classList.contains('chapter')) {
+        paneInner.insertBefore(section, end || null);
+      }
+    });
+
+    var suggestions = document.querySelector('[data-suggestions]');
+    var anchor =
+      suggestions &&
+      suggestions.querySelector('[data-command="github"]');
+
+    if (suggestions && anchor) {
+      normalizeSectionOrder(order).forEach(function (key) {
+        var button = suggestions.querySelector(
+          '[data-command="' + key + '"]'
+        );
+
+        if (button) {
+          suggestions.insertBefore(button, anchor);
+        }
+      });
+    }
+  };
+
   var applySiteContent = function (content) {
     if (!content || typeof content !== 'object') {
       return;
@@ -1352,11 +1425,12 @@
     applyProfile(content.profile);
     applySections(content.sections);
     applyNotes(content.notes);
-    renderWork(content.work);
+    renderWork(content.work, content.focus);
     renderFocus(content.focus);
     renderToolkit(content.toolkit);
     renderAbout(content.about);
     applyContact(content.contact, content.profile);
+    applySectionOrder(content.sectionOrder);
   };
 
   var renderCaseStudyMessage = function (
@@ -1760,6 +1834,8 @@
     renderToolkit: renderToolkit,
     renderAbout: renderAbout,
     applyContact: applyContact,
+    applySectionOrder: applySectionOrder,
+    normalizeSectionOrder: normalizeSectionOrder,
     slugify: slugify,
     safeUrl: safeUrl
   };

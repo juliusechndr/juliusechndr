@@ -78,14 +78,14 @@
   <div class="intro" data-intro hidden aria-hidden="true">
     <span class="intro__scan" aria-hidden="true"></span>
     <div class="intro__inner">
-      <div class="intro__ascii" aria-hidden="true">
-        <span class="intro__line">     ██╗ ██████╗</span>
-        <span class="intro__line">     ██║██╔════╝</span>
-        <span class="intro__line">     ██║██║</span>
-        <span class="intro__line">██   ██║██║</span>
-        <span class="intro__line">╚█████╔╝╚██████╗</span>
-        <span class="intro__line"> ╚════╝  ╚═════╝</span>
-      </div>
+      <canvas class="intro__canvas" data-intro-canvas aria-hidden="true">
+     ██╗ ██████╗
+     ██║██╔════╝
+     ██║██║
+██   ██║██║
+╚█████╔╝╚██████╗
+ ╚════╝  ╚═════╝
+      </canvas>
       <p class="intro__name">julius e. chandra</p>
       <p class="intro__role">cybersecurity analyst &amp; software engineer</p>
       <div class="intro__boot" aria-hidden="true">
@@ -109,7 +109,7 @@
       var editMode = new URLSearchParams(window.location.search).get('edit') === '1';
       var seen = false;
       try {
-        seen = window.sessionStorage.getItem('jcIntroSeen') === '1';
+        seen = window.sessionStorage.getItem('jcIntroSeenV2') === '1';
       } catch (error) {
         seen = false;
       }
@@ -117,7 +117,7 @@
       intro.hidden = false;
       intro.classList.add('is-playing');
       try {
-        window.sessionStorage.setItem('jcIntroSeen', '1');
+        window.sessionStorage.setItem('jcIntroSeenV2', '1');
       } catch (error) {
         // Storage is optional; the intro still runs.
       }
@@ -350,17 +350,12 @@
           <span class="statusbar__hint statusbar__hint--mobile-hide"><kbd>ctrl</kbd>+<kbd>k</kbd> focus</span>
           <a href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener" data-github-href>github ↗</a>
         </span>
-        <span class="statusbar__edit" data-editbar hidden>
-          <span class="statusbar__edit-state" data-edit-state>editing</span>
-          <button class="edit-button" type="button" data-edit-discard>discard</button>
-          <button class="edit-button edit-button--primary" type="button" data-edit-save disabled>save</button>
-          <button class="edit-button" type="button" data-edit-exit>exit</button>
-        </span>
       </footer>
     </div>
   </div>
 
   <script src="script.js" defer></script>
+  <script src="intro-canvas.js" defer></script>
   <script src="edit.js" defer></script>
 </body>
 </html>
