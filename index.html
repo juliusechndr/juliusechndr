@@ -51,12 +51,22 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="edit.css">
-
   <script>
-    document.documentElement.classList.add('js');
+    (function () {
+      document.documentElement.classList.add('js');
+
+      try {
+        var theme = window.localStorage.getItem('jcTheme');
+        if (theme === 'terminal' || theme === 'powershell') {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch (error) {
+        // Storage is optional.
+      }
+    })();
   </script>
+
+  <link rel="stylesheet" href="styles.css">
 
   <script type="application/ld+json">
   {
@@ -200,7 +210,8 @@
           <button class="suggestion" type="button" data-command="contact" role="option"><span class="suggestion__cmd">contact</span><span class="suggestion__desc">email and GitHub</span></button>
           <button class="suggestion" type="button" data-command="github" role="option"><span class="suggestion__cmd">github</span><span class="suggestion__desc">open the profile in a new tab</span></button>
           <button class="suggestion" type="button" data-command="copy" role="option"><span class="suggestion__cmd">copy</span><span class="suggestion__desc">copy the email address</span></button>
-          <button class="suggestion" type="button" data-command="theme" role="option"><span class="suggestion__cmd">theme</span><span class="suggestion__desc">show the active shell</span></button>
+          <button class="suggestion" type="button" data-command="theme" role="option"><span class="suggestion__cmd">theme</span><span class="suggestion__desc">switch auto / terminal / powershell</span></button>
+          <button class="suggestion" type="button" data-command="season" role="option"><span class="suggestion__cmd">season</span><span class="suggestion__desc">turn seasonal decorations on or off</span></button>
           <button class="suggestion" type="button" data-command="intro" role="option"><span class="suggestion__cmd">intro</span><span class="suggestion__desc">replay the boot intro</span></button>
           <button class="suggestion" type="button" data-command="clear" role="option"><span class="suggestion__cmd">clear</span><span class="suggestion__desc">clear the command line</span></button>
           <div class="suggestion__empty" role="option" aria-disabled="true" data-suggestions-empty hidden>no matching command</div>
@@ -227,6 +238,6 @@
   <script src="intro-canvas.js" defer></script>
   <script src="seasonal.js" defer></script>
   <script src="content-guard.js" defer></script>
-  <script src="edit.js" defer></script>
+  <script src="edit-loader.js" data-edit-base="" defer></script>
 </body>
 </html>

@@ -27,6 +27,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Check links and content
+        run: node scripts/check-site.js
+
       - name: Build site
         run: node scripts/build-pages.js
 

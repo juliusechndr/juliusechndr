@@ -100,7 +100,7 @@ Saving writes **`content.json`**. Uploading an image creates a separate **`asset
 ## How publishing works
 
 1. You save from edit mode, edit `content.json` on `main`, or insert an image.
-2. The **Deploy site** GitHub Actions workflow runs `scripts/build-pages.js`. It builds `_site`, validates and inlines `content.json` into the content-bearing HTML pages, and excludes `content.json`, `README.md`, `CONTENT.md`, and tooling.
+2. The **Deploy site** GitHub Actions workflow first runs `scripts/check-site.js` (JSON and local-link checks) and then `scripts/build-pages.js`. It builds `_site`, validates and inlines `content.json` into the content-bearing HTML pages, and excludes `content.json`, `README.md`, `CONTENT.md`, and tooling.
 3. The workflow deploys the `_site` artifact to GitHub Pages.
 4. The live site updates in roughly 1–2 minutes.
 
@@ -112,16 +112,18 @@ Set **Settings → Pages → Build and deployment → Source** to **GitHub Actio
 | --- | --- |
 | `content.json` | Source content — modules and blocks; not deployed directly, inlined at build time |
 | `index.html` | Terminal shell; modules are rendered into it; `?edit=1` opens owner edit mode |
-| `edit.js` | In-place module/block editing, dock, media, token gate, and GitHub save |
-| `edit.css` | Edit-mode affordances, dock, block tools, media menu, and popover |
+| `edit.js` | In-place module/block editing, dock, media, token gate, and GitHub save; loaded only in `?edit=1` |
+| `edit.css` | Edit-mode affordances, dock, block tools, media menu, and popover; loaded only in `?edit=1` |
+| `edit-loader.js` | Loads the edit stylesheet and editor only when `?edit=1` |
 | `styles.css` | Both themes, layout, media blocks, intro canvas, seasonal decoration, and copy protection |
-| `script.js` | Content renderer, module/block rendering, command palette, intro, case studies |
+| `script.js` | Content renderer, module/block rendering, command palette, theme controls, intro, case studies |
 | `content-model.js` | Shared content normalization/migration and module paths |
 | `media.js` | Shared media URL parsing and relative-path resolution |
 | `intro-canvas.js` | Glyph-resolve ASCII intro animation |
-| `seasonal.js` | Date-window seasonal decoration, pixel-art sprites, frame, and greeting pop-up |
+| `seasonal.js` | Date-window seasonal decoration, pixel-art sprites, frame, greeting pop-up, and season controls |
 | `content-guard.js` | Copy/selection deterrence and dynamic copyright year |
 | `scripts/build-pages.js` | Builds `_site`, inlines content, and excludes source files from the deploy |
+| `scripts/check-site.js` | CI link and `content.json` validation |
 | `.github/workflows/pages.yml` | GitHub Actions Pages build and deploy |
 | `work/case-study.html` | One reusable case-study page, rendered by `?slug=` |
 | `work/case-study-template.html` | Optional custom HTML template for advanced layouts |
@@ -309,6 +311,17 @@ The site decorates itself automatically around three windows:
 
 The decoration is 8-bit/terminal style: a seasonal border, pixel-art sprites, a heading prefix, a small status-bar tag, and a greeting pop-up that shows the season and the year taken from the visitor's device. It respects `prefers-reduced-motion` (floating stops, border remains) and is excluded from print. The greeting appears once per browser session for the automatic seasons; preview URLs always show it.
 
+The status-bar tag is a button: click it to turn decorations off. The composer also supports:
+
+```text
+season              toggle off / auto
+season off          disable decorations
+season auto         return to the date-based season
+season christmas    force a season (also cny, halloween)
+```
+
+The choice is stored in `localStorage` under `jcSeason`; `?season=` URLs override it for testing.
+
 Preview a season at any time:
 
 ```text
@@ -319,6 +332,19 @@ https://juliusechndr.github.io/juliusechndr/?season=none
 ```
 
 The id, title, modules, and block order are all content-driven; seasonal decoration is presentation only.
+
+## Theme controls
+
+The site follows the OS theme by default. The composer can override it:
+
+```text
+theme              cycle auto → terminal → powershell
+theme terminal     force the green terminal sheet
+theme powershell   force the PowerShell blue sheet
+theme auto         follow the OS again
+```
+
+The choice is stored in `localStorage` under `jcTheme` and is applied before CSS loads to avoid a flash. `edit.css` and `edit.js` are lazy-loaded only on `?edit=1` pages, so normal visitors do not download the editor.
 
 ## The intro
 
@@ -350,7 +376,7 @@ python -m http.server 8000
 
 Then open `http://localhost:8000/` for the public site and `http://localhost:8000/index.html?edit=1` for owner edit mode. The old `admin.html` redirects to edit mode.
 
-Test both themes with your browser's “Emulate CSS media feature prefers-color-scheme” setting, and check 360 px, 768 px, and 1440 px widths.
+Test both themes with the `theme` command, or with your browser's “Emulate CSS media feature prefers-color-scheme” setting while in `auto`, and check 360 px, 768 px, and 1440 px widths.
 
 ## If JSON is invalid
 

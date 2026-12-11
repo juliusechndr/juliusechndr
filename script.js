@@ -451,11 +451,128 @@
     });
   });
 
+  var THEME_KEY = 'jcTheme';
+  var themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  var themeMetas = document.querySelectorAll('meta[name="theme-color"]');
+  var themeIcons = document.querySelectorAll(
+    'link[rel="icon"][href*="favicon"]'
+  );
+
+  themeMetas.forEach(function (meta) {
+    meta.setAttribute('data-theme-media', meta.getAttribute('media') || '');
+  });
+
+  themeIcons.forEach(function (icon) {
+    icon.setAttribute('data-theme-media', icon.getAttribute('media') || '');
+  });
+
   var activeTheme = function () {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'terminal'
-      : 'powershell';
+    var manual = document.documentElement.dataset.theme;
+
+    if (manual === 'terminal' || manual === 'powershell') {
+      return manual;
+    }
+
+    return themeQuery.matches ? 'terminal' : 'powershell';
   };
+
+  var storedTheme = function () {
+    try {
+      var value = window.localStorage.getItem(THEME_KEY);
+
+      return value === 'terminal' || value === 'powershell'
+        ? value
+        : 'auto';
+    } catch (error) {
+      return 'auto';
+    }
+  };
+
+  var syncThemeAssets = function (theme) {
+    themeMetas.forEach(function (meta) {
+      var original = meta.getAttribute('data-theme-media') || '';
+
+      if (theme === 'auto') {
+        if (original) {
+          meta.setAttribute('media', original);
+        } else {
+          meta.removeAttribute('media');
+        }
+
+        return;
+      }
+
+      var isDark = original.indexOf('dark') !== -1;
+      var active = theme === 'terminal' ? isDark : !isDark;
+
+      meta.setAttribute('media', active ? 'all' : 'not all');
+    });
+
+    themeIcons.forEach(function (icon) {
+      var original = icon.getAttribute('data-theme-media') || '';
+
+      if (theme === 'auto') {
+        if (original) {
+          icon.setAttribute('media', original);
+        } else {
+          icon.removeAttribute('media');
+        }
+
+        return;
+      }
+
+      var isDark =
+        (icon.getAttribute('href') || '').indexOf('favicon-terminal') !== -1;
+      var active = theme === 'terminal' ? isDark : !isDark;
+
+      icon.setAttribute('media', active ? 'all' : 'not all');
+    });
+  };
+
+  var applyTheme = function (value) {
+    var theme =
+      value === 'terminal' || value === 'powershell' ? value : 'auto';
+
+    if (theme === 'auto') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.dataset.theme = theme;
+    }
+
+    try {
+      if (theme === 'auto') {
+        window.localStorage.removeItem(THEME_KEY);
+      } else {
+        window.localStorage.setItem(THEME_KEY, theme);
+      }
+    } catch (error) {
+      // Storage is optional.
+    }
+
+    syncThemeAssets(theme);
+    return theme;
+  };
+
+  var themeOrder = ['auto', 'terminal', 'powershell'];
+
+  var nextTheme = function () {
+    var index = themeOrder.indexOf(storedTheme());
+    return themeOrder[(index + 1) % themeOrder.length];
+  };
+
+  var themeLabel = function (theme) {
+    if (theme === 'terminal') {
+      return 'terminal';
+    }
+
+    if (theme === 'powershell') {
+      return 'powershell';
+    }
+
+    return 'auto · ' + activeTheme();
+  };
+
+  syncThemeAssets(storedTheme());
 
   var finishCommand = function (message) {
     if (commandInput) {
@@ -544,8 +661,62 @@
       return;
     }
 
-    if (value === 'theme') {
-      setStatus('auto · ' + activeTheme());
+    if (value === 'theme' || value.indexOf('theme ') === 0) {
+      var themeArg = value.indexOf(' ') === -1 ? '' : value.slice(6).trim();
+      var next;
+
+      if (!themeArg) {
+        next = applyTheme(nextTheme());
+      } else if (themeArg === 'dark' || themeArg === 'terminal') {
+        next = applyTheme('terminal');
+      } else if (themeArg === 'light' || themeArg === 'powershell') {
+        next = applyTheme('powershell');
+      } else if (themeArg === 'auto') {
+        next = applyTheme('auto');
+      } else {
+        setStatus('theme: use auto, terminal, or powershell', true);
+        finishCommand();
+        return;
+      }
+
+      setStatus('theme: ' + themeLabel(next));
+      finishCommand();
+      return;
+    }
+
+    if (value === 'season' || value.indexOf('season ') === 0) {
+      var seasonApi = window.portfolioSeason;
+
+      if (!seasonApi) {
+        setStatus('season is only available on portfolio pages', true);
+        finishCommand();
+        return;
+      }
+
+      var seasonArg =
+        value.indexOf(' ') === -1 ? '' : value.slice(7).trim();
+      var nextSeason;
+
+      if (!seasonArg) {
+        nextSeason = seasonApi.set(
+          seasonApi.current() === 'off' ? 'auto' : 'off'
+        );
+      } else {
+        nextSeason = seasonApi.set(seasonArg);
+      }
+
+      if (!nextSeason) {
+        setStatus(
+          'season: use auto, off, christmas, halloween, or cny',
+          true
+        );
+        finishCommand();
+        return;
+      }
+
+      setStatus(
+        'season: ' + (nextSeason === 'off' ? 'off' : nextSeason)
+      );
       finishCommand();
       return;
     }
@@ -1671,7 +1842,8 @@
     [
       ['github', 'open the profile in a new tab'],
       ['copy', 'copy the email address'],
-      ['theme', 'show the active shell'],
+      ['theme', 'switch auto / terminal / powershell'],
+      ['season', 'turn seasonal decorations on or off'],
       ['intro', 'replay the boot intro'],
       ['clear', 'clear the command line']
     ].forEach(function (pair) {

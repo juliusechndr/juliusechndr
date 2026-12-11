@@ -2,6 +2,7 @@
   'use strict';
 
   var VALID = ['christmas', 'cny', 'halloween'];
+  var SEASON_KEY = 'jcSeason';
   var forcedSeason = false;
   var CNY_DATES = [
     [2024, 1, 10],
@@ -374,10 +375,36 @@
     return active;
   };
 
-  var detect = function () {
-    var requested = (
-      new URLSearchParams(window.location.search).get('season') || ''
-    ).toLowerCase();
+  var readSeasonPreference = function () {
+    try {
+      return (
+        window.localStorage.getItem(SEASON_KEY) || ''
+      ).toLowerCase();
+    } catch (error) {
+      return '';
+    }
+  };
+
+  var writeSeasonPreference = function (value) {
+    try {
+      if (value === 'auto') {
+        window.localStorage.removeItem(SEASON_KEY);
+      } else {
+        window.localStorage.setItem(SEASON_KEY, value);
+      }
+    } catch (error) {
+      // Storage is optional.
+    }
+  };
+
+  var detect = function (ignoreSearch) {
+    var requested = '';
+
+    if (!ignoreSearch) {
+      requested = (
+        new URLSearchParams(window.location.search).get('season') || ''
+      ).toLowerCase();
+    }
 
     if (VALID.indexOf(requested) !== -1) {
       forcedSeason = true;
@@ -386,6 +413,16 @@
 
     if (requested === 'none' || requested === 'off') {
       return '';
+    }
+
+    var stored = readSeasonPreference();
+
+    if (stored === 'none' || stored === 'off') {
+      return '';
+    }
+
+    if (VALID.indexOf(stored) !== -1) {
+      return stored;
     }
 
     var today = dateOnly(new Date());
@@ -652,9 +689,11 @@
     }
 
     if (status) {
-      var badge = document.createElement('span');
+      var badge = document.createElement('button');
+      badge.type = 'button';
       badge.className = 'seasonal-badge';
-      badge.setAttribute('aria-hidden', 'true');
+      badge.setAttribute('aria-label', 'Turn off seasonal decorations');
+      badge.setAttribute('title', 'Turn off seasonal decorations');
 
       var badgeIcon = makeIcon(
         settings.corners[0],
@@ -669,6 +708,13 @@
       badge.appendChild(
         document.createTextNode('[' + settings.label + ']')
       );
+
+      badge.addEventListener('click', function () {
+        if (window.portfolioSeason) {
+          window.portfolioSeason.set('off');
+        }
+      });
+
       status.insertBefore(badge, status.firstChild);
     }
   };
@@ -682,6 +728,51 @@
       .forEach(function (node) {
         node.remove();
       });
+  };
+
+  var currentSeason = function () {
+    return document.body.dataset.season || 'off';
+  };
+
+  var setSeason = function (value) {
+    var normalized = String(value || '').trim().toLowerCase();
+
+    if (normalized === 'xmas') {
+      normalized = 'christmas';
+    }
+
+    if (normalized === 'oct31') {
+      normalized = 'halloween';
+    }
+
+    if (normalized === 'none') {
+      normalized = 'off';
+    }
+
+    if (
+      normalized !== 'auto' &&
+      normalized !== 'off' &&
+      VALID.indexOf(normalized) === -1
+    ) {
+      return null;
+    }
+
+    writeSeasonPreference(normalized);
+    clear();
+
+    var next = detect(true);
+
+    if (next) {
+      install(next);
+    }
+
+    return next || 'off';
+  };
+
+  window.portfolioSeason = {
+    set: setSeason,
+    current: currentSeason,
+    values: VALID.concat(['auto', 'off'])
   };
 
   var season = detect();
