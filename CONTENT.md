@@ -296,7 +296,7 @@ The site decorates itself automatically around three windows:
 - **Halloween:** October 24 through November 7.
 - **Chinese New Year:** seven days before through seven days after the lunar new year (date table in `seasonal.js`, covering 2024–2037).
 
-The decoration is 8-bit/terminal style: a seasonal border, ASCII floating glyphs, a heading prefix, and a small status-bar tag. It respects `prefers-reduced-motion` (floating stops, border remains) and is excluded from print.
+The decoration is 8-bit/terminal style: a seasonal border, pixel-art sprites, a heading prefix, a small status-bar tag, and a greeting pop-up that shows the season and the year taken from the visitor's device. It respects `prefers-reduced-motion` (floating stops, border remains) and is excluded from print. The greeting appears once per browser session for the automatic seasons; preview URLs always show it.
 
 Preview a season at any time:
 

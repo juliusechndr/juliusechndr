@@ -2,6 +2,7 @@
   'use strict';
 
   var VALID = ['christmas', 'cny', 'halloween'];
+  var forcedSeason = false;
   var CNY_DATES = [
     [2024, 1, 10],
     [2025, 0, 29],
@@ -272,6 +273,7 @@
   var SEASONS = {
     christmas: {
       label: 'xmas',
+      greeting: 'Merry Christmas',
       ambient: [
         'tree',
         'gift',
@@ -287,6 +289,7 @@
     },
     halloween: {
       label: 'oct31',
+      greeting: 'Happy Halloween',
       ambient: [
         'pumpkin',
         'ghost',
@@ -302,6 +305,7 @@
     },
     cny: {
       label: 'cny',
+      greeting: 'Happy Chinese New Year',
       ambient: [
         'lantern',
         'envelope',
@@ -376,6 +380,7 @@
     ).toLowerCase();
 
     if (VALID.indexOf(requested) !== -1) {
+      forcedSeason = true;
       return requested;
     }
 
@@ -489,6 +494,84 @@
       Math.round((size * icon.__spriteHeight) / icon.__spriteWidth) + 'px';
   };
 
+  var greetingYear = function (season, today) {
+    if (season === 'christmas' && today.getMonth() === 0) {
+      return today.getFullYear() - 1;
+    }
+
+    return today.getFullYear();
+  };
+
+  var greetingSeen = function (key) {
+    try {
+      return window.sessionStorage.getItem('jcSeasonGreeting') === key;
+    } catch (error) {
+      return false;
+    }
+  };
+
+  var rememberGreeting = function (key) {
+    try {
+      window.sessionStorage.setItem('jcSeasonGreeting', key);
+    } catch (error) {
+      // Storage is optional; the greeting still appears once per page load.
+    }
+  };
+
+  var installGreeting = function (root, season, settings) {
+    var year = greetingYear(season, new Date());
+    var key = season + ':' + year;
+
+    if (!forcedSeason && greetingSeen(key)) {
+      return;
+    }
+
+    var greeting = document.createElement('aside');
+    greeting.className = 'seasonal-greeting';
+    greeting.setAttribute('aria-label', 'Seasonal greeting');
+
+    var icon = makeIcon(settings.corners[0], 'seasonal-greeting__icon');
+
+    if (icon) {
+      resizeIcon(icon, 26);
+      greeting.appendChild(icon);
+    }
+
+    var copy = document.createElement('span');
+    copy.className = 'seasonal-greeting__copy';
+    copy.setAttribute('role', 'status');
+
+    var title = document.createElement('strong');
+    title.className = 'seasonal-greeting__title';
+    title.textContent = settings.greeting;
+
+    var yearLabel = document.createElement('span');
+    yearLabel.className = 'seasonal-greeting__year';
+    yearLabel.textContent = String(year);
+
+    var close = document.createElement('button');
+    close.className = 'seasonal-greeting__close';
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Dismiss seasonal greeting');
+    close.textContent = '\u00d7';
+    close.addEventListener('click', function () {
+      greeting.classList.add('is-leaving');
+      window.setTimeout(function () {
+        greeting.remove();
+      }, 220);
+    });
+
+    copy.appendChild(title);
+    copy.appendChild(yearLabel);
+    greeting.appendChild(copy);
+    greeting.appendChild(close);
+    root.appendChild(greeting);
+
+    if (!forcedSeason) {
+      rememberGreeting(key);
+    }
+  };
+
   var install = function (season) {
     var settings = SEASONS[season];
     var root = document.querySelector('.pane') || document.body;
@@ -526,6 +609,7 @@
     });
 
     root.appendChild(frame);
+    installGreeting(root, season, settings);
 
     for (var index = 0; index < count; index += 1) {
       var icon = makeIcon(
@@ -593,7 +677,7 @@
     delete document.body.dataset.season;
     document
       .querySelectorAll(
-        '.seasonal-overlay, .seasonal-frame, .seasonal-badge'
+        '.seasonal-overlay, .seasonal-frame, .seasonal-greeting, .seasonal-badge'
       )
       .forEach(function (node) {
         node.remove();
