@@ -115,7 +115,7 @@ There is no generated `pages` branch and no mirror workflow. Everything lives on
 | `work/case-study.html` | One reusable case-study page, rendered by `?slug=` |
 | `work/case-study-template.html` | Optional custom HTML template for advanced layouts |
 | `admin.html` | Legacy redirect to `index.html?edit=1` |
-| `assets/` | Banners, favicons, social image, README previews |
+| `assets/` | Banners, favicons, social image |
 | `assets/media/` | Images uploaded through edit mode |
 | `README.md` | GitHub profile README — static file on the deployed site, never loaded by the portfolio |
 | `CONTENT.md` | This guide — static file on the deployed site, not loaded by the portfolio |
@@ -322,8 +322,7 @@ The landing page plays a smooth glyph-resolve `JC` intro once per browser sessio
 
 ## Screenshots and OG image
 
-- `assets/og-image.png` is a 1200 × 630 screenshot of the dark terminal.
-- `assets/portfolio-powershell.png` and `assets/portfolio-terminal.png` are 1200 × 630 README previews.
+- `assets/og-image.png` is a 1200 × 630 screenshot of the dark terminal and is also used as the social preview image.
 - `assets/apple-touch-icon.png` is rendered from its SVG at 180 × 180.
 
 Re-capture the screenshots after changing content. When capturing with a fresh browser session, let the boot intro finish or set `sessionStorage.setItem('jcIntroSeenV2', '1')` first.
