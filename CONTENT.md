@@ -106,6 +106,14 @@ Saving writes **`content.json`**. Uploading an image creates a separate **`asset
 
 Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. There is no `pages` branch and no branch mirror.
 
+## Navigation and commands
+
+- The left rail lists sections from `content.json` on desktop. Below 900 px it becomes a drawer opened by the **sections** button in the status bar.
+- The rail highlights the section currently in view and links to `#section` anchors. Case-study pages list back/overview/contact plus the generated contents.
+- The old inline command bar is hidden. Press `/` or `Ctrl+K`, or click **`/ commands`** at the bottom of the rail, to open the floating command palette.
+- Commands are global actions only: `help`, `theme`, `season`, `copy`, `github`, `intro`, and `clear`; `back` also appears on case-study and 404 pages. Sections are navigated from the rail, not typed as commands.
+- `Esc` or the backdrop closes the palette; `Esc` also closes the mobile drawer.
+
 ## What lives where
 
 | File | Purpose |
@@ -116,7 +124,7 @@ Set **Settings → Pages → Build and deployment → Source** to **GitHub Actio
 | `edit.css` | Edit-mode affordances, dock, block tools, media menu, and popover; loaded only in `?edit=1` |
 | `edit-loader.js` | Loads the edit stylesheet and editor only when `?edit=1` |
 | `styles.css` | Both themes, layout, media blocks, intro canvas, seasonal decoration, and copy protection |
-| `script.js` | Content renderer, module/block rendering, command palette, theme controls, intro, case studies |
+| `script.js` | Content renderer, navigation rail, module/block rendering, command palette, theme controls, intro, case studies |
 | `content-model.js` | Shared content normalization/migration and module paths |
 | `media.js` | Shared media URL parsing and relative-path resolution |
 | `intro-canvas.js` | Glyph-resolve ASCII intro animation |
@@ -311,7 +319,7 @@ The site decorates itself automatically around three windows:
 
 The decoration is 8-bit/terminal style: a seasonal border, pixel-art sprites, a heading prefix, a small status-bar tag, and a greeting pop-up that shows the season and the year taken from the visitor's device. It respects `prefers-reduced-motion` (floating stops, border remains) and is excluded from print. The greeting appears once per browser session for the automatic seasons; preview URLs always show it.
 
-The status-bar tag is a button: click it to turn decorations off. The composer also supports:
+The status-bar tag is a button: click it to turn decorations off. The command palette also supports:
 
 ```text
 season              toggle off / auto
@@ -335,7 +343,7 @@ The id, title, modules, and block order are all content-driven; seasonal decorat
 
 ## Theme controls
 
-The site follows the OS theme by default. The composer can override it:
+The site follows the OS theme by default. The command palette can override it:
 
 ```text
 theme              cycle auto → terminal → powershell
@@ -351,7 +359,7 @@ The choice is stored in `localStorage` under `jcTheme` and is applied before CSS
 The landing page plays a smooth glyph-resolve `JC` intro once per browser session.
 
 - Random ASCII glyphs resolve into the JC monogram inside a character-grid canvas, with a moving scanline, boot log, and progress bar.
-- Replay it with the `intro` command in the composer, or load the site with `?intro=1`.
+- Replay it with the `intro` command in the command palette, or load the site with `?intro=1`.
 - It is skipped automatically for visitors who prefer reduced motion and whenever owner edit mode is open.
 - The animation lives in `intro-canvas.js` and `styles.css`; the timing and skip logic are in `script.js`.
 

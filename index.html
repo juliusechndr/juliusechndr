@@ -84,6 +84,8 @@
 </head>
 <body data-content-url="content.json">
   <a class="skip-link" href="#terminal-main">Skip to content</a>
+  <div class="nav-backdrop" data-nav-backdrop hidden></div>
+  <div class="command-backdrop" data-command-backdrop hidden></div>
 
   <div class="intro" data-intro hidden aria-hidden="true">
     <span class="intro__scan" aria-hidden="true"></span>
@@ -144,6 +146,26 @@
 
   <div class="shell">
     <div class="window">
+      <aside class="nav-rail" id="section-nav" data-nav-rail aria-label="Portfolio navigation">
+        <div class="nav-rail__head">
+          <p class="nav-rail__path">~/julius</p>
+          <p class="nav-rail__title">portfolio</p>
+          <button class="nav-rail__close" type="button" data-nav-close aria-label="Close navigation">&times;</button>
+        </div>
+        <nav class="nav-rail__sections" data-nav-sections aria-label="Sections">
+          <a class="nav-item" href="#overview" data-nav-target="overview"><span class="nav-item__index">01</span><span class="nav-item__label">Overview</span></a>
+          <a class="nav-item" href="#focus" data-nav-target="focus"><span class="nav-item__index">02</span><span class="nav-item__label">Focus</span></a>
+          <a class="nav-item" href="#work" data-nav-target="work"><span class="nav-item__index">03</span><span class="nav-item__label">Selected work</span></a>
+          <a class="nav-item" href="#toolkit" data-nav-target="toolkit"><span class="nav-item__index">04</span><span class="nav-item__label">Toolkit</span></a>
+          <a class="nav-item" href="#about" data-nav-target="about"><span class="nav-item__index">05</span><span class="nav-item__label">About</span></a>
+          <a class="nav-item" href="#contact" data-nav-target="contact"><span class="nav-item__index">06</span><span class="nav-item__label">Contact</span></a>
+          <a class="nav-item" href="#section" data-nav-target="section"><span class="nav-item__index">07</span><span class="nav-item__label">Idk what you expect here</span></a>
+        </nav>
+        <div class="nav-rail__foot">
+          <button class="nav-command" type="button" data-command-open><kbd>/</kbd><span>commands</span></button>
+        </div>
+      </aside>
+
       <main class="pane" id="terminal-main" data-pane tabindex="-1">
         <div class="pane__inner">
           <header class="session-head" id="overview" data-section>
@@ -197,35 +219,30 @@
         <div class="composer__footer">
           <span class="composer__mode"><span class="only-ps">PS</span><span class="only-sh">bash</span></span>
           <span class="composer__session">julius@portfolio</span>
-          <span class="composer__hint">cybersecurity × engineering</span>
+          <span class="composer__hint">enter run · esc close</span>
           <span class="composer__status" data-command-status aria-live="polite"></span>
         </div>
 
         <div class="suggestions" id="command-suggestions" data-suggestions role="listbox" aria-label="Command suggestions" hidden>
-          <button class="suggestion" type="button" data-command="overview" role="option"><span class="suggestion__cmd">overview</span><span class="suggestion__desc">top of the session</span></button>
-          <button class="suggestion" type="button" data-command="work" role="option"><span class="suggestion__cmd">work</span><span class="suggestion__desc">selected case studies</span></button>
-          <button class="suggestion" type="button" data-command="focus" role="option"><span class="suggestion__cmd">focus</span><span class="suggestion__desc">engineering and security practice</span></button>
-          <button class="suggestion" type="button" data-command="toolkit" role="option"><span class="suggestion__cmd">toolkit</span><span class="suggestion__desc">languages and tools</span></button>
-          <button class="suggestion" type="button" data-command="about" role="option"><span class="suggestion__cmd">about</span><span class="suggestion__desc">the short version</span></button>
-          <button class="suggestion" type="button" data-command="contact" role="option"><span class="suggestion__cmd">contact</span><span class="suggestion__desc">email and GitHub</span></button>
-          <button class="suggestion" type="button" data-command="github" role="option"><span class="suggestion__cmd">github</span><span class="suggestion__desc">open the profile in a new tab</span></button>
-          <button class="suggestion" type="button" data-command="copy" role="option"><span class="suggestion__cmd">copy</span><span class="suggestion__desc">copy the email address</span></button>
+          <button class="suggestion" type="button" data-command="help" role="option"><span class="suggestion__cmd">help</span><span class="suggestion__desc">list available commands</span></button>
           <button class="suggestion" type="button" data-command="theme" role="option"><span class="suggestion__cmd">theme</span><span class="suggestion__desc">switch auto / terminal / powershell</span></button>
           <button class="suggestion" type="button" data-command="season" role="option"><span class="suggestion__cmd">season</span><span class="suggestion__desc">turn seasonal decorations on or off</span></button>
+          <button class="suggestion" type="button" data-command="copy" role="option"><span class="suggestion__cmd">copy</span><span class="suggestion__desc">copy the email address</span></button>
+          <button class="suggestion" type="button" data-command="github" role="option"><span class="suggestion__cmd">github</span><span class="suggestion__desc">open the profile in a new tab</span></button>
           <button class="suggestion" type="button" data-command="intro" role="option"><span class="suggestion__cmd">intro</span><span class="suggestion__desc">replay the boot intro</span></button>
           <button class="suggestion" type="button" data-command="clear" role="option"><span class="suggestion__cmd">clear</span><span class="suggestion__desc">clear the command line</span></button>
           <div class="suggestion__empty" role="option" aria-disabled="true" data-suggestions-empty hidden>no matching command</div>
         </div>
 
-        <p class="sr-only" id="command-description">Commands are generated from the visible sections, plus overview, github, copy, theme, intro, and clear.</p>
+        <p class="sr-only" id="command-description">Commands: help, theme, season, copy, github, intro, and clear. Use the sidebar for sections.</p>
       </form>
 
       <footer class="statusbar">
-        <span class="statusbar__left"><span class="statusbar__dots" aria-hidden="true">........</span> ready</span>
+        <span class="statusbar__left"><button class="statusbar__nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="section-nav">sections</button><span class="statusbar__dots" aria-hidden="true">........</span> ready</span>
         <span class="statusbar__right">
-          <span class="statusbar__hint"><kbd>/</kbd> command</span>
-          <span class="statusbar__hint statusbar__hint--desktop"><kbd>esc</kbd> clear</span>
-          <span class="statusbar__hint statusbar__hint--mobile-hide"><kbd>ctrl</kbd>+<kbd>k</kbd> focus</span>
+          <span class="statusbar__hint"><kbd>/</kbd> commands</span>
+          <span class="statusbar__hint statusbar__hint--desktop"><kbd>esc</kbd> close</span>
+          <span class="statusbar__hint statusbar__hint--mobile-hide"><kbd>ctrl</kbd>+<kbd>k</kbd> commands</span>
           <a href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener" data-github-href>github ↗</a>
         </span>
       </footer>

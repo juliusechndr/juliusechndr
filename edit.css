@@ -7,7 +7,7 @@
 .edit-popover {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 400;
   display: grid;
   place-items: center;
   padding: clamp(14px, 4vw, 40px);

@@ -38,9 +38,27 @@
 </head>
 <body data-page="notfound" data-home="index.html" data-back="index.html">
   <a class="skip-link" href="#terminal-main">Skip to content</a>
+  <div class="nav-backdrop" data-nav-backdrop hidden></div>
+  <div class="command-backdrop" data-command-backdrop hidden></div>
 
   <div class="shell">
     <div class="window">
+      <aside class="nav-rail" id="section-nav" data-nav-rail aria-label="Portfolio navigation">
+        <div class="nav-rail__head">
+          <p class="nav-rail__path">~/julius</p>
+          <p class="nav-rail__title">404</p>
+          <button class="nav-rail__close" type="button" data-nav-close aria-label="Close navigation">&times;</button>
+        </div>
+        <nav class="nav-rail__sections" data-nav-sections aria-label="Sections">
+          <a class="nav-item" href="index.html#overview"><span class="nav-item__index">01</span><span class="nav-item__label">overview</span></a>
+          <a class="nav-item" href="index.html#work"><span class="nav-item__index">02</span><span class="nav-item__label">selected work</span></a>
+          <a class="nav-item" href="index.html#contact"><span class="nav-item__index">03</span><span class="nav-item__label">contact</span></a>
+        </nav>
+        <div class="nav-rail__foot">
+          <button class="nav-command" type="button" data-command-open><kbd>/</kbd><span>commands</span></button>
+        </div>
+      </aside>
+
       <main class="pane" id="terminal-main" data-pane tabindex="-1">
         <div class="pane__inner">
           <header class="session-head">
@@ -92,29 +110,27 @@
         <div class="composer__footer">
           <span class="composer__mode"><span class="only-ps">PS</span><span class="only-sh">bash</span></span>
           <span class="composer__session">julius@portfolio</span>
-          <span class="composer__hint">404</span>
+          <span class="composer__hint">enter run · esc close</span>
           <span class="composer__status" data-command-status aria-live="polite"></span>
         </div>
 
         <div class="suggestions" id="command-suggestions" data-suggestions role="listbox" aria-label="Command suggestions" hidden>
           <button class="suggestion" type="button" data-command="back" role="option"><span class="suggestion__cmd">back</span><span class="suggestion__desc">return to the portfolio</span></button>
-          <button class="suggestion" type="button" data-command="overview" role="option"><span class="suggestion__cmd">overview</span><span class="suggestion__desc">top of the portfolio</span></button>
-          <button class="suggestion" type="button" data-command="work" role="option"><span class="suggestion__cmd">work</span><span class="suggestion__desc">selected case studies</span></button>
-          <button class="suggestion" type="button" data-command="contact" role="option"><span class="suggestion__cmd">contact</span><span class="suggestion__desc">email and GitHub</span></button>
-          <button class="suggestion" type="button" data-command="github" role="option"><span class="suggestion__cmd">github</span><span class="suggestion__desc">open the profile in a new tab</span></button>
+          <button class="suggestion" type="button" data-command="help" role="option"><span class="suggestion__cmd">help</span><span class="suggestion__desc">list available commands</span></button>
           <button class="suggestion" type="button" data-command="theme" role="option"><span class="suggestion__cmd">theme</span><span class="suggestion__desc">switch auto / terminal / powershell</span></button>
+          <button class="suggestion" type="button" data-command="github" role="option"><span class="suggestion__cmd">github</span><span class="suggestion__desc">open the profile in a new tab</span></button>
           <button class="suggestion" type="button" data-command="clear" role="option"><span class="suggestion__cmd">clear</span><span class="suggestion__desc">clear the command line</span></button>
           <div class="suggestion__empty" role="option" aria-disabled="true" data-suggestions-empty hidden>no matching command — try back</div>
         </div>
 
-        <p class="sr-only" id="command-description">Commands: back, overview, work, contact, github, theme, clear.</p>
+        <p class="sr-only" id="command-description">Commands: back, help, theme, github, and clear. Use the sidebar for sections.</p>
       </form>
 
       <footer class="statusbar">
-        <span class="statusbar__left"><span class="statusbar__dots" aria-hidden="true">........</span> 404</span>
+        <span class="statusbar__left"><button class="statusbar__nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="section-nav">sections</button><span class="statusbar__dots" aria-hidden="true">........</span> 404</span>
         <span class="statusbar__right">
-          <span class="statusbar__hint"><kbd>/</kbd> command</span>
-          <span class="statusbar__hint statusbar__hint--desktop"><kbd>esc</kbd> clear</span>
+          <span class="statusbar__hint"><kbd>/</kbd> commands</span>
+          <span class="statusbar__hint statusbar__hint--desktop"><kbd>esc</kbd> close</span>
           <a href="index.html">← back home</a>
         </span>
       </footer>

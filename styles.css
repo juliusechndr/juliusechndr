@@ -1078,17 +1078,192 @@ button.seasonal-badge:focus-visible {
 
 .window {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   width: 100%;
   height: 100%;
   overflow: hidden;
   background: var(--pane-bg);
 }
 
+/* ---------- navigation rail ---------- */
+
+.nav-rail {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 0;
+  padding: 14px 10px 10px;
+  border-right: 1px solid var(--border);
+  background: var(--composer-bg);
+}
+
+.nav-rail__head {
+  position: relative;
+  padding: 0 6px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-rail__path {
+  margin: 0 0 2px;
+  color: var(--accent);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+}
+
+.nav-rail__title {
+  margin: 0;
+  color: var(--heading);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.nav-rail__close {
+  position: absolute;
+  top: -4px;
+  right: -2px;
+  display: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--faint);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.nav-rail__close:hover {
+  border-color: var(--border);
+  color: var(--heading);
+}
+
+.nav-rail__sections {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  padding: 8px 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.nav-rail__sections::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px;
+  border-radius: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.nav-item:hover {
+  background: var(--surface);
+  color: var(--heading);
+}
+
+.nav-item.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.nav-item__index {
+  flex: 0 0 auto;
+  width: 16px;
+  color: var(--faint);
+  font-size: 8.5px;
+  letter-spacing: 0.05em;
+}
+
+.nav-item.is-active .nav-item__index {
+  color: var(--accent);
+}
+
+.nav-item__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-rail__group {
+  margin: 9px 7px 3px;
+  color: var(--faint);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nav-rail__foot {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.nav-command {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 6px 7px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nav-command:hover {
+  border-color: var(--accent);
+  color: var(--heading);
+}
+
+.nav-command kbd {
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--accent);
+  font-size: 9px;
+}
+
+.nav-backdrop {
+  display: none;
+}
+
+.statusbar__nav-toggle {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 9px;
+  cursor: pointer;
+}
+
 /* ---------- scrollable pane ---------- */
 
 .pane {
   position: relative;
+  grid-column: 2;
+  grid-row: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1955,6 +2130,7 @@ a.contact-line__value:hover {
 /* ---------- composer ---------- */
 
 .composer {
+  display: none;
   position: relative;
   z-index: 10;
   margin: 10px 12px 8px;
@@ -1965,6 +2141,36 @@ a.contact-line__value:hover {
   transition:
     border-color 120ms ease,
     box-shadow 120ms ease;
+}
+
+body.command-open .composer {
+  display: block;
+  position: fixed;
+  top: min(16vh, 150px);
+  left: 50%;
+  z-index: 300;
+  width: min(680px, calc(100vw - 32px));
+  margin: 0;
+  transform: translateX(-50%);
+  box-shadow: var(--shadow);
+}
+
+body.command-open .suggestions {
+  top: calc(100% + 8px);
+  bottom: auto;
+  max-height: min(50vh, 320px);
+}
+
+.command-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 299;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(2px);
+}
+
+.command-backdrop[hidden] {
+  display: none;
 }
 
 .composer:focus-within {
@@ -2105,6 +2311,8 @@ a.contact-line__value:hover {
 
 .statusbar {
   display: flex;
+  grid-column: 1 / -1;
+  grid-row: 2;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -2379,6 +2587,67 @@ html:not(.js) .statusbar__right {
 }
 
 /* ---------- responsive ---------- */
+
+@media (max-width: 900px) {
+  .window {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pane {
+    grid-column: 1;
+  }
+
+  .statusbar {
+    grid-column: 1;
+  }
+
+  .nav-rail {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 260;
+    width: min(84vw, 310px);
+    transform: translateX(-100%);
+    transition: transform 180ms ease;
+    box-shadow: var(--shadow);
+  }
+
+  body.nav-open .nav-rail {
+    transform: translateX(0);
+  }
+
+  .nav-rail__close {
+    display: grid;
+  }
+
+  .nav-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    display: block;
+    background: rgba(0, 0, 0, 0.62);
+  }
+
+  .nav-backdrop[hidden] {
+    display: none;
+  }
+
+  .statusbar__nav-toggle {
+    display: inline-flex;
+  }
+
+  body.command-open .composer {
+    top: auto;
+    bottom: 44px;
+    width: calc(100vw - 24px);
+  }
+
+  body.command-open .suggestions {
+    top: auto;
+    bottom: calc(100% + 8px);
+  }
+}
 
 @media (max-width: 1080px) {
   .pane__inner {
@@ -2683,6 +2952,9 @@ body:not(.is-editing) .pane img {
 
   .composer,
   .statusbar,
+  .nav-rail,
+  .nav-backdrop,
+  .command-backdrop,
   .pane-progress,
   .notice,
   .doc-toc,
