@@ -73,9 +73,9 @@ Saving writes **`content.json`**. Uploading an image creates a separate **`asset
 ### README is separate
 
 - **`README.md` is only the display for your GitHub profile.** The portfolio editor never reads or writes it.
-- Edit the README directly on GitHub. It is not part of the site UI and does not need the Pages workflow.
+- Edit the README directly on GitHub. It is not part of the site UI.
 - Site content is `content.json` plus any images under `assets/media/`.
-- The generated `pages` branch excludes `README.md` and `CONTENT.md`. If the raw files are still reachable on the live domain, GitHub Pages is still deploying from `main`; switch **Settings → Pages → Build and deployment → Source** to the `pages` branch / root. The README stays on `main` for your GitHub profile either way.
+- GitHub Pages publishes the repository root of `main`. Static files such as `README.md` and `CONTENT.md` are reachable on the live domain, but the portfolio never loads them.
 
 ### Security notes
 
@@ -89,16 +89,14 @@ Saving writes **`content.json`**. Uploading an image creates a separate **`asset
 
 - [Edit content.json](https://github.com/juliusechndr/juliusechndr/edit/main/content.json)
 - [Edit README.md on GitHub](https://github.com/juliusechndr/juliusechndr/edit/main/README.md) — GitHub profile only, not site content
-- [View the publish workflow](https://github.com/juliusechndr/juliusechndr/actions/workflows/sync-pages.yml)
 
 ## How publishing works
 
 1. You save from edit mode, edit `content.json` on `main`, or insert an image.
-2. The **Sync main to pages** workflow mirrors the site files to the `pages` branch. `README.md`, `CONTENT.md`, and `.github/` stay on `main`.
-3. GitHub Pages deploys from the configured source.
-4. The live site updates in roughly 1–2 minutes.
+2. GitHub Pages builds directly from the `main` branch root.
+3. The live site updates in roughly 1–2 minutes.
 
-Do **not** edit the `pages` branch. It is a generated mirror. If an update does not appear, open the Actions tab and re-run **Sync main to pages**.
+There is no generated `pages` branch and no mirror workflow. Everything lives on `main`; GitHub Pages publishes the site files from the repository root.
 
 ## What lives where
 
@@ -113,14 +111,14 @@ Do **not** edit the `pages` branch. It is a generated mirror. If an update does 
 | `content-model.js` | Shared content normalization/migration and module paths |
 | `media.js` | Shared media URL parsing and relative-path resolution |
 | `intro-canvas.js` | Glyph-resolve ASCII intro animation |
-| `seasonal.js` | Date-window seasonal decoration and floating ASCII glyphs |
+| `seasonal.js` | Date-window seasonal decoration, pixel-art sprites, frame, and greeting pop-up |
 | `work/case-study.html` | One reusable case-study page, rendered by `?slug=` |
 | `work/case-study-template.html` | Optional custom HTML template for advanced layouts |
 | `admin.html` | Legacy redirect to `index.html?edit=1` |
 | `assets/` | Banners, favicons, social image, README previews |
 | `assets/media/` | Images uploaded through edit mode |
-| `README.md` | GitHub profile README only — never loaded by the portfolio |
-| `CONTENT.md` | This guide — docs only, not deployed |
+| `README.md` | GitHub profile README — static file on the deployed site, never loaded by the portfolio |
+| `CONTENT.md` | This guide — static file on the deployed site, not loaded by the portfolio |
 
 ## content.json schema
 
@@ -320,7 +318,7 @@ The landing page plays a smooth glyph-resolve `JC` intro once per browser sessio
 
 ## README edits
 
-`README.md` is **only your GitHub profile display**. It is separate from the portfolio and is never loaded or saved by edit mode. Edit it directly on GitHub; the profile updates as soon as the `main` commit is saved. It is not deployed with the site.
+`README.md` is **only your GitHub profile display**. It is separate from the portfolio and is never loaded or saved by edit mode. Edit it directly on GitHub; the profile updates as soon as the `main` commit is saved. It is also served as a static file on the live domain, but it is never loaded or rendered by the portfolio.
 
 ## Screenshots and OG image
 
