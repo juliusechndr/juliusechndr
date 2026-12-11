@@ -152,34 +152,8 @@
       return 'content.json is missing profile.';
     }
 
-    if (!candidate.sections || typeof candidate.sections !== 'object') {
-      return 'content.json is missing sections.';
-    }
-
-    if (!Array.isArray(candidate.work)) {
-      return 'content.json work must be an array.';
-    }
-
-    if (!Array.isArray(candidate.focus) || !Array.isArray(candidate.toolkit)) {
-      return 'content.json focus/toolkit must be arrays.';
-    }
-
-    if (!candidate.about || !candidate.contact) {
-      return 'content.json is missing about/contact.';
-    }
-
-    if (
-      candidate.customSections !== undefined &&
-      !Array.isArray(candidate.customSections)
-    ) {
-      return 'content.json customSections must be an array.';
-    }
-
-    if (
-      candidate.hiddenSections !== undefined &&
-      !Array.isArray(candidate.hiddenSections)
-    ) {
-      return 'content.json hiddenSections must be an array.';
+    if (!Array.isArray(candidate.modules)) {
+      return 'content.json modules must be an array.';
     }
 
     return '';
@@ -778,106 +752,38 @@
 
   var dockPositionKey = 'jcEditDockPosition';
   var dockCollapsedKey = 'jcEditDockCollapsed';
-  var defaultSectionOrder = [
-    'work',
-    'focus',
-    'toolkit',
-    'about',
-    'contact'
-  ];
+  var model = window.portfolioModel;
 
-  var getSectionOrder = function () {
-    if (
-      window.portfolio &&
-      typeof window.portfolio.normalizeSectionOrder === 'function'
-    ) {
-      return window.portfolio.normalizeSectionOrder(
-        content && content.sectionOrder,
-        content && content.customSections
-      );
-    }
-
-    return defaultSectionOrder.slice();
+  var modules = function () {
+    return content && Array.isArray(content.modules)
+      ? content.modules
+      : [];
   };
 
-  var customSectionIndex = function (id) {
-    return (Array.isArray(content.customSections)
-      ? content.customSections
-      : []
-    ).findIndex(function (section) {
-      return section && section.id === id;
+  var moduleAt = function (index) {
+    return modules()[index];
+  };
+
+  var moduleIndexById = function (id) {
+    return modules().findIndex(function (module) {
+      return module && module.id === id;
     });
   };
 
-  var sectionTitle = function (id) {
-    var index = customSectionIndex(id);
-
-    if (index >= 0) {
-      return content.customSections[index].title || 'Section';
-    }
-
-    return (
-      (content.sections &&
-        content.sections[id] &&
-        content.sections[id].title) ||
-      id
-    );
+  var modulePath = function (index) {
+    return 'modules.' + index;
   };
 
-  var sectionIsHidden = function (id) {
-    return Boolean(
-      content &&
-        Array.isArray(content.hiddenSections) &&
-        content.hiddenSections.indexOf(id) !== -1
-    );
-  };
-
-  var blockPathFor = function (owner) {
-    if (!owner) {
-      return '';
-    }
-
-    if (owner.kind === 'custom') {
-      return 'customSections.' + owner.index + '.blocks';
-    }
-
-    if (owner.kind === 'caseStudy') {
-      return (
-        'work.' +
-        owner.workIndex +
-        '.caseStudy.sections.' +
-        owner.sectionIndex +
-        '.blocks'
-      );
-    }
-
-    return owner.path || '';
+  var blockPathFor = function (path) {
+    return path || '';
   };
 
   var ownerFromPath = function (path) {
-    var custom = /^customSections\.(\d+)\.blocks/.exec(path || '');
-
-    if (custom) {
-      return { kind: 'custom', index: Number(custom[1]) };
-    }
-
-    var study = /^work\.(\d+)\.caseStudy\.sections\.(\d+)\.blocks/.exec(
-      path || ''
-    );
-
-    if (study) {
-      return {
-        kind: 'caseStudy',
-        workIndex: Number(study[1]),
-        sectionIndex: Number(study[2])
-      };
-    }
-
-    return null;
+    return path ? { path: path } : null;
   };
 
   var blocksFor = function (owner) {
-    var path = blockPathFor(owner);
+    var path = blockPathFor(owner && owner.path);
     var blocks = getPath(content, path);
 
     if (!Array.isArray(blocks)) {
@@ -888,35 +794,137 @@
     return blocks;
   };
 
-  var uniqueCustomId = function (base) {
+  var uniqueModuleId = function (base) {
     var used = {};
-    var source = base || 'section';
 
-    defaultSectionOrder.forEach(function (key) {
-      used[key] = true;
-    });
-
-    (Array.isArray(content.customSections)
-      ? content.customSections
-      : []
-    ).forEach(function (section) {
-      if (section && section.id) {
-        used[section.id] = true;
+    modules().forEach(function (module) {
+      if (module && module.id) {
+        used[module.id] = true;
       }
     });
 
-    var id = window.portfolio.slugify(source, 'section');
+    var id = model.slugify(base || 'section', 'section');
     var suffix = 2;
 
     while (used[id]) {
-      id =
-        window.portfolio.slugify(source, 'section') +
-        '-' +
-        suffix;
+      id = model.slugify(base || 'section', 'section') + '-' + suffix;
       suffix += 1;
     }
 
     return id;
+  };
+
+  var refreshHome = function (focusSelector) {
+    if (!window.portfolio || !content) {
+      return;
+    }
+
+    window.portfolio.applySiteContent(content);
+    decorateAll();
+    renderDockGroups();
+
+    if (focusSelector) {
+      focusEnd(focusSelector);
+    }
+  };
+
+  var refreshPathOwner = function (path, focusSelector) {
+    if (!path) {
+      return;
+    }
+
+    if (/\.caseStudy\.sections\./.test(path)) {
+      refreshCaseStudy(focusSelector);
+      return;
+    }
+
+    refreshHome(focusSelector);
+  };
+
+  var addModule = function () {
+    var id = uniqueModuleId('section');
+    modules().push({
+      id: id,
+      title: 'New section',
+      lede: '',
+      hidden: false,
+      blocks: [{ type: 'paragraph', text: '' }]
+    });
+    refreshHome('[data-module="' + id + '"] h2');
+    markDirty();
+  };
+
+  var addModuleTo = function (path, block) {
+    var blocks = getPath(content, path);
+
+    if (!Array.isArray(blocks)) {
+      blocks = [];
+      setPath(content, path, blocks);
+    }
+
+    blocks.push(block);
+    refreshPathOwner(path);
+    markDirty();
+  };
+
+  var duplicateModule = function (index) {
+    var source = moduleAt(index);
+
+    if (!source) {
+      return;
+    }
+
+    var copy = JSON.parse(JSON.stringify(source));
+    copy.id = uniqueModuleId(source.id + '-copy');
+    copy.title = (source.title || 'Section') + ' copy';
+    copy.hidden = false;
+    modules().splice(index + 1, 0, copy);
+    refreshHome();
+    markDirty();
+  };
+
+  var removeModule = function (index) {
+    var module = moduleAt(index);
+
+    if (!module || !window.confirm('Remove this section and its blocks?')) {
+      return;
+    }
+
+    modules().splice(index, 1);
+    refreshHome();
+    markDirty();
+  };
+
+  var toggleModuleHidden = function (index) {
+    var module = moduleAt(index);
+
+    if (!module) {
+      return;
+    }
+
+    module.hidden = !module.hidden;
+    refreshHome();
+    markDirty();
+  };
+
+  var moveModule = function (id, direction) {
+    var index = moduleIndexById(id);
+    var list = modules();
+
+    if (index < 0) {
+      return;
+    }
+
+    var next = index + direction;
+
+    if (next < 0 || next >= list.length) {
+      return;
+    }
+
+    var module = list.splice(index, 1)[0];
+    list.splice(next, 0, module);
+    refreshHome();
+    markDirty();
   };
 
   var dockButton = function (label, attributes) {
@@ -1019,87 +1027,60 @@
         'Name, role parts, and status are edited inline.'
       );
 
-      getSectionOrder().forEach(function (key) {
-        var customIndex = customSectionIndex(key);
-        var custom =
-          customIndex >= 0 && content.customSections[customIndex];
-        var section =
-          custom || (content.sections && content.sections[key]);
-        var title =
-          (section && section.title) ||
-          key.charAt(0).toUpperCase() + key.slice(1);
+      modules().forEach(function (module, index) {
         var actions = [];
-        var note = '';
-        var hidden = sectionIsHidden(key);
-
-        if (key === 'work') {
-          actions.push({
-            label: '+ project',
-            attributes: { 'data-edit-add': 'work' }
-          });
-          note = 'Project categories are chosen from Focus labels.';
-        } else if (key === 'focus') {
-          actions.push({
-            label: '+ focus',
-            attributes: { 'data-edit-add': 'focus' }
-          });
-          note = 'Focus labels become project categories.';
-        } else if (key === 'toolkit') {
-          actions.push({
-            label: '+ row',
-            attributes: { 'data-edit-add': 'toolkit' }
-          });
-        } else if (key === 'about') {
-          actions.push({
-            label: '+ paragraph',
-            attributes: { 'data-edit-add': 'aboutParagraph' }
-          });
-        } else if (key === 'contact') {
-          actions.push({
-            label: '+ link',
-            attributes: { 'data-edit-add': 'contactLink' }
-          });
-        }
-
-        if (custom) {
-          actions.push({
-            label: '+ block',
-            attributes: {
-              'data-edit-add': 'block',
-              'data-block-path':
-                'customSections.' + customIndex + '.blocks'
-            }
-          });
-          actions.push({
-            label: 'remove',
-            className: 'edit-button--danger',
-            attributes: { 'data-section-remove': key }
-          });
-          note =
-            'Add text and media blocks. Drag blocks by their grip.';
-        }
+        var note =
+          'Use + block for text, media, or a portfolio component.';
 
         actions.push({
-          label: hidden ? 'show' : 'hide',
-          attributes: { 'data-section-toggle': key }
+          label: '+ block',
+          attributes: {
+            'data-edit-add': 'block',
+            'data-block-path': modulePath(index) + '.blocks'
+          }
+        });
+        actions.push({
+          label: module.hidden ? 'show' : 'hide',
+          attributes: {
+            'data-module-toggle': String(index)
+          }
+        });
+        actions.push({
+          label: 'copy',
+          attributes: {
+            'data-module-duplicate': String(index)
+          }
+        });
+        actions.push({
+          label: 'remove',
+          className: 'edit-button--danger',
+          attributes: {
+            'data-module-remove': String(index)
+          }
         });
 
-        addDockGroup(key, title, actions, note, {
-          hidden: hidden
-        });
+        addDockGroup(
+          module.id,
+          module.title || 'Section',
+          actions,
+          note,
+          {
+            hidden: module.hidden
+          }
+        );
       });
 
       var newSection = makeEl('div', 'edit-dock__new-section');
       newSection.appendChild(
-        dockButton('+ content section', {
-          'data-edit-add': 'customSection'
+        dockButton('+ section', {
+          'data-module-add': ''
         })
       );
       newSection.appendChild(
         makeEl(
           'p',
           'edit-dock__note',
-          'Content sections can hold text, images, videos, audio, and links.'
+          'Every section is a module. It can hold any block, including Work, Focus, Toolkit, Contact, and media.'
         )
       );
       dockGroups.appendChild(newSection);
@@ -1111,22 +1092,22 @@
         actions.push({
           label: '+ section',
           attributes: {
-            'data-edit-add': 'caseStudySection',
-            'data-work-index': String(caseStudy.index)
+            'data-case-add': 'section',
+            'data-work-path': caseStudy.path
           }
         });
         actions.push({
           label: '+ link',
           attributes: {
-            'data-edit-add': 'caseStudyLink',
-            'data-work-index': String(caseStudy.index)
+            'data-case-add': 'link',
+            'data-work-path': caseStudy.path
           }
         });
         actions.push({
           label: 'cover',
           attributes: {
             'data-edit-meta': 'caseStudyCover',
-            'data-work-index': String(caseStudy.index)
+            'data-work-path': caseStudy.path
           }
         });
       }
@@ -1135,7 +1116,7 @@
         'caseStudy',
         'Case study',
         actions,
-        'Drag sections by their heading grips. Use + on a section to add media blocks.'
+        'Use + block in a section for any text or media block.'
       );
     }
 
@@ -1143,25 +1124,7 @@
   };
 
   var moveSection = function (key, direction) {
-    var order = getSectionOrder();
-    var index = order.indexOf(key);
-
-    if (index < 0) {
-      return;
-    }
-
-    var next = index + direction;
-
-    if (next < 0 || next >= order.length) {
-      return;
-    }
-
-    order.splice(index, 1);
-    order.splice(next, 0, key);
-    content.sectionOrder = order;
-    window.portfolio.applySectionOrder(order, content.customSections);
-    renderDockGroups();
-    markDirty();
+    moveModule(key, direction);
   };
 
   var saveDockPosition = function () {
@@ -1415,7 +1378,10 @@
 
     $$('[data-edit-category]').forEach(function (element) {
       var index = Number(element.getAttribute('data-edit-category'));
-      var item = content && content.work && content.work[index];
+      var listPath = element.getAttribute('data-work-list-path');
+      var item =
+        listPath &&
+        getPath(content, listPath + '.items.' + index);
       element.setAttribute('tabindex', '0');
       element.setAttribute('role', 'button');
       element.setAttribute('aria-haspopup', 'listbox');
@@ -1451,21 +1417,15 @@
 
     setPath(content, path, value);
 
-    var sectionTitle = /^sections\.([a-z]+)\.title$/.exec(path);
-    var customTitle = /^customSections\.(\d+)\.title$/.exec(path);
-    var dockKey = '';
+    var moduleTitle = /^modules\.(\d+)\.title$/.exec(path);
 
-    if (sectionTitle) {
-      dockKey = sectionTitle[1];
-    } else if (customTitle) {
-      var customRow = content.customSections[Number(customTitle[1])];
-      dockKey = customRow && customRow.id;
-    }
-
-    if (dockKey && dockGroups) {
-      var dockHeading = dockGroups.querySelector(
-        '[data-dock-group="' + dockKey + '"] h3'
-      );
+    if (moduleTitle && dockGroups) {
+      var module = moduleAt(Number(moduleTitle[1]));
+      var dockHeading =
+        module &&
+        dockGroups.querySelector(
+          '[data-dock-group="' + module.id + '"] h3'
+        );
 
       if (dockHeading && value) {
         dockHeading.textContent = String(value).trim();
@@ -1522,24 +1482,24 @@
     var labels = [];
     var seen = {};
 
-    (Array.isArray(content.focus) ? content.focus : []).forEach(
-      function (row) {
-        if (!row || !row.label) {
-          return;
-        }
+    model.focusRows(content).forEach(function (entry) {
+      var row = entry.row;
 
-        var label = String(row.label).trim();
-        var key = label.toLowerCase();
-
-        if (!seen[key]) {
-          seen[key] = true;
-          labels.push({
-            label: label,
-            secure: Boolean(row.secure)
-          });
-        }
+      if (!row || !row.label) {
+        return;
       }
-    );
+
+      var label = String(row.label).trim();
+      var key = label.toLowerCase();
+
+      if (!seen[key]) {
+        seen[key] = true;
+        labels.push({
+          label: label,
+          secure: Boolean(row.secure)
+        });
+      }
+    });
 
     if (current) {
       var currentKey = String(current).trim().toLowerCase();
@@ -1555,8 +1515,8 @@
     return labels;
   };
 
-  var applyCategory = function (index, label) {
-    var item = content.work[index];
+  var applyCategory = function (listPath, index, label) {
+    var item = getPath(content, listPath + '.items.' + index);
 
     if (!item) {
       return;
@@ -1564,19 +1524,20 @@
 
     item.category = label;
 
-    var focusRow = (Array.isArray(content.focus)
-      ? content.focus
-      : []
-    ).filter(function (row) {
-      return row && row.label === label;
+    var focusRow = model.focusRows(content).filter(function (entry) {
+      return entry.row && entry.row.label === label;
     })[0];
     var secure =
-      Boolean(focusRow && focusRow.secure) ||
+      Boolean(focusRow && focusRow.row.secure) ||
       label.toLowerCase() === 'secure';
 
-    $$('[data-edit-category="' + index + '"]').forEach(function (
-      chip
-    ) {
+    $$(
+      '[data-edit-category="' +
+        index +
+        '"][data-work-list-path="' +
+        listPath +
+        '"]'
+    ).forEach(function (chip) {
       chip.className = 'tag ' + (secure ? 'tag--secure' : 'tag--build');
       chip.textContent = '[' + label + ']';
       chip.setAttribute(
@@ -1594,10 +1555,10 @@
     markDirty();
   };
 
-  var openCategoryMenu = function (chip, index) {
+  var openCategoryMenu = function (chip, listPath, index) {
     closeCategoryMenu();
 
-    var item = content.work[index];
+    var item = getPath(content, listPath + '.items.' + index);
 
     if (!item) {
       return;
@@ -1628,7 +1589,7 @@
       button.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
-        applyCategory(index, option.label);
+        applyCategory(listPath, index, option.label);
         closeCategoryMenu();
         chip.focus();
       });
@@ -1659,20 +1620,22 @@
     }
   };
 
-  var focusLabelIndex = function (element) {
+  var focusLabelPath = function (element) {
     var path = element.getAttribute('data-edit') || '';
-    var match = /^focus\.(\d+)\.label$/.exec(path);
-    return match ? Number(match[1]) : -1;
+    var match = /^(modules\.\d+\.blocks\.\d+\.rows\.\d+)\.label$/.exec(
+      path
+    );
+    return match ? match[1] : '';
   };
 
   var normalizeFocusLabel = function (element) {
-    var index = focusLabelIndex(element);
+    var rowPath = focusLabelPath(element);
 
-    if (index < 0) {
+    if (!rowPath) {
       return false;
     }
 
-    var row = content.focus[index];
+    var row = getPath(content, rowPath);
 
     if (!row) {
       return true;
@@ -1687,11 +1650,11 @@
       label = oldLabel || row.label || 'focus';
     }
 
-    var duplicate = content.focus.some(function (entry, entryIndex) {
+    var duplicate = model.focusRows(content).some(function (entry) {
       return (
-        entry &&
-        entryIndex !== index &&
-        String(entry.label || '').trim().toLowerCase() ===
+        entry.path !== rowPath &&
+        entry.row &&
+        String(entry.row.label || '').trim().toLowerCase() ===
           label.toLowerCase()
       );
     });
@@ -1709,12 +1672,12 @@
     row.label = label;
 
     if (oldLabel && oldLabel !== label) {
-      content.work.forEach(function (item) {
-        if (item.category === oldLabel) {
-          item.category = label;
+      model.workItems(content).forEach(function (entry) {
+        if (entry.item.category === oldLabel) {
+          entry.item.category = label;
         }
       });
-      refreshWork();
+      refreshHome();
     }
 
     element.setAttribute('data-old-label', label);
@@ -1724,24 +1687,27 @@
 
   /* ---------- row tools / drag ---------- */
 
-  var addRowTools = function (row, kind, index, metaKind) {
+  var addRowTools = function (row, kind, index, listPath, metaKind) {
     if (row.querySelector(':scope > .edit-row-tools')) {
       return;
     }
 
     var tools = makeEl('div', 'edit-row-tools');
-    var grip = makeButton('::', 'edit-tool--grip', {
-      'data-drag-handle': kind,
-      'data-edit-index': String(index),
-      'aria-label': 'Drag to reorder'
-    });
-    tools.appendChild(grip);
+    tools.appendChild(
+      makeButton('::', 'edit-tool--grip', {
+        'data-drag-handle': kind,
+        'data-edit-index': String(index),
+        'data-list-path': listPath,
+        'aria-label': 'Drag to reorder'
+      })
+    );
 
     if (metaKind) {
       tools.appendChild(
         makeButton('⋯', '', {
           'data-edit-meta': metaKind,
           'data-edit-index': String(index),
+          'data-list-path': listPath,
           'aria-label': 'Edit properties'
         })
       );
@@ -1751,6 +1717,7 @@
       makeButton('×', 'edit-tool--danger', {
         'data-edit-remove': kind,
         'data-edit-index': String(index),
+        'data-list-path': listPath,
         'aria-label': 'Remove'
       })
     );
@@ -1758,31 +1725,47 @@
     row.appendChild(tools);
   };
 
-  var decorateWork = function () {
-    var list = $('[data-work-list]');
+  var decorateWorkLists = function () {
+    $$('[data-work-list]').forEach(function (list) {
+      var listPath = list.getAttribute('data-block-path');
 
-    if (!list) {
-      return;
-    }
+      if (!listPath) {
+        return;
+      }
 
-    $$('.work-item[data-edit-row="work"]', list).forEach(function (card) {
-      var index = Number(card.getAttribute('data-edit-index'));
-      addRowTools(card, 'work', index, 'work');
-      var tools = card.querySelector(':scope > .edit-row-tools');
+      $$('.work-item[data-edit-row="work"]', list).forEach(function (
+        card
+      ) {
+        var index = Number(card.getAttribute('data-edit-index'));
+        addRowTools(card, 'work', index, listPath, 'work');
+        var tools = card.querySelector(':scope > .edit-row-tools');
 
-      if (tools && !tools.querySelector('[data-edit-meta="workCover"]')) {
-        tools.insertBefore(
-          makeButton('▣', '', {
-            'data-edit-meta': 'workCover',
-            'data-edit-index': String(index),
-            'aria-label': 'Edit project cover',
-            title: 'Project cover'
-          }),
-          tools.children[1] || null
+        if (
+          tools &&
+          !tools.querySelector('[data-edit-meta="workCover"]')
+        ) {
+          tools.insertBefore(
+            makeButton('▣', '', {
+              'data-edit-meta': 'workCover',
+              'data-edit-index': String(index),
+              'data-list-path': listPath,
+              'aria-label': 'Edit project cover',
+              title: 'Project cover'
+            }),
+            tools.children[1] || null
+          );
+        }
+      });
+
+      if (!list.querySelector(':scope > .edit-add')) {
+        list.appendChild(
+          makeButton('+ project', 'edit-add', {
+            'data-work-add': listPath,
+            'aria-label': 'Add project'
+          })
         );
       }
     });
-
   };
 
   var replaceKvNode = function (node, className) {
@@ -1851,191 +1834,163 @@
     return container;
   };
 
-  var decorateFocus = function () {
-    var list = prepareKvList($('[data-focus-list]'));
+  var decorateKvLists = function (kind) {
+    $$('[data-' + kind + '-list]').forEach(function (list) {
+      var container = prepareKvList(list);
+      var listPath = container && container.getAttribute('data-block-path');
 
-    if (!list) {
-      return;
-    }
-
-    $$('.kv-row[data-edit-row="focus"]', list).forEach(function (row) {
-      addRowTools(
-        row,
-        'focus',
-        Number(row.getAttribute('data-edit-index'))
-      );
-    });
-
-  };
-
-  var decorateToolkit = function () {
-    var list = prepareKvList($('[data-toolkit-list]'));
-
-    if (!list) {
-      return;
-    }
-
-    $$('.kv-row[data-edit-row="toolkit"]', list).forEach(function (row) {
-      addRowTools(
-        row,
-        'toolkit',
-        Number(row.getAttribute('data-edit-index'))
-      );
-    });
-
-  };
-
-  var decorateAbout = function () {
-    var container = $('[data-about-paragraphs]');
-
-    if (!container) {
-      return;
-    }
-
-    $$('p[data-edit]', container).forEach(function (paragraph) {
-      var path = paragraph.getAttribute('data-edit') || '';
-      var index = Number(path.split('.').pop());
-      var wrapper = paragraph.parentElement;
-
-      if (
-        !wrapper ||
-        !wrapper.classList.contains('edit-row--about')
-      ) {
-        wrapper = makeEl('div', 'edit-row edit-row--about');
-        wrapper.setAttribute('data-edit-row', 'aboutParagraphs');
-        wrapper.setAttribute('data-edit-index', String(index));
-        paragraph.parentNode.insertBefore(wrapper, paragraph);
-        wrapper.appendChild(paragraph);
-      }
-
-      addRowTools(
-        wrapper,
-        'aboutParagraphs',
-        Number(wrapper.getAttribute('data-edit-index'))
-      );
-    });
-
-  };
-
-  var decorateContact = function () {
-    var extra = $('[data-contact-links]');
-
-    if (!extra) {
-      return;
-    }
-
-    $$('.contact-line[data-edit-row="contactLinks"]', extra).forEach(
-      function (row) {
-        var index = Number(row.getAttribute('data-edit-index'));
-        addRowTools(row, 'contactLinks', index, 'contactLink');
-      }
-    );
-
-    var github = $('[data-contact-github-link]');
-
-    if (
-      github &&
-      !github.parentNode.querySelector('[data-edit-meta="contactGithub"]')
-    ) {
-      var tools = makeEl('span', 'edit-inline-tools');
-      tools.appendChild(
-        makeButton('url', '', {
-          'data-edit-meta': 'contactGithub',
-          'aria-label': 'Edit GitHub URL'
-        })
-      );
-      github.parentNode.insertBefore(tools, github.nextSibling);
-    }
-  };
-
-  var addCaseStudyLinkTools = function (line) {
-    var workIndex = Number(line.getAttribute('data-edit-case-links'));
-
-    $$('a[data-edit]', line).forEach(function (anchor) {
-      var path = anchor.getAttribute('data-edit') || '';
-      var parts = path.split('.');
-      var linkIndex = Number(parts[4]);
-
-      if (
-        anchor.nextElementSibling &&
-        anchor.nextElementSibling.classList.contains('edit-inline-tools')
-      ) {
+      if (!container || !listPath) {
         return;
       }
 
+      $$('.kv-row[data-edit-row="' + kind + '"]', container).forEach(
+        function (row) {
+          addRowTools(
+            row,
+            kind,
+            Number(row.getAttribute('data-edit-index')),
+            listPath
+          );
+        }
+      );
+
+      if (!container.querySelector(':scope > .edit-add')) {
+        var addAttributes = {
+          'aria-label':
+            kind === 'focus' ? 'Add focus row' : 'Add toolkit row'
+        };
+        addAttributes['data-add-' + kind] = listPath;
+        container.appendChild(
+          makeButton(
+            '+ ' + (kind === 'focus' ? 'focus' : 'row'),
+            'edit-add',
+            addAttributes
+          )
+        );
+      }
+    });
+  };
+
+  var decorateContactCards = function () {
+    $$('[data-contact-card]').forEach(function (card) {
+      var listPath = card.getAttribute('data-block-path');
+
+      $$('.contact-line[data-edit-row="contactLinks"]', card).forEach(
+        function (row) {
+          addRowTools(
+            row,
+            'contactLinks',
+            Number(row.getAttribute('data-edit-index')),
+            listPath,
+            'contactLink'
+          );
+        }
+      );
+
+      var github = $('[data-contact-github-path]', card);
+
+      if (
+        github &&
+        !github.parentNode.querySelector('[data-edit-meta="contactGithub"]')
+      ) {
+        var tools = makeEl('span', 'edit-inline-tools');
+        tools.appendChild(
+          makeButton('url', '', {
+            'data-edit-meta': 'contactGithub',
+            'data-contact-path': listPath,
+            'aria-label': 'Edit GitHub URL'
+          })
+        );
+        github.parentNode.insertBefore(tools, github.nextSibling);
+      }
+
+      if (!card.querySelector(':scope > .edit-add')) {
+        card.appendChild(
+          makeButton('+ link', 'edit-add', {
+            'data-contact-add': listPath,
+            'aria-label': 'Add contact link'
+          })
+        );
+      }
+    });
+  };
+
+  var decorateBulletLists = function () {
+    $$('[data-bullet-list]').forEach(function (list) {
+      var listPath = list.getAttribute('data-block-path');
+
+      $$('li', list).forEach(function (row, index) {
+        if (row.classList.contains('content-blocks__empty')) {
+          return;
+        }
+
+        row.setAttribute('data-edit-row', 'bullet');
+        row.setAttribute('data-edit-index', String(index));
+        addRowTools(row, 'bullet', index, listPath);
+      });
+
+      if (!list.parentNode.querySelector('.edit-bullet-add')) {
+        list.parentNode.insertBefore(
+          makeButton('+ bullet', 'edit-add edit-bullet-add', {
+            'data-bullet-add': listPath,
+            'aria-label': 'Add bullet'
+          }),
+          list.nextSibling
+        );
+      }
+    });
+  };
+
+  var decorateLinkLines = function () {
+    $$('[data-link-line-path]').forEach(function (line) {
+      var path = line.getAttribute('data-link-line-path');
+
+      if (!path) {
+        return;
+      }
+
+      var anchor = $('a[data-edit]', line);
+
+      if (
+        anchor &&
+        (!anchor.nextElementSibling ||
+          !anchor.nextElementSibling.classList.contains('edit-inline-tools'))
+      ) {
+        var tools = makeEl('span', 'edit-inline-tools');
+        tools.appendChild(
+          makeButton('url', '', {
+            'data-edit-meta': 'linkLine',
+            'data-link-line-path': path,
+            'aria-label': 'Edit link URL'
+          })
+        );
+        anchor.parentNode.insertBefore(tools, anchor.nextSibling);
+      }
+    });
+  };
+
+  var addCaseStudyLinkTools = function (line) {
+    $$('a[data-edit]', line).forEach(function (anchor) {
+      var path = anchor.getAttribute('data-edit') || '';
+      var linkPath = path.replace(/\.label$/, '');
       var tools = makeEl('span', 'edit-inline-tools');
+
       tools.appendChild(
         makeButton('url', '', {
           'data-edit-meta': 'caseStudyLink',
-          'data-work-index': String(workIndex),
-          'data-link-index': String(linkIndex),
+          'data-link-path': linkPath,
           'aria-label': 'Edit link URL'
         })
       );
       tools.appendChild(
         makeButton('×', 'edit-tool--danger', {
           'data-edit-remove': 'caseStudyLink',
-          'data-work-index': String(workIndex),
-          'data-link-index': String(linkIndex),
+          'data-link-path': linkPath,
           'aria-label': 'Remove link'
         })
       );
       anchor.parentNode.insertBefore(tools, anchor.nextSibling);
     });
-  };
-
-  var addCaseStudySectionTools = function (section) {
-    if (section.querySelector(':scope > .edit-section-tools')) {
-      return;
-    }
-
-    var coordinates = (
-      section.getAttribute('data-edit-section') || '0.0'
-    ).split('.');
-    var workIndex = coordinates[0];
-    var sectionIndex = coordinates[1];
-
-    var tools = makeEl('div', 'edit-section-tools');
-    tools.appendChild(
-      makeButton('::', 'edit-tool--grip', {
-        'data-drag-handle': 'caseStudySections',
-        'data-edit-index': sectionIndex,
-        'aria-label': 'Drag section'
-      })
-    );
-    tools.appendChild(
-      makeButton('×', 'edit-tool--danger', {
-        'data-edit-remove': 'caseStudySection',
-        'data-work-index': workIndex,
-        'data-section-index': sectionIndex,
-        'aria-label': 'Remove section'
-      })
-    );
-    tools.appendChild(
-      makeButton('p', '', {
-        'data-edit-add': 'caseStudyParagraph',
-        'data-work-index': workIndex,
-        'data-section-index': sectionIndex,
-        'aria-label': 'Add paragraph'
-      })
-    );
-    tools.appendChild(
-      makeButton('•', '', {
-        'data-edit-add': 'caseStudyBullet',
-        'data-work-index': workIndex,
-        'data-section-index': sectionIndex,
-        'aria-label': 'Add bullet'
-      })
-    );
-    tools.appendChild(
-      makeButton('>', '', {
-        'data-edit-add': 'caseStudyCallout',
-        'data-work-index': workIndex,
-        'data-section-index': sectionIndex,
-        'aria-label': 'Add callout'
-      })
-    );
-    section.appendChild(tools);
   };
 
   var decorateCaseStudy = function () {
@@ -2051,94 +2006,35 @@
       addCaseStudyLinkTools(linksLine);
     }
 
-    $$('.chapter[data-edit-section]', container).forEach(function (
-      section
-    ) {
-      addCaseStudySectionTools(section);
-
-      var coordinates = (
-        section.getAttribute('data-edit-section') || '0.0'
-      ).split('.');
-      var workIndex = coordinates[0];
-      var sectionIndex = coordinates[1];
-
-      $$('p[data-edit]', section).forEach(function (paragraph) {
-        if (
-          paragraph.closest('.callout') ||
-          paragraph.closest('[data-content-blocks]')
-        ) {
+    $$('.chapter[data-edit-row="caseStudySections"]', container).forEach(
+      function (section) {
+        if (section.querySelector(':scope > .edit-section-tools')) {
           return;
         }
 
-        if (
-          paragraph.nextElementSibling &&
-          paragraph.nextElementSibling.classList.contains(
-            'edit-inline-tools'
-          )
-        ) {
-          return;
-        }
+        var workPath = section.getAttribute('data-work-path');
+        var sectionIndex = section.getAttribute('data-edit-index');
+        var tools = makeEl('div', 'edit-section-tools');
 
-        var path = paragraph.getAttribute('data-edit') || '';
-        var parts = path.split('.');
-        var paragraphIndex = Number(parts[6]);
-        var tools = makeEl('span', 'edit-inline-tools');
+        tools.appendChild(
+          makeButton('::', 'edit-tool--grip', {
+            'data-drag-handle': 'caseStudySections',
+            'data-edit-index': sectionIndex,
+            'data-work-path': workPath,
+            'aria-label': 'Drag section'
+          })
+        );
         tools.appendChild(
           makeButton('×', 'edit-tool--danger', {
-            'data-edit-remove': 'caseStudyParagraph',
-            'data-work-index': workIndex,
-            'data-section-index': sectionIndex,
-            'data-paragraph-index': String(paragraphIndex),
-            'aria-label': 'Remove paragraph'
+            'data-edit-remove': 'caseStudySection',
+            'data-edit-index': sectionIndex,
+            'data-work-path': workPath,
+            'aria-label': 'Remove section'
           })
         );
-        section.insertBefore(tools, paragraph.nextSibling);
-      });
-
-      $$('li > span[data-edit]', section).forEach(function (bullet) {
-        var item = bullet.parentElement;
-
-        if (
-          bullet.closest('[data-content-blocks]') ||
-          item.querySelector('.edit-inline-tools')
-        ) {
-          return;
-        }
-
-        var path = bullet.getAttribute('data-edit') || '';
-        var parts = path.split('.');
-        var bulletIndex = Number(parts[6]);
-        var tools = makeEl('span', 'edit-inline-tools');
-        tools.appendChild(
-          makeButton('×', 'edit-tool--danger', {
-            'data-edit-remove': 'caseStudyBullet',
-            'data-work-index': workIndex,
-            'data-section-index': sectionIndex,
-            'data-bullet-index': String(bulletIndex),
-            'aria-label': 'Remove bullet'
-          })
-        );
-        item.appendChild(tools);
-      });
-
-      var callout = section.querySelector(':scope > .callout p[data-edit]');
-
-      if (callout && !callout.parentNode.querySelector('.edit-inline-tools')) {
-        var calloutTools = makeEl('span', 'edit-inline-tools');
-        calloutTools.appendChild(
-          makeButton('×', 'edit-tool--danger', {
-            'data-edit-remove': 'caseStudyCallout',
-            'data-work-index': workIndex,
-            'data-section-index': sectionIndex,
-            'aria-label': 'Remove callout'
-          })
-        );
-        callout.parentNode.insertBefore(
-          calloutTools,
-          callout.nextSibling
-        );
+        section.appendChild(tools);
       }
-    });
+    );
   };
 
   var decorateBlocks = function () {
@@ -2208,14 +2104,15 @@
     });
   };
 
-  var decoratePageSections = function () {
+  var decorateModuleSections = function () {
     if (isCaseStudyPage) {
       return;
     }
 
-    $$('.pane__inner > section.chapter[data-section]').forEach(
-      function (section) {
-        section.setAttribute('data-edit-row', 'pageSection');
+    $$('[data-modules] > section.chapter[data-module]').forEach(
+      function (section, index) {
+        section.setAttribute('data-edit-row', 'module');
+        section.setAttribute('data-edit-index', String(index));
         section.classList.add('edit-page-section');
 
         if (section.querySelector(':scope > .edit-section-grip')) {
@@ -2227,8 +2124,9 @@
           (heading && heading.textContent.trim()) ||
           section.id;
         var grip = makeButton('::', 'edit-tool--grip edit-section-grip', {
-          'data-drag-handle': 'section',
-          'data-section-id': section.id,
+          'data-drag-handle': 'module',
+          'data-module-id': section.getAttribute('data-module-id'),
+          'data-edit-index': String(index),
           'aria-label': 'Drag ' + label + ' section'
         });
         section.appendChild(grip);
@@ -2237,12 +2135,13 @@
   };
 
   var decorateAll = function () {
-    decoratePageSections();
-    decorateWork();
-    decorateFocus();
-    decorateToolkit();
-    decorateAbout();
-    decorateContact();
+    decorateModuleSections();
+    decorateWorkLists();
+    decorateKvLists('focus');
+    decorateKvLists('toolkit');
+    decorateContactCards();
+    decorateBulletLists();
+    decorateLinkLines();
     decorateCaseStudy();
     decorateBlocks();
     decorateBlockContainers();
@@ -2276,60 +2175,18 @@
     });
   };
 
-  /* ---------- content refreshers ---------- */
-
-  var refreshWork = function () {
-    if (!window.portfolio || !content) {
-      return;
-    }
-
-    window.portfolio.renderWork(content.work, content.focus);
-    decorateAll();
-  };
-
-  var refreshFocus = function () {
-    if (!window.portfolio || !content) {
-      return;
-    }
-
-    window.portfolio.renderFocus(content.focus);
-    decorateAll();
-  };
-
-  var refreshToolkit = function () {
-    if (!window.portfolio || !content) {
-      return;
-    }
-
-    window.portfolio.renderToolkit(content.toolkit);
-    decorateAll();
-  };
-
-  var refreshAbout = function () {
-    if (!window.portfolio || !content) {
-      return;
-    }
-
-    window.portfolio.renderAbout(content.about);
-    decorateAll();
-  };
-
-  var refreshContact = function () {
-    if (!window.portfolio || !content) {
-      return;
-    }
-
-    window.portfolio.applyContact(content.contact, content.profile);
-    decorateAll();
-  };
-
-  var refreshCaseStudy = function () {
+  var refreshCaseStudy = function (focusSelector) {
     if (!window.portfolio || !content) {
       return;
     }
 
     window.portfolio.applyCaseStudy(content);
     decorateAll();
+    renderDockGroups();
+
+    if (focusSelector) {
+      focusEnd(focusSelector);
+    }
   };
 
   var focusEnd = function (selector) {
@@ -2351,30 +2208,26 @@
 
   /* ---------- metadata / popovers ---------- */
 
-  var caseStudyIndexOf = function (item) {
-    return Array.isArray(content.work) ? content.work.indexOf(item) : -1;
-  };
-
   var currentCaseStudy = function () {
-    if (!content || !Array.isArray(content.work)) {
+    if (!content) {
       return null;
     }
 
-    var slug = params.get('slug') || '';
+    var entry = model.findWorkItem(
+      content,
+      params.get('slug') || ''
+    );
 
-    for (var i = 0; i < content.work.length; i += 1) {
-      var item = content.work[i];
-
-      if (
-        item &&
-        (item.slug === slug ||
-          window.portfolio.slugify(item.title, '') === slug)
-      ) {
-        return { item: item, index: i };
-      }
+    if (!entry) {
+      return null;
     }
 
-    return null;
+    return {
+      item: entry.item,
+      path: entry.path,
+      list: entry.list,
+      index: entry.index
+    };
   };
 
   var caseStudyTemplate = function (item) {
@@ -2388,25 +2241,25 @@
         {
           id: 'context',
           title: 'Context',
-          paragraphs: ['']
+          blocks: [{ type: 'paragraph', text: '' }]
         },
         {
           id: 'approach',
           title: 'Approach',
-          paragraphs: ['']
+          blocks: [{ type: 'paragraph', text: '' }]
         },
         {
           id: 'results',
           title: 'Results',
-          paragraphs: ['']
+          blocks: [{ type: 'paragraph', text: '' }]
         }
       ],
       links: []
     };
   };
 
-  var openWorkMeta = function (index) {
-    var item = content.work[index];
+  var openWorkMeta = function (listPath, index) {
+    var item = getPath(content, listPath + '.items.' + index);
 
     if (!item) {
       return;
@@ -2437,7 +2290,7 @@
 
           delete item.caseStudy;
           closePopover();
-          refreshWork();
+          refreshPathOwner(listPath);
           markDirty();
         }
       });
@@ -2454,7 +2307,7 @@
 
           item.caseStudy = caseStudyTemplate(item);
           closePopover();
-          refreshWork();
+          refreshPathOwner(listPath);
           markDirty();
         }
       });
@@ -2489,7 +2342,7 @@
         item.slug = values.slug.trim();
         item.repoUrl = values.repoUrl.trim();
         item.caseStudyUrl = values.caseStudyUrl.trim();
-        refreshWork();
+        refreshPathOwner(listPath);
         markDirty();
       }
     });
@@ -2514,7 +2367,13 @@
     });
   };
 
-  var openContactGithub = function () {
+  var openContactGithub = function (path) {
+    var card = getPath(content, path);
+
+    if (!card) {
+      return;
+    }
+
     openPopover({
       title: 'GitHub contact',
       fields: [
@@ -2522,20 +2381,21 @@
           name: 'github',
           label: 'GitHub URL',
           type: 'url',
-          value: content.contact.github || '',
+          value: card.github || '',
           placeholder: 'https://github.com/juliusechndr'
         }
       ],
       submit: function (values) {
-        content.contact.github = values.github.trim();
-        refreshContact();
+        card.github = values.github.trim();
+        refreshPathOwner(path);
         markDirty();
       }
     });
   };
 
-  var openContactLink = function (index) {
-    var link = content.contact.links && content.contact.links[index];
+  var openContactLink = function (path, index) {
+    var block = getPath(content, path);
+    var link = block && block.links && block.links[index];
 
     if (!link) {
       return;
@@ -2553,13 +2413,19 @@
       ],
       submit: function (values) {
         link.url = values.url.trim();
-        refreshContact();
+        refreshPathOwner(path);
         markDirty();
       }
     });
   };
 
-  var openNewContactLink = function () {
+  var openNewContactLink = function (path) {
+    var block = getPath(content, path);
+
+    if (!block) {
+      return;
+    }
+
     openPopover({
       title: 'Add contact link',
       fields: [
@@ -2573,29 +2439,20 @@
         }
       ],
       submit: function (values) {
-        content.contact.links = Array.isArray(content.contact.links)
-          ? content.contact.links
-          : [];
-        content.contact.links.push({
+        block.links = Array.isArray(block.links) ? block.links : [];
+        block.links.push({
           label: values.label.trim() || 'link',
           value: values.value.trim() || values.url.trim(),
           url: values.url.trim()
         });
-        refreshContact();
+        refreshPathOwner(path);
         markDirty();
       }
     });
   };
 
-  var openCaseStudyLink = function (workIndex, linkIndex) {
-    var item = content.work[workIndex];
-
-    if (!item || !item.caseStudy) {
-      return;
-    }
-
-    var link =
-      item.caseStudy.links && item.caseStudy.links[linkIndex];
+  var openCaseStudyLink = function (linkPath) {
+    var link = getPath(content, linkPath);
 
     if (!link) {
       return;
@@ -2619,10 +2476,36 @@
     });
   };
 
-  var openNewCaseStudyLink = function (workIndex) {
-    var item = content.work[workIndex];
+  var openLinkLine = function (path) {
+    var block = getPath(content, path);
 
-    if (!item || !item.caseStudy) {
+    if (!block) {
+      return;
+    }
+
+    openPopover({
+      title: 'Link line',
+      fields: [
+        {
+          name: 'url',
+          label: 'URL',
+          type: 'url',
+          value: block.url || '',
+          placeholder: 'https://...'
+        }
+      ],
+      submit: function (values) {
+        block.url = values.url.trim();
+        refreshPathOwner(path);
+        markDirty();
+      }
+    });
+  };
+
+  var openNewCaseStudyLink = function (workPath) {
+    var study = getPath(content, workPath + '.caseStudy');
+
+    if (!study) {
       return;
     }
 
@@ -2638,10 +2521,8 @@
         }
       ],
       submit: function (values) {
-        item.caseStudy.links = Array.isArray(item.caseStudy.links)
-          ? item.caseStudy.links
-          : [];
-        item.caseStudy.links.push({
+        study.links = Array.isArray(study.links) ? study.links : [];
+        study.links.push({
           label: values.label.trim() || 'link',
           url: values.url.trim()
         });
@@ -2653,19 +2534,22 @@
 
   /* ---------- actions ---------- */
 
-  var addProject = function () {
-    var defaultCategory = 'build';
-    var firstFocus = (Array.isArray(content.focus) ? content.focus : []).filter(
-      function (row) {
-        return row && row.label;
-      }
-    )[0];
+  var addProject = function (listPath) {
+    var items = getPath(content, listPath + '.items');
 
-    if (firstFocus) {
-      defaultCategory = firstFocus.label;
+    if (!Array.isArray(items)) {
+      items = [];
+      setPath(content, listPath + '.items', items);
     }
 
-    content.work.push({
+    var firstFocus = model.focusRows(content).filter(function (entry) {
+      return entry.row && entry.row.label;
+    })[0];
+    var defaultCategory = firstFocus
+      ? firstFocus.row.label
+      : 'build';
+
+    items.push({
       slug: '',
       title: 'Untitled project',
       category: defaultCategory,
@@ -2674,66 +2558,80 @@
       status: '',
       repoUrl: ''
     });
-    refreshWork();
+    refreshPathOwner(listPath);
     markDirty();
-    focusEnd('[data-work-list] .work-item h3');
+    focusEnd(
+      '[data-work-list][data-block-path="' +
+        listPath +
+        '"] .work-item h3'
+    );
   };
 
-  var addFocus = function () {
+  var addFocus = function (listPath) {
+    var rows = getPath(content, listPath + '.rows');
+
+    if (!Array.isArray(rows)) {
+      rows = [];
+      setPath(content, listPath + '.rows', rows);
+    }
+
     var seen = {};
     var base = 'new focus';
     var label = base;
     var suffix = 2;
 
-    (Array.isArray(content.focus) ? content.focus : []).forEach(
-      function (row) {
-        if (row && row.label) {
-          seen[String(row.label).trim().toLowerCase()] = true;
-        }
+    model.focusRows(content).forEach(function (entry) {
+      if (entry.row && entry.row.label) {
+        seen[String(entry.row.label).trim().toLowerCase()] = true;
       }
-    );
+    });
 
     while (seen[label.toLowerCase()]) {
       label = base + ' ' + suffix;
       suffix += 1;
     }
 
-    content.focus.push({ label: label, items: [] });
-    refreshFocus();
+    rows.push({ label: label, items: [] });
+    refreshPathOwner(listPath);
     markDirty();
-    focusEnd('[data-focus-list] .edit-kv-key');
+    focusEnd(
+      '[data-focus-list][data-block-path="' +
+        listPath +
+        '"] .edit-kv-key'
+    );
   };
 
-  var addToolkit = function () {
-    content.toolkit.push({ label: 'new row', values: [] });
-    refreshToolkit();
+  var addToolkit = function (listPath) {
+    var rows = getPath(content, listPath + '.rows');
+
+    if (!Array.isArray(rows)) {
+      rows = [];
+      setPath(content, listPath + '.rows', rows);
+    }
+
+    rows.push({ label: 'new row', values: [] });
+    refreshPathOwner(listPath);
     markDirty();
-    focusEnd('[data-toolkit-list] .edit-kv-key');
+    focusEnd(
+      '[data-toolkit-list][data-block-path="' +
+        listPath +
+        '"] .edit-kv-key'
+    );
   };
 
-  var addAboutParagraph = function () {
-    content.about.paragraphs = Array.isArray(content.about.paragraphs)
-      ? content.about.paragraphs
-      : [];
-    content.about.paragraphs.push('');
-    refreshAbout();
-    markDirty();
-    focusEnd('[data-about-paragraphs] p[data-edit]');
-  };
+  var addCaseStudySection = function (workPath) {
+    var study = getPath(content, workPath + '.caseStudy');
 
-  var addCaseStudySection = function (workIndex) {
-    var item = content.work[workIndex];
-
-    if (!item || !item.caseStudy) {
+    if (!study) {
       return;
     }
 
-    item.caseStudy.sections = Array.isArray(item.caseStudy.sections)
-      ? item.caseStudy.sections
+    study.sections = Array.isArray(study.sections)
+      ? study.sections
       : [];
 
     var existing = {};
-    item.caseStudy.sections.forEach(function (section) {
+    study.sections.forEach(function (section) {
       if (section && section.id) {
         existing[section.id] = true;
       }
@@ -2747,199 +2645,48 @@
       suffix += 1;
     }
 
-    item.caseStudy.sections.push({
+    study.sections.push({
       id: id,
       title: 'New section',
-      paragraphs: [''],
-      blocks: []
+      blocks: [{ type: 'paragraph', text: '' }]
     });
     refreshCaseStudy();
     markDirty();
     focusEnd('[data-case-study] .chapter h2');
   };
 
-  var sectionCoordinates = function (button) {
-    return {
-      workIndex: Number(button.getAttribute('data-work-index')),
-      sectionIndex: Number(button.getAttribute('data-section-index'))
-    };
-  };
+  var addCaseStudyBullet = function () {};
+  var addCaseStudyParagraph = function () {};
+  var addCaseStudyCallout = function () {};
 
-  var addCaseStudyParagraph = function (button) {
-    var coords = sectionCoordinates(button);
-    var item = content.work[coords.workIndex];
-    var section =
-      item &&
-      item.caseStudy &&
-      item.caseStudy.sections &&
-      item.caseStudy.sections[coords.sectionIndex];
-
-    if (!section) {
-      return;
-    }
-
-    section.paragraphs = Array.isArray(section.paragraphs)
-      ? section.paragraphs
-      : [];
-    section.paragraphs.push('');
-    refreshCaseStudy();
-    markDirty();
-    focusEnd('[data-case-study] .chapter p[data-edit]');
-  };
-
-  var addCaseStudyBullet = function (button) {
-    var coords = sectionCoordinates(button);
-    var item = content.work[coords.workIndex];
-    var section =
-      item &&
-      item.caseStudy &&
-      item.caseStudy.sections &&
-      item.caseStudy.sections[coords.sectionIndex];
-
-    if (!section) {
-      return;
-    }
-
-    section.bullets = Array.isArray(section.bullets)
-      ? section.bullets
-      : [];
-    section.bullets.push('');
-    refreshCaseStudy();
-    markDirty();
-    focusEnd('[data-case-study] .chapter li span[data-edit]');
-  };
-
-  var addCaseStudyCallout = function (button) {
-    var coords = sectionCoordinates(button);
-    var item = content.work[coords.workIndex];
-    var section =
-      item &&
-      item.caseStudy &&
-      item.caseStudy.sections &&
-      item.caseStudy.sections[coords.sectionIndex];
-
-    if (!section) {
-      return;
-    }
-
-    section.callout = section.callout || 'New callout';
-    refreshCaseStudy();
-    markDirty();
-    focusEnd('[data-case-study] .callout p[data-edit]');
-  };
-
-  /* ---------- modular sections / blocks / media ---------- */
+  /* ---------- blocks / media ---------- */
 
   var refreshCustomSections = function (focusSelector) {
-    if (!window.portfolio || !content) {
-      return;
-    }
-
-    content.sectionOrder = getSectionOrder();
-    window.portfolio.renderCustomSections(content);
-    window.portfolio.applySectionOrder(
-      content.sectionOrder,
-      content.customSections
-    );
-    window.portfolio.applySectionVisibility(content);
-    renderDockGroups();
-    decorateAll();
-
-    if (focusSelector) {
-      focusEnd(focusSelector);
-    }
+    refreshHome(focusSelector);
   };
 
   var addCustomSection = function () {
-    if (!Array.isArray(content.customSections)) {
-      content.customSections = [];
-    }
-
-    var id = uniqueCustomId('section');
-
-    content.customSections.push({
-      id: id,
-      type: 'content',
-      title: 'New section',
-      lede: '',
-      blocks: [{ type: 'paragraph', text: '' }]
-    });
-    content.sectionOrder = getSectionOrder();
-    refreshCustomSections(
-      '[data-custom-section="' + id + '"] h2'
-    );
-    markDirty();
+    addModule();
   };
 
   var removeCustomSection = function (id) {
-    var index = customSectionIndex(id);
-
-    if (index < 0) {
-      return;
-    }
-
-    if (!window.confirm('Remove this section and its blocks?')) {
-      return;
-    }
-
-    content.customSections.splice(index, 1);
-    content.sectionOrder = getSectionOrder();
-    content.hiddenSections = (
-      Array.isArray(content.hiddenSections)
-        ? content.hiddenSections
-        : []
-    ).filter(function (key) {
-      return key !== id;
-    });
-    refreshCustomSections();
-    markDirty();
+    removeModule(moduleIndexById(id));
   };
 
   var toggleSectionHidden = function (id) {
-    if (!Array.isArray(content.hiddenSections)) {
-      content.hiddenSections = [];
-    }
-
-    var index = content.hiddenSections.indexOf(id);
-
-    if (index >= 0) {
-      content.hiddenSections.splice(index, 1);
-    } else {
-      content.hiddenSections.push(id);
-    }
-
-    window.portfolio.applySectionVisibility(content);
-    renderDockGroups();
-    markDirty();
+    toggleModuleHidden(moduleIndexById(id));
   };
 
   var refreshBlockOwner = function (owner, focusSelector) {
-    if (!window.portfolio || !content || !owner) {
+    if (!owner || !owner.path) {
       return;
     }
 
-    if (owner.kind === 'custom') {
-      content.sectionOrder = getSectionOrder();
-      window.portfolio.renderCustomSections(content);
-      window.portfolio.applySectionOrder(
-        content.sectionOrder,
-        content.customSections
-      );
-      window.portfolio.applySectionVisibility(content);
-      renderDockGroups();
-    } else if (owner.kind === 'caseStudy') {
-      window.portfolio.applyCaseStudy(content);
-    }
-
-    decorateAll();
-
-    if (focusSelector) {
-      focusEnd(focusSelector);
-    }
+    refreshPathOwner(owner.path, focusSelector);
   };
 
   var blockContainer = function (owner) {
-    var path = blockPathFor(owner);
+    var path = owner && owner.path;
 
     return document.querySelector(
       '.content-blocks[data-block-path="' + path + '"]'
@@ -3009,7 +2756,8 @@
         url: '',
         title: '',
         description: '',
-        thumbnail: ''
+        thumbnail: '',
+        caption: ''
       };
     }
 
@@ -3023,6 +2771,45 @@
 
     if (type === 'divider') {
       return { type: 'divider' };
+    }
+
+    if (type === 'bullets') {
+      return { type: 'bullets', items: [] };
+    }
+
+    if (type === 'workList') {
+      return { type: 'workList', items: [] };
+    }
+
+    if (type === 'focusList') {
+      return { type: 'focusList', rows: [] };
+    }
+
+    if (type === 'toolkitList') {
+      return { type: 'toolkitList', rows: [] };
+    }
+
+    if (type === 'contactCard') {
+      return {
+        type: 'contactCard',
+        email: '',
+        github: '',
+        githubLabel: '',
+        status: '',
+        links: []
+      };
+    }
+
+    if (type === 'principles') {
+      return { type: 'principles', items: [] };
+    }
+
+    if (type === 'note') {
+      return { type: 'note', text: '' };
+    }
+
+    if (type === 'linkLine') {
+      return { type: 'linkLine', label: 'link', url: '', note: '' };
     }
 
     return { type: 'paragraph', text: '' };
@@ -3434,13 +3221,21 @@
     var items = [
       ['paragraph', '¶', 'text'],
       ['heading', 'H', 'heading'],
+      ['bullets', '•', 'bullets'],
       ['image', '▣', 'image'],
       ['video', '▶', 'video'],
       ['audio', '♪', 'audio'],
       ['link', '↗', 'link'],
       ['quote', '“', 'quote'],
       ['callout', '!', 'callout'],
-      ['divider', '—', 'divider']
+      ['divider', '—', 'divider'],
+      ['note', '~', 'note'],
+      ['linkLine', '→', 'link line'],
+      ['workList', '▦', 'work list'],
+      ['focusList', '≡', 'focus list'],
+      ['toolkitList', '⌘', 'toolkit list'],
+      ['contactCard', '@', 'contact card'],
+      ['principles', '>', 'principles']
     ];
 
     items.forEach(function (item) {
@@ -3502,8 +3297,8 @@
     }
   };
 
-  var openWorkCover = function (index) {
-    var item = content.work[index];
+  var openWorkCover = function (listPath, index) {
+    var item = getPath(content, listPath + '.items.' + index);
 
     if (!item) {
       return;
@@ -3516,7 +3311,7 @@
       onRemove: item.cover
         ? function () {
             delete item.cover;
-            refreshWork();
+            refreshPathOwner(listPath);
             markDirty();
           }
         : null,
@@ -3526,14 +3321,14 @@
           alt: block.alt,
           caption: block.caption
         };
-        refreshWork();
+        refreshPathOwner(listPath);
         markDirty();
       }
     });
   };
 
-  var openCaseStudyCover = function (workIndex) {
-    var item = content.work[workIndex];
+  var openCaseStudyCover = function (workPath) {
+    var item = getPath(content, workPath);
 
     if (!item) {
       return;
@@ -3615,30 +3410,29 @@
     markDirty();
   };
 
-  var removeWork = function (index) {
-    var item = content.work[index];
+  var removeWork = function (listPath, index) {
+    var item = getPath(content, listPath + '.items.' + index);
 
     if (!item || !window.confirm('Remove this project?')) {
       return;
     }
 
-    content.work.splice(index, 1);
-    refreshWork();
+    var items = getPath(content, listPath + '.items');
+    items.splice(index, 1);
+    refreshPathOwner(listPath);
     markDirty();
   };
 
-  var removeFocus = function (index) {
-    var row = content.focus[index];
+  var removeFocus = function (listPath, index) {
+    var row = getPath(content, listPath + '.rows.' + index);
 
     if (!row) {
       return;
     }
 
-    var usedBy = (Array.isArray(content.work) ? content.work : []).filter(
-      function (item) {
-        return item && item.category === row.label;
-      }
-    );
+    var usedBy = model.workItems(content).filter(function (entry) {
+      return entry.item && entry.item.category === row.label;
+    });
 
     if (usedBy.length) {
       updateUi();
@@ -3657,234 +3451,127 @@
       return;
     }
 
-    content.focus.splice(index, 1);
-    refreshFocus();
+    var rows = getPath(content, listPath + '.rows');
+    rows.splice(index, 1);
+    refreshPathOwner(listPath);
     markDirty();
   };
 
-  var removeToolkit = function (index) {
+  var removeToolkit = function (listPath, index) {
+    var rows = getPath(content, listPath + '.rows');
+
     if (
-      !content.toolkit[index] ||
+      !rows ||
+      !rows[index] ||
       !window.confirm('Remove this toolkit row?')
     ) {
       return;
     }
 
-    content.toolkit.splice(index, 1);
-    refreshToolkit();
+    rows.splice(index, 1);
+    refreshPathOwner(listPath);
     markDirty();
   };
 
-  var removeAbout = function (index) {
+  var removeAbout = function () {};
+
+  var removeContactLink = function (path, index) {
+    var block = getPath(content, path);
+
     if (
-      !content.about.paragraphs[index] &&
-      content.about.paragraphs[index] !== ''
-    ) {
-      return;
-    }
-
-    if (!window.confirm('Remove this paragraph?')) {
-      return;
-    }
-
-    content.about.paragraphs.splice(index, 1);
-    refreshAbout();
-    markDirty();
-  };
-
-  var removeContactLink = function (index) {
-    if (
-      !content.contact.links ||
-      !content.contact.links[index] ||
+      !block ||
+      !block.links ||
+      !block.links[index] ||
       !window.confirm('Remove this contact link?')
     ) {
       return;
     }
 
-    content.contact.links.splice(index, 1);
-    refreshContact();
+    block.links.splice(index, 1);
+    refreshPathOwner(path);
     markDirty();
   };
 
-  var removeCaseStudySection = function (workIndex, sectionIndex) {
-    var item = content.work[workIndex];
+  var addBullet = function (listPath) {
+    var items = getPath(content, listPath + '.items');
+
+    if (!Array.isArray(items)) {
+      items = [];
+      setPath(content, listPath + '.items', items);
+    }
+
+    items.push('');
+    refreshPathOwner(listPath);
+    markDirty();
+    focusEnd(
+      '[data-bullet-list][data-block-path="' +
+        listPath +
+        '"] li:last-child span[data-edit]'
+    );
+  };
+
+  var removeBullet = function (listPath, index) {
+    var items = getPath(content, listPath + '.items');
 
     if (
-      !item ||
-      !item.caseStudy ||
-      !item.caseStudy.sections ||
-      !item.caseStudy.sections[sectionIndex] ||
+      !Array.isArray(items) ||
+      !window.confirm('Remove this bullet?')
+    ) {
+      return;
+    }
+
+    items.splice(index, 1);
+    refreshPathOwner(listPath);
+    markDirty();
+  };
+
+  var removeCaseStudySection = function (workPath, sectionIndex) {
+    var study = getPath(content, workPath + '.caseStudy');
+
+    if (
+      !study ||
+      !study.sections ||
+      !study.sections[sectionIndex] ||
       !window.confirm('Remove this section?')
     ) {
       return;
     }
 
-    item.caseStudy.sections.splice(sectionIndex, 1);
+    study.sections.splice(sectionIndex, 1);
     refreshCaseStudy();
     markDirty();
   };
 
-  var removeCaseStudyParagraph = function (
-    workIndex,
-    sectionIndex,
-    paragraphIndex
-  ) {
-    var item = content.work[workIndex];
-    var section =
-      item &&
-      item.caseStudy &&
-      item.caseStudy.sections &&
-      item.caseStudy.sections[sectionIndex];
+  var removeCaseStudyLink = function (linkPath) {
+    var link = getPath(content, linkPath);
+    var parentPath = linkPath.replace(/\.\d+$/, '');
+    var index = Number(linkPath.split('.').pop());
 
-    if (!section || !section.paragraphs) {
+    if (!link || !window.confirm('Remove this case-study link?')) {
       return;
     }
 
-    if (!window.confirm('Remove this paragraph?')) {
-      return;
+    var links = getPath(content, parentPath);
+
+    if (Array.isArray(links)) {
+      links.splice(index, 1);
     }
 
-    section.paragraphs.splice(paragraphIndex, 1);
     refreshCaseStudy();
     markDirty();
   };
 
-  var removeCaseStudyBullet = function (
-    workIndex,
-    sectionIndex,
-    bulletIndex
-  ) {
-    var item = content.work[workIndex];
-    var section =
-      item &&
-      item.caseStudy &&
-      item.caseStudy.sections &&
-      item.caseStudy.sections[sectionIndex];
-
-    if (!section || !section.bullets) {
-      return;
-    }
-
-    if (!window.confirm('Remove this bullet?')) {
-      return;
-    }
-
-    section.bullets.splice(bulletIndex, 1);
-    refreshCaseStudy();
-    markDirty();
-  };
-
-  var removeCaseStudyCallout = function (workIndex, sectionIndex) {
-    var item = content.work[workIndex];
-    var section =
-      item &&
-      item.caseStudy &&
-      item.caseStudy.sections &&
-      item.caseStudy.sections[sectionIndex];
-
-    if (!section) {
-      return;
-    }
-
-    if (!window.confirm('Remove this callout?')) {
-      return;
-    }
-
-    section.callout = '';
-    refreshCaseStudy();
-    markDirty();
-  };
-
-  var removeCaseStudyLink = function (workIndex, linkIndex) {
-    var item = content.work[workIndex];
-
-    if (
-      !item ||
-      !item.caseStudy ||
-      !item.caseStudy.links ||
-      !item.caseStudy.links[linkIndex] ||
-      !window.confirm('Remove this case-study link?')
-    ) {
-      return;
-    }
-
-    item.caseStudy.links.splice(linkIndex, 1);
-    refreshCaseStudy();
-    markDirty();
-  };
+  var addCaseStudyParagraph = function () {};
+  var addCaseStudyBullet = function () {};
+  var addCaseStudyCallout = function () {};
 
   /* ---------- drag reorder ---------- */
 
   var reorder = function (kind, container) {
-    if (kind === 'pageSection') {
-      var sectionIds = $$(
-        '[data-edit-row="pageSection"]',
-        container
-      ).map(function (row) {
-        return row.id;
-      });
-
-      if (sectionIds.length < 2) {
-        return;
-      }
-
-      content.sectionOrder = sectionIds;
-      window.portfolio.applySectionOrder(
-        sectionIds,
-        content.customSections
-      );
-      renderDockGroups();
-      markDirty();
-      return;
-    }
-
-    if (kind === 'contentBlock') {
-      var blockPath = container.getAttribute('data-block-path');
-      var original = getPath(content, blockPath);
-
-      if (!Array.isArray(original)) {
-        return;
-      }
-
-      var blockRows = $$(
-        '[data-edit-row="contentBlock"]',
-        container
-      );
-      var blockOrder = blockRows
-        .map(function (row) {
-          return Number(row.getAttribute('data-edit-index'));
-        })
-        .filter(function (index) {
-          return Number.isInteger(index) && index >= 0;
-        });
-
-      if (blockOrder.length < 2) {
-        return;
-      }
-
-      setPath(
-        content,
-        blockPath,
-        blockOrder.map(function (index) {
-          return original[index];
-        })
-      );
-
-      var blockOwner = ownerFromPath(blockPath);
-
-      if (blockOwner) {
-        refreshBlockOwner(blockOwner);
-      }
-
-      markDirty();
-      return;
-    }
-
     var rows = $$(
       '[data-edit-row="' + kind + '"]',
       container
     );
-
     var order = rows
       .map(function (row) {
         return Number(row.getAttribute('data-edit-index'));
@@ -3897,42 +3584,104 @@
       return;
     }
 
-    if (kind === 'work') {
-      content.work = order.map(function (index) {
-        return content.work[index];
+    if (kind === 'module') {
+      content.modules = order.map(function (index) {
+        return modules()[index];
       });
-      refreshWork();
-    } else if (kind === 'focus') {
-      content.focus = order.map(function (index) {
-        return content.focus[index];
-      });
-      refreshFocus();
-    } else if (kind === 'toolkit') {
-      content.toolkit = order.map(function (index) {
-        return content.toolkit[index];
-      });
-      refreshToolkit();
-    } else if (kind === 'aboutParagraphs') {
-      content.about.paragraphs = order.map(function (index) {
-        return content.about.paragraphs[index];
-      });
-      refreshAbout();
-    } else if (kind === 'contactLinks') {
-      content.contact.links = order.map(function (index) {
-        return content.contact.links[index];
-      });
-      refreshContact();
-    } else if (kind === 'caseStudySections') {
-      var caseStudy = currentCaseStudy();
+      refreshHome();
+      markDirty();
+      return;
+    }
 
-      if (!caseStudy || !caseStudy.item.caseStudy) {
+    if (kind === 'contentBlock') {
+      var blockPath = container.getAttribute('data-block-path');
+      var original = getPath(content, blockPath);
+
+      if (!Array.isArray(original)) {
         return;
       }
 
-      caseStudy.item.caseStudy.sections = order.map(function (index) {
-        return caseStudy.item.caseStudy.sections[index];
+      setPath(
+        content,
+        blockPath,
+        order.map(function (index) {
+          return original[index];
+        })
+      );
+      refreshPathOwner(blockPath);
+      markDirty();
+      return;
+    }
+
+    if (kind === 'caseStudySections') {
+      var workPath = rows[0] && rows[0].getAttribute('data-work-path');
+      var study = workPath ? getPath(content, workPath + '.caseStudy') : null;
+
+      if (!study || !Array.isArray(study.sections)) {
+        return;
+      }
+
+      study.sections = order.map(function (index) {
+        return study.sections[index];
       });
       refreshCaseStudy();
+      markDirty();
+      return;
+    }
+
+    var listPath = container.getAttribute('data-block-path');
+
+    if (!listPath) {
+      return;
+    }
+
+    if (kind === 'work') {
+      var items = getPath(content, listPath + '.items');
+      setPath(
+        content,
+        listPath + '.items',
+        order.map(function (index) {
+          return items[index];
+        })
+      );
+      refreshPathOwner(listPath);
+    } else if (kind === 'focus' || kind === 'toolkit') {
+      var kvRows = getPath(content, listPath + '.rows');
+      setPath(
+        content,
+        listPath + '.rows',
+        order.map(function (index) {
+          return kvRows[index];
+        })
+      );
+      refreshPathOwner(listPath);
+    } else if (kind === 'contactLinks') {
+      var block = getPath(content, listPath);
+      var links = block && block.links;
+
+      if (!Array.isArray(links)) {
+        return;
+      }
+
+      block.links = order.map(function (index) {
+        return links[index];
+      });
+      refreshPathOwner(listPath);
+    } else if (kind === 'bullet') {
+      var bulletItems = getPath(content, listPath + '.items');
+
+      if (!Array.isArray(bulletItems)) {
+        return;
+      }
+
+      setPath(
+        content,
+        listPath + '.items',
+        order.map(function (index) {
+          return bulletItems[index];
+        })
+      );
+      refreshPathOwner(listPath);
     } else {
       return;
     }
@@ -4082,6 +3831,8 @@
         );
       }
 
+      parsed = model.normalizeContent(parsed);
+
       var invalid = validateContent(parsed);
 
       if (invalid) {
@@ -4095,20 +3846,6 @@
       }
 
       content = parsed;
-
-      if (
-        window.portfolio &&
-        typeof window.portfolio.normalizeSectionOrder === 'function'
-      ) {
-        content.sectionOrder =
-          window.portfolio.normalizeSectionOrder(
-            content.sectionOrder,
-            content.customSections
-          );
-      } else {
-        content.sectionOrder = defaultSectionOrder.slice();
-      }
-
       connected = true;
       dirty = false;
       hideGate();
@@ -4166,24 +3903,28 @@
       active &&
       active.matches &&
       active.matches('[data-edit]') &&
-      focusLabelIndex(active) >= 0
+      focusLabelPath(active)
     ) {
       normalizeFocusLabel(active);
     }
 
-    var missingIndex = content.work.findIndex(function (item) {
-      return !item.title || !String(item.title).trim();
-    });
+    content = model.normalizeContent(content);
 
-    if (missingIndex !== -1) {
+    var workEntries = model.workItems(content);
+    var missingWork = workEntries.filter(function (entry) {
+      return !entry.item.title || !String(entry.item.title).trim();
+    })[0];
+
+    if (missingWork) {
       updateUi();
-      setEditState('project ' + (missingIndex + 1) + ' needs a title', 'dirty');
+      setEditState('every project needs a title', 'dirty');
       return;
     }
 
     var seen = {};
 
-    content.work.forEach(function (item, index) {
+    workEntries.forEach(function (entry) {
+      var item = entry.item;
       var base = (
         item.slug || window.portfolio.slugify(item.title, 'case-study')
       ).trim();
@@ -4199,38 +3940,7 @@
       seen[slug] = true;
     });
 
-    if (Array.isArray(content.customSections)) {
-      content.customSections.forEach(function (section) {
-        if (!section || typeof section !== 'object') {
-          return;
-        }
-
-        if (
-          !section.title ||
-          !String(section.title).trim()
-        ) {
-          section.title = 'Section';
-        }
-
-        if (!Array.isArray(section.blocks)) {
-          section.blocks = [];
-        }
-      });
-    }
-
-    content.sectionOrder = getSectionOrder();
-
-    if (Array.isArray(content.hiddenSections)) {
-      content.hiddenSections = content.hiddenSections.filter(
-        function (key, index, array) {
-          return (
-            content.sectionOrder.indexOf(key) !== -1 &&
-            array.indexOf(key) === index
-          );
-        }
-      );
-    }
-
+    content.schemaVersion = 2;
     saving = true;
     updateUi();
     setEditState('saving…', '');
@@ -4266,7 +3976,7 @@
         ? event.target.closest('[data-edit]')
         : null;
 
-      if (!connected || !target || focusLabelIndex(target) < 0) {
+      if (!connected || !target || !focusLabelPath(target)) {
         return;
       }
 
@@ -4287,11 +3997,12 @@
       normalizeEditable(target);
 
       if (
-        /^customSections\.\d+\.(title|lede)$/.test(
+        /^modules\.\d+\.(title|lede)$/.test(
           target.getAttribute('data-edit') || ''
-        )
+        ) &&
+        window.portfolio.refreshNavigation
       ) {
-        window.portfolio.applySectionVisibility(content);
+        window.portfolio.refreshNavigation(content);
       }
     });
 
@@ -4334,6 +4045,7 @@
         closeCategoryMenu();
         openCategoryMenu(
           target,
+          target.getAttribute('data-work-list-path'),
           Number(target.getAttribute('data-edit-category'))
         );
         return;
@@ -4425,6 +4137,7 @@
         event.preventDefault();
         openCategoryMenu(
           category,
+          category.getAttribute('data-work-list-path'),
           Number(category.getAttribute('data-edit-category'))
         );
         return;
@@ -4436,28 +4149,26 @@
         event.preventDefault();
         var kind = meta.getAttribute('data-edit-meta');
         var metaIndex = Number(meta.getAttribute('data-edit-index'));
+        var listPath = meta.getAttribute('data-list-path');
 
         if (kind === 'work') {
-          openWorkMeta(metaIndex);
+          openWorkMeta(listPath, metaIndex);
         } else if (kind === 'profile') {
           openProfileMeta();
         } else if (kind === 'contactGithub') {
-          openContactGithub();
+          openContactGithub(meta.getAttribute('data-contact-path'));
         } else if (kind === 'contactLink') {
-          openContactLink(metaIndex);
+          openContactLink(listPath, metaIndex);
         } else if (kind === 'caseStudyLink') {
-          openCaseStudyLink(
-            Number(meta.getAttribute('data-work-index')),
-            Number(meta.getAttribute('data-link-index'))
-          );
+          openCaseStudyLink(meta.getAttribute('data-link-path'));
+        } else if (kind === 'linkLine') {
+          openLinkLine(meta.getAttribute('data-link-line-path'));
         } else if (kind === 'block') {
           openBlockMedia(meta.getAttribute('data-block-path'));
         } else if (kind === 'workCover') {
-          openWorkCover(metaIndex);
+          openWorkCover(listPath, metaIndex);
         } else if (kind === 'caseStudyCover') {
-          openCaseStudyCover(
-            Number(meta.getAttribute('data-work-index'))
-          );
+          openCaseStudyCover(meta.getAttribute('data-work-path'));
         }
 
         return;
@@ -4469,43 +4180,26 @@
         event.preventDefault();
         var removeKind = remove.getAttribute('data-edit-remove');
         var removeIndex = Number(remove.getAttribute('data-edit-index'));
+        var removeListPath = remove.getAttribute('data-list-path');
 
         if (removeKind === 'work') {
-          removeWork(removeIndex);
+          removeWork(removeListPath, removeIndex);
         } else if (removeKind === 'focus') {
-          removeFocus(removeIndex);
+          removeFocus(removeListPath, removeIndex);
         } else if (removeKind === 'toolkit') {
-          removeToolkit(removeIndex);
-        } else if (removeKind === 'aboutParagraphs') {
-          removeAbout(removeIndex);
+          removeToolkit(removeListPath, removeIndex);
         } else if (removeKind === 'contactLinks') {
-          removeContactLink(removeIndex);
+          removeContactLink(removeListPath, removeIndex);
+        } else if (removeKind === 'bullet') {
+          removeBullet(removeListPath, removeIndex);
         } else if (removeKind === 'caseStudySection') {
           removeCaseStudySection(
-            Number(remove.getAttribute('data-work-index')),
-            Number(remove.getAttribute('data-section-index'))
-          );
-        } else if (removeKind === 'caseStudyParagraph') {
-          removeCaseStudyParagraph(
-            Number(remove.getAttribute('data-work-index')),
-            Number(remove.getAttribute('data-section-index')),
-            Number(remove.getAttribute('data-paragraph-index'))
-          );
-        } else if (removeKind === 'caseStudyBullet') {
-          removeCaseStudyBullet(
-            Number(remove.getAttribute('data-work-index')),
-            Number(remove.getAttribute('data-section-index')),
-            Number(remove.getAttribute('data-bullet-index'))
-          );
-        } else if (removeKind === 'caseStudyCallout') {
-          removeCaseStudyCallout(
-            Number(remove.getAttribute('data-work-index')),
-            Number(remove.getAttribute('data-section-index'))
+            remove.getAttribute('data-work-path'),
+            Number(remove.getAttribute('data-edit-index'))
           );
         } else if (removeKind === 'caseStudyLink') {
           removeCaseStudyLink(
-            Number(remove.getAttribute('data-work-index')),
-            Number(remove.getAttribute('data-link-index'))
+            remove.getAttribute('data-link-path')
           );
         } else if (removeKind === 'contentBlock') {
           removeBlock(remove.getAttribute('data-block-path'));
@@ -4514,21 +4208,43 @@
         return;
       }
 
-      var sectionToggle = event.target.closest('[data-section-toggle]');
+      var moduleToggle = event.target.closest('[data-module-toggle]');
 
-      if (sectionToggle) {
+      if (moduleToggle) {
         event.preventDefault();
-        toggleSectionHidden(sectionToggle.getAttribute('data-section-toggle'));
+        toggleModuleHidden(
+          Number(moduleToggle.getAttribute('data-module-toggle'))
+        );
         return;
       }
 
-      var sectionRemove = event.target.closest('[data-section-remove]');
+      var moduleDuplicate = event.target.closest(
+        '[data-module-duplicate]'
+      );
 
-      if (sectionRemove) {
+      if (moduleDuplicate) {
         event.preventDefault();
-        removeCustomSection(
-          sectionRemove.getAttribute('data-section-remove')
+        duplicateModule(
+          Number(moduleDuplicate.getAttribute('data-module-duplicate'))
         );
+        return;
+      }
+
+      var moduleRemove = event.target.closest('[data-module-remove]');
+
+      if (moduleRemove) {
+        event.preventDefault();
+        removeModule(
+          Number(moduleRemove.getAttribute('data-module-remove'))
+        );
+        return;
+      }
+
+      var moduleAdd = event.target.closest('[data-module-add]');
+
+      if (moduleAdd) {
+        event.preventDefault();
+        addModule();
         return;
       }
 
@@ -4543,39 +4259,66 @@
         return;
       }
 
+      var workAdd = event.target.closest('[data-work-add]');
+
+      if (workAdd) {
+        event.preventDefault();
+        addProject(workAdd.getAttribute('data-work-add'));
+        return;
+      }
+
+      var focusAdd = event.target.closest('[data-add-focus]');
+
+      if (focusAdd) {
+        event.preventDefault();
+        addFocus(focusAdd.getAttribute('data-add-focus'));
+        return;
+      }
+
+      var toolkitAdd = event.target.closest('[data-add-toolkit]');
+
+      if (toolkitAdd) {
+        event.preventDefault();
+        addToolkit(toolkitAdd.getAttribute('data-add-toolkit'));
+        return;
+      }
+
+      var contactAdd = event.target.closest('[data-contact-add]');
+
+      if (contactAdd) {
+        event.preventDefault();
+        openNewContactLink(contactAdd.getAttribute('data-contact-add'));
+        return;
+      }
+
+      var bulletAdd = event.target.closest('[data-bullet-add]');
+
+      if (bulletAdd) {
+        event.preventDefault();
+        addBullet(bulletAdd.getAttribute('data-bullet-add'));
+        return;
+      }
+
+      var caseAdd = event.target.closest('[data-case-add]');
+
+      if (caseAdd) {
+        event.preventDefault();
+
+        if (caseAdd.getAttribute('data-case-add') === 'section') {
+          addCaseStudySection(caseAdd.getAttribute('data-work-path'));
+        } else {
+          openNewCaseStudyLink(caseAdd.getAttribute('data-work-path'));
+        }
+
+        return;
+      }
+
       var add = event.target.closest('[data-edit-add]');
 
       if (add) {
         event.preventDefault();
-        var addKind = add.getAttribute('data-edit-add');
 
-        if (addKind === 'work') {
-          addProject();
-        } else if (addKind === 'focus') {
-          addFocus();
-        } else if (addKind === 'toolkit') {
-          addToolkit();
-        } else if (addKind === 'aboutParagraph') {
-          addAboutParagraph();
-        } else if (addKind === 'contactLink') {
-          openNewContactLink();
-        } else if (addKind === 'caseStudySection') {
-          addCaseStudySection(
-            Number(add.getAttribute('data-work-index'))
-          );
-        } else if (addKind === 'caseStudyParagraph') {
-          addCaseStudyParagraph(add);
-        } else if (addKind === 'caseStudyBullet') {
-          addCaseStudyBullet(add);
-        } else if (addKind === 'caseStudyCallout') {
-          addCaseStudyCallout(add);
-        } else if (addKind === 'caseStudyLink') {
-          openNewCaseStudyLink(
-            Number(add.getAttribute('data-work-index'))
-          );
-        } else if (addKind === 'customSection') {
-          addCustomSection();
-        } else if (addKind === 'block') {
+        if (add.getAttribute('data-edit-add') === 'block') {
           openBlockMenu(
             add,
             ownerFromPath(add.getAttribute('data-block-path'))

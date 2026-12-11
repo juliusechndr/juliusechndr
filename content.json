@@ -11,273 +11,317 @@
     "tagline": "I build software — and think like the person trying to break it.",
     "lede": "I work where engineering meets security: designing reliable systems, then stress-testing the assumptions they're built on."
   },
-  "sections": {
-    "work": {
-      "title": "Selected work",
-      "lede": "Engineering and security case studies. The first write-ups are in progress; the code and experiments are on GitHub."
-    },
-    "focus": {
-      "title": "Focus",
-      "lede": "Two disciplines, one threat model. The overlap is the point: secure by construction, not by afterthought."
-    },
-    "toolkit": {
-      "title": "Toolkit",
-      "lede": "Known languages and practices from the work so far. Tool-specific detail belongs in the case studies."
-    },
-    "about": {
-      "title": "About"
-    },
-    "contact": {
-      "title": "Contact",
-      "lede": "Have a role, a project, or a problem worth picking apart? My inbox is open."
-    }
-  },
   "notes": {
     "response": "portfolio — case studies in progress.",
-    "focus": "build for failure. least privilege by default. document the tradeoffs.",
     "end": "// end of session — build. break. harden."
   },
-  "work": [
+  "modules": [
     {
-      "slug": "systems-that-hold-up",
-      "title": "Systems that hold up.",
-      "category": "build",
-      "summary": "A flagship build focused on clean architecture, failure modes, and maintainability. Replace this summary with the problem, the approach, and the measurable outcome.",
-      "tags": [
-        "architecture",
-        "full-stack",
-        "reliability"
-      ],
-      "status": "case study in progress",
-      "repoUrl": "https://github.com/juliusechndr",
-      "caseStudy": {
-        "summary": "A flagship build focused on clean architecture, failure modes, and maintainability. Replace this summary with the problem, the approach, and the measurable outcome.",
-        "role": "",
-        "timeline": "",
-        "stack": "",
-        "status": "case study in progress",
-        "sections": [
-          {
-            "title": "Context",
-            "paragraphs": [
-              "Write the situation here."
-            ],
-            "bullets": [],
-            "callout": "",
-            "id": "context"
-          },
-          {
-            "title": "Approach",
-            "paragraphs": [
-              "Write what you built and the tradeoffs."
-            ],
-            "bullets": [],
-            "callout": "",
-            "id": "approach"
-          },
-          {
-            "title": "Results",
-            "paragraphs": [
-              "Write what changed."
-            ],
-            "bullets": [],
-            "callout": "",
-            "id": "results"
-          }
-        ],
-        "links": []
-      }
-    },
-    {
-      "slug": "assume-compromise",
-      "title": "Assume compromise.",
-      "category": "secure",
-      "summary": "A defensive engagement: mapping attack surfaces, triaging findings, and hardening the fixes. Replace this with your security case study.",
-      "tags": [
-        "threat model",
-        "testing",
-        "hardening"
-      ],
-      "status": "case study in progress",
-      "repoUrl": "https://github.com/juliusechndr",
-      "caseStudy": {
-        "summary": "A defensive engagement: mapping attack surfaces, triaging findings, and hardening the fixes. Replace this with your security case study.",
-        "role": "",
-        "timeline": "",
-        "stack": "",
-        "status": "case study in progress",
-        "sections": [
-          {
-            "title": "Context",
-            "paragraphs": [
-              "Write the situation here."
-            ],
-            "bullets": [],
-            "callout": "",
-            "id": "context"
-          },
-          {
-            "title": "Approach",
-            "paragraphs": [
-              "Write what you built and the tradeoffs."
-            ],
-            "bullets": [],
-            "callout": "",
-            "id": "approach"
-          },
-          {
-            "title": "Results",
-            "paragraphs": [
-              "Write what changed."
-            ],
-            "bullets": [],
-            "callout": "",
-            "id": "results"
-          }
-        ],
-        "links": []
-      }
-    },
-    {
-      "slug": "remove-the-friction",
-      "title": "Remove the friction.",
-      "category": "build",
-      "summary": "An automation or tooling project that turns a manual workflow into something repeatable. Replace this with the workflow and the result.",
-      "tags": [
-        "automation",
-        "tooling",
-        "developer experience"
-      ],
-      "status": "case study in progress",
-      "repoUrl": "https://github.com/juliusechndr",
-      "caseStudy": {
-        "summary": "An automation or tooling project that turns a manual workflow into something repeatable. Replace this with the workflow and the result.",
-        "role": "",
-        "timeline": "",
-        "stack": "",
-        "status": "case study in progress",
-        "sections": [
-          {
-            "title": "Context",
-            "paragraphs": [
-              "Write the situation here."
-            ],
-            "bullets": [],
-            "callout": "",
-            "id": "context"
-          },
-          {
-            "title": "Approach",
-            "paragraphs": [
-              "Write what you built and the tradeoffs."
-            ],
-            "bullets": [],
-            "callout": "",
-            "id": "approach"
-          },
-          {
-            "title": "Results",
-            "paragraphs": [
-              "Write what changed."
-            ],
-            "bullets": [],
-            "callout": "",
-            "id": "results"
-          }
-        ],
-        "links": []
-      }
-    }
-  ],
-  "focus": [
-    {
-      "label": "build",
-      "items": [
-        "Design maintainable systems with clear boundaries",
-        "work across the stack, from data models to interface",
-        "automate the parts that should not be manual."
+      "id": "focus",
+      "title": "Focus",
+      "lede": "Two disciplines, one threat model. The overlap is the point: secure by construction, not by afterthought.",
+      "hidden": false,
+      "blocks": [
+        {
+          "type": "focusList",
+          "rows": [
+            {
+              "label": "build",
+              "items": [
+                "Design maintainable systems with clear boundaries",
+                "work across the stack, from data models to interface",
+                "automate the parts that should not be manual."
+              ]
+            },
+            {
+              "label": "secure",
+              "secure": true,
+              "items": [
+                "Map attack surfaces and model threats",
+                "test assumptions and triage findings",
+                "harden systems and document the tradeoffs."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": "build for failure. least privilege by default. document the tradeoffs."
+        }
       ]
     },
     {
-      "label": "secure",
-      "secure": true,
-      "items": [
-        "Map attack surfaces and model threats",
-        "test assumptions and triage findings",
-        "harden systems and document the tradeoffs."
-      ]
-    }
-  ],
-  "toolkit": [
-    {
-      "label": "languages",
-      "values": [
-        "JavaScript",
-        "Python",
-        "C",
-        "HTML/CSS"
+      "id": "work",
+      "title": "Selected work",
+      "lede": "Engineering and security case studies. The first write-ups are in progress; the code and experiments are on GitHub.",
+      "hidden": false,
+      "blocks": [
+        {
+          "type": "workList",
+          "items": [
+            {
+              "slug": "systems-that-hold-up",
+              "title": "Systems that hold up.",
+              "category": "build",
+              "summary": "A flagship build focused on clean architecture, failure modes, and maintainability. Replace this summary with the problem, the approach, and the measurable outcome.",
+              "tags": [
+                "architecture",
+                "full-stack",
+                "reliability"
+              ],
+              "status": "case study in progress",
+              "repoUrl": "https://github.com/juliusechndr",
+              "caseStudy": {
+                "summary": "A flagship build focused on clean architecture, failure modes, and maintainability. Replace this summary with the problem, the approach, and the measurable outcome.",
+                "role": "",
+                "timeline": "",
+                "stack": "",
+                "status": "case study in progress",
+                "sections": [
+                  {
+                    "title": "Context",
+                    "id": "context",
+                    "blocks": [
+                      {
+                        "type": "paragraph",
+                        "text": "Write the situation here."
+                      }
+                    ]
+                  },
+                  {
+                    "title": "Approach",
+                    "id": "approach",
+                    "blocks": [
+                      {
+                        "type": "paragraph",
+                        "text": "Write what you built and the tradeoffs."
+                      }
+                    ]
+                  },
+                  {
+                    "title": "Results",
+                    "id": "results",
+                    "blocks": [
+                      {
+                        "type": "paragraph",
+                        "text": "Write what changed."
+                      }
+                    ]
+                  }
+                ],
+                "links": []
+              }
+            },
+            {
+              "slug": "assume-compromise",
+              "title": "Assume compromise.",
+              "category": "secure",
+              "summary": "A defensive engagement: mapping attack surfaces, triaging findings, and hardening the fixes. Replace this with your security case study.",
+              "tags": [
+                "threat model",
+                "testing",
+                "hardening"
+              ],
+              "status": "case study in progress",
+              "repoUrl": "https://github.com/juliusechndr",
+              "caseStudy": {
+                "summary": "A defensive engagement: mapping attack surfaces, triaging findings, and hardening the fixes. Replace this with your security case study.",
+                "role": "",
+                "timeline": "",
+                "stack": "",
+                "status": "case study in progress",
+                "sections": [
+                  {
+                    "title": "Context",
+                    "id": "context",
+                    "blocks": [
+                      {
+                        "type": "paragraph",
+                        "text": "Write the situation here."
+                      }
+                    ]
+                  },
+                  {
+                    "title": "Approach",
+                    "id": "approach",
+                    "blocks": [
+                      {
+                        "type": "paragraph",
+                        "text": "Write what you built and the tradeoffs."
+                      }
+                    ]
+                  },
+                  {
+                    "title": "Results",
+                    "id": "results",
+                    "blocks": [
+                      {
+                        "type": "paragraph",
+                        "text": "Write what changed."
+                      }
+                    ]
+                  }
+                ],
+                "links": []
+              }
+            },
+            {
+              "slug": "remove-the-friction",
+              "title": "Remove the friction.",
+              "category": "build",
+              "summary": "An automation or tooling project that turns a manual workflow into something repeatable. Replace this with the workflow and the result.",
+              "tags": [
+                "automation",
+                "tooling",
+                "developer experience"
+              ],
+              "status": "case study in progress",
+              "repoUrl": "https://github.com/juliusechndr",
+              "caseStudy": {
+                "summary": "An automation or tooling project that turns a manual workflow into something repeatable. Replace this with the workflow and the result.",
+                "role": "",
+                "timeline": "",
+                "stack": "",
+                "status": "case study in progress",
+                "sections": [
+                  {
+                    "title": "Context",
+                    "id": "context",
+                    "blocks": [
+                      {
+                        "type": "paragraph",
+                        "text": "Write the situation here."
+                      }
+                    ]
+                  },
+                  {
+                    "title": "Approach",
+                    "id": "approach",
+                    "blocks": [
+                      {
+                        "type": "paragraph",
+                        "text": "Write what you built and the tradeoffs."
+                      }
+                    ]
+                  },
+                  {
+                    "title": "Results",
+                    "id": "results",
+                    "blocks": [
+                      {
+                        "type": "paragraph",
+                        "text": "Write what changed."
+                      }
+                    ]
+                  }
+                ],
+                "links": []
+              }
+            }
+          ]
+        },
+        {
+          "type": "linkLine",
+          "label": "github.com/juliusechndr",
+          "url": "https://github.com/juliusechndr",
+          "note": "code and experiments"
+        }
       ]
     },
     {
-      "label": "engineering",
-      "values": [
-        "Bootstrap",
-        "Git",
-        "GitHub",
-        "GitHub Pages"
+      "id": "toolkit",
+      "title": "Toolkit",
+      "lede": "Known languages and practices from the work so far. Tool-specific detail belongs in the case studies.",
+      "hidden": false,
+      "blocks": [
+        {
+          "type": "toolkitList",
+          "rows": [
+            {
+              "label": "languages",
+              "values": [
+                "JavaScript",
+                "Python",
+                "C",
+                "HTML/CSS"
+              ]
+            },
+            {
+              "label": "engineering",
+              "values": [
+                "Bootstrap",
+                "Git",
+                "GitHub",
+                "GitHub Pages"
+              ]
+            },
+            {
+              "label": "security",
+              "values": [
+                "threat modeling",
+                "vulnerability analysis",
+                "secure coding",
+                "incident triage"
+              ]
+            },
+            {
+              "label": "currently",
+              "values": [
+                "systems programming",
+                "secure architecture",
+                "the next case study"
+              ]
+            }
+          ]
+        }
       ]
     },
     {
-      "label": "security",
-      "values": [
-        "threat modeling",
-        "vulnerability analysis",
-        "secure coding",
-        "incident triage"
+      "id": "about",
+      "title": "About",
+      "lede": "",
+      "hidden": false,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "I'm Julius, a cybersecurity analyst and software engineer. I like understanding how systems work, why they fail, and how to make them hold up under pressure. My work sits at the intersection of building and breaking: writing code, testing assumptions, and documenting what I learn."
+        },
+        {
+          "type": "paragraph",
+          "text": "This site is where I collect the case studies, experiments, and notes that do not fit in a résumé. The details are being added as the work is documented."
+        },
+        {
+          "type": "principles",
+          "items": [
+            "build for failure",
+            "least privilege by default",
+            "document the tradeoffs",
+            "measure, then optimize."
+          ]
+        }
       ]
     },
     {
-      "label": "currently",
-      "values": [
-        "systems programming",
-        "secure architecture",
-        "the next case study"
+      "id": "contact",
+      "title": "Contact",
+      "lede": "Have a role, a project, or a problem worth picking apart? My inbox is open.",
+      "hidden": false,
+      "blocks": [
+        {
+          "type": "contactCard",
+          "email": "hello@example.com",
+          "github": "https://github.com/juliusechndr",
+          "githubLabel": "github.com/juliusechndr",
+          "status": "open to work",
+          "links": []
+        }
       ]
-    }
-  ],
-  "about": {
-    "paragraphs": [
-      "I'm Julius, a cybersecurity analyst and software engineer. I like understanding how systems work, why they fail, and how to make them hold up under pressure. My work sits at the intersection of building and breaking: writing code, testing assumptions, and documenting what I learn.",
-      "This site is where I collect the case studies, experiments, and notes that do not fit in a résumé. The details are being added as the work is documented."
-    ],
-    "principles": [
-      "build for failure",
-      "least privilege by default",
-      "document the tradeoffs",
-      "measure, then optimize."
-    ]
-  },
-  "contact": {
-    "email": "hello@example.com",
-    "github": "https://github.com/juliusechndr",
-    "githubLabel": "github.com/juliusechndr",
-    "status": "open to work",
-    "links": []
-  },
-  "sectionOrder": [
-    "focus",
-    "work",
-    "toolkit",
-    "about",
-    "contact",
-    "section"
-  ],
-  "customSections": [
+    },
     {
       "id": "section",
-      "type": "content",
       "title": "Idk what you expect here",
       "lede": "Fine tuning coffee",
+      "hidden": false,
       "blocks": [
         {
           "type": "paragraph",
@@ -293,5 +337,6 @@
         }
       ]
     }
-  ]
+  ],
+  "schemaVersion": 2
 }
