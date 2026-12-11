@@ -19,18 +19,301 @@
     [2037, 1, 15]
   ];
 
-  var config = {
+  var COLORS = {
+    k: '#07100c',
+    w: '#f3fff8',
+    W: '#bfe8cf',
+    g: '#7ee787',
+    d: '#0b6e4f',
+    r: '#ff6b6b',
+    R: '#a61b1b',
+    y: '#ffd166',
+    Y: '#d99b28',
+    o: '#ff9e64',
+    O: '#d86a2c',
+    p: '#b388ff',
+    P: '#6d4aff',
+    b: '#8b5a2b',
+    s: '#9cdcfe',
+    c: '#ff8fab',
+    v: '#e0aaff',
+    l: '#c8facc'
+  };
+
+  var SPRITES = {
+    tree: [
+      '....y....',
+      '....y....',
+      '...ggg...',
+      '..ggggg..',
+      '.ggggggg.',
+      '..ggggg..',
+      '.ggggggg.',
+      'ggggggggg',
+      '....b....'
+    ],
+    gift: [
+      '..r.r..',
+      '.rrrrr.',
+      'rrrrrrr',
+      '..y.y..',
+      '..y.y..',
+      'rrrrrrr',
+      '.rrrrr.'
+    ],
+    star: [
+      '....y....',
+      '....y....',
+      '...yyy...',
+      'yyyyyyyyy',
+      '.yyyyyyy.',
+      '..yyyyy..',
+      '.yyy.yyy.',
+      'yy.....yy'
+    ],
+    snowflake: [
+      '....w....',
+      'w...w...w',
+      '.w..w..w.',
+      '..w.w.w..',
+      '...www...',
+      'wwww.wwww',
+      '...www...',
+      '..w.w.w..',
+      '.w..w..w.'
+    ],
+    bell: [
+      '...y...',
+      '..yyy..',
+      '.yyyyy.',
+      '.yyyyy.',
+      'yyyyyyy',
+      '...y...',
+      '..yyy..'
+    ],
+    candyCane: [
+      '..rr...',
+      '.rwwr..',
+      'rwrrr..',
+      'rwwr...',
+      '.rwwr..',
+      '..rrrw.',
+      '...rr..'
+    ],
+    ornament: [
+      '..y..',
+      '..y..',
+      '.rrr.',
+      'rrrrr',
+      'rrrrr',
+      '.rrr.',
+      '..r..'
+    ],
+    snowman: [
+      '..w..',
+      '.www.',
+      '..w..',
+      '.www.',
+      'wwwww',
+      '.www.'
+    ],
+    holly: [
+      'g...g',
+      'gg.gg',
+      '.ggg.',
+      '..r..',
+      '.rrr.',
+      '..r..'
+    ],
+    pumpkin: [
+      '..o.o..',
+      '.ooooo.',
+      'ooooooo',
+      'ookokoo',
+      'ooooooo',
+      '.ooooo.',
+      '..o.o..'
+    ],
+    ghost: [
+      '..www..',
+      '.wwwww.',
+      'wwwwwww',
+      'wwkwwkw',
+      'wwwwwww',
+      '.wwwww.',
+      '..w.w..'
+    ],
+    bat: [
+      'p.....p',
+      'pp.p.pp',
+      'ppppppp',
+      '.ppppp.',
+      '..p.p..'
+    ],
+    skull: [
+      '.wwwww.',
+      'wwwwwww',
+      'wwkwwkw',
+      'wwwwwww',
+      '.wwwww.',
+      '..www..'
+    ],
+    candy: [
+      '..pp...',
+      '.pwwp..',
+      'pwppp..',
+      'pwwp...',
+      '.pwwp..',
+      '..pppw.',
+      '...pp..'
+    ],
+    spider: [
+      'p.....p',
+      '.p.p.p.',
+      '..ppp..',
+      '...p...',
+      '..ppp..',
+      '.p.p.p.',
+      'p.....p'
+    ],
+    tombstone: [
+      '..ppp..',
+      '.ppppp.',
+      'ppppppp',
+      'ppppppp',
+      '.ppppp.',
+      '..ppp..'
+    ],
+    cat: [
+      'p..p..p',
+      'pp.pp.p',
+      '.ppppp.',
+      'ppw.pwp',
+      'ppppppp',
+      '.ppppp.',
+      '..p.p..'
+    ],
+    cauldron: [
+      '.ggggg.',
+      'ggggggg',
+      'ggggggg',
+      '.ggggg.',
+      '..g.g..',
+      '..g.g..'
+    ],
+    lantern: [
+      '....y....',
+      '...yyy...',
+      '..rrrrr..',
+      '.rryryrr.',
+      'rrrrrrrrr',
+      '.rrrrrrr.',
+      '..rrrrr..',
+      '....y....',
+      '...y.y...'
+    ],
+    envelope: [
+      'rrrrrrr',
+      'rwyyywr',
+      'rwwywwr',
+      'rwwywwr',
+      'rrrrrrr',
+      '.rrrrr.',
+      '..rrr..'
+    ],
+    coin: [
+      '..yyy..',
+      '.yyyyy.',
+      'yyyoyyy',
+      '.yyyyy.',
+      '..yyy..'
+    ],
+    firecracker: [
+      '...r...',
+      '..rrr..',
+      '..rrr..',
+      '..rrr..',
+      '..rrr..',
+      '..yyy..',
+      '..yyy..',
+      '...y...'
+    ],
+    blossom: [
+      '..r.r..',
+      '.rrrrr.',
+      'rrrrrrr',
+      '.rrrrr.',
+      '..r.r..'
+    ],
+    fish: [
+      '...rrr..',
+      '.rrrrrr.',
+      'rrrorrrr',
+      '.rrrrrr.',
+      '...rrr..'
+    ],
+    orange: [
+      '...g...',
+      '..ooo..',
+      '.ooooo.',
+      '.ooooo.',
+      '..ooo..'
+    ],
+    fan: [
+      '..yyy..',
+      '.yyyyy.',
+      'yyyyyyy',
+      '.yyyyy.',
+      '..yyy..',
+      '...y...'
+    ]
+  };
+
+  var SEASONS = {
     christmas: {
       label: 'xmas',
-      glyphs: ['*', '+', '/\\', '[]', 'o', '<>', '~', 'x', '#']
-    },
-    cny: {
-      label: 'cny',
-      glyphs: ['[==]', '|', '+', '*', '<>', '#', '~', '[##]', '==']
+      ambient: [
+        'tree',
+        'gift',
+        'star',
+        'bell',
+        'candyCane',
+        'ornament',
+        'snowman',
+        'holly'
+      ],
+      falling: 'snowflake',
+      corners: ['tree', 'gift', 'snowman', 'star']
     },
     halloween: {
       label: 'oct31',
-      glyphs: ['^', 'v', 'o', '*', 'x', '<o>', '/\\', '[#]', '~']
+      ambient: [
+        'pumpkin',
+        'ghost',
+        'skull',
+        'candy',
+        'spider',
+        'tombstone',
+        'cat',
+        'cauldron'
+      ],
+      falling: 'bat',
+      corners: ['pumpkin', 'ghost', 'bat', 'skull']
+    },
+    cny: {
+      label: 'cny',
+      ambient: [
+        'lantern',
+        'envelope',
+        'coin',
+        'firecracker',
+        'blossom',
+        'fish',
+        'orange',
+        'fan'
+      ],
+      falling: 'coin',
+      corners: ['lantern', 'envelope', 'coin', 'firecracker']
     }
   };
 
@@ -66,38 +349,37 @@
   };
 
   var cnyActive = function (today) {
-    var start;
-    var end;
+    var active = false;
 
     CNY_DATES.forEach(function (parts) {
-      if (start) {
+      if (active) {
         return;
       }
 
       var date = new Date(parts[0], parts[1], parts[2]);
-      var rangeStart = new Date(date.getTime() - 7 * 86400000);
-      var rangeEnd = new Date(
+      var start = new Date(date.getTime() - 7 * 86400000);
+      var end = new Date(
         date.getTime() + 7 * 86400000 + 86399999
       );
 
-      if (today >= rangeStart && today <= rangeEnd) {
-        start = rangeStart;
-        end = rangeEnd;
+      if (today >= start && today <= end) {
+        active = true;
       }
     });
 
-    return Boolean(start);
+    return active;
   };
 
   var detect = function () {
-    var params = new URLSearchParams(window.location.search);
-    var requested = (params.get('season') || '').toLowerCase();
+    var requested = (
+      new URLSearchParams(window.location.search).get('season') || ''
+    ).toLowerCase();
 
     if (VALID.indexOf(requested) !== -1) {
       return requested;
     }
 
-    if (requested === 'none') {
+    if (requested === 'none' || requested === 'off') {
       return '';
     }
 
@@ -134,60 +416,188 @@
     return state.value / 4294967296;
   };
 
-  var install = function (season, overlay) {
+  var makeIcon = function (name, className) {
+    var grid = SPRITES[name];
+
+    if (!grid) {
+      return null;
+    }
+
+    var width = 0;
+    var height = grid.length;
+    var svg = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'svg'
+    );
+
+    grid.forEach(function (row) {
+      width = Math.max(width, row.length);
+    });
+
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    svg.setAttribute('class', 'seasonal-icon-svg');
+
+    grid.forEach(function (row, y) {
+      var x = 0;
+
+      while (x < row.length) {
+        var char = row.charAt(x);
+
+        if (char === '.' || !COLORS[char]) {
+          x += 1;
+          continue;
+        }
+
+        var run = 1;
+
+        while (
+          x + run < row.length &&
+          row.charAt(x + run) === char
+        ) {
+          run += 1;
+        }
+
+        var rect = document.createElementNS(
+          'http://www.w3.org/2000/svg',
+          'rect'
+        );
+        rect.setAttribute('x', String(x));
+        rect.setAttribute('y', String(y));
+        rect.setAttribute('width', String(run));
+        rect.setAttribute('height', '1');
+        rect.setAttribute('fill', COLORS[char]);
+        svg.appendChild(rect);
+        x += run;
+      }
+    });
+
+    var icon = document.createElement('span');
+    icon.className = 'seasonal-icon ' + (className || '');
+    icon.setAttribute('data-sprite', name);
+    icon.appendChild(svg);
+    icon.__spriteWidth = width;
+    icon.__spriteHeight = height;
+    return icon;
+  };
+
+  var resizeIcon = function (icon, size) {
+    icon.style.width = size + 'px';
+    icon.style.height =
+      Math.round((size * icon.__spriteHeight) / icon.__spriteWidth) + 'px';
+  };
+
+  var install = function (season) {
+    var settings = SEASONS[season];
     var root = document.querySelector('.pane') || document.body;
     var status = document.querySelector('.statusbar__left');
-    var settings = config[season];
-    var state = {
-      value: seed(season + new Date().toDateString())
-    };
+    var state = { value: seed(season + new Date().toDateString()) };
+    var frame = document.createElement('div');
+    var overlay = document.createElement('div');
+    var count = window.innerWidth <= 780 ? 8 : 16;
+    var fallCount = window.innerWidth <= 780 ? 4 : 8;
 
     document.body.dataset.season = season;
-    overlay = overlay || document.createElement('div');
+
     overlay.className = 'seasonal-overlay';
     overlay.setAttribute('aria-hidden', 'true');
     root.appendChild(overlay);
 
-    var count = window.innerWidth <= 780 ? 7 : 14;
+    frame.className = 'seasonal-frame';
+    frame.setAttribute('aria-hidden', 'true');
+    ['top', 'bottom', 'left', 'right'].forEach(function (edge) {
+      var line = document.createElement('span');
+      line.className = 'seasonal-frame__edge seasonal-frame__edge--' + edge;
+      frame.appendChild(line);
+    });
+
+    settings.corners.forEach(function (name, index) {
+      var icon = makeIcon(
+        name,
+        'seasonal-corner seasonal-corner--' + ['tl', 'tr', 'bl', 'br'][index]
+      );
+
+      if (icon) {
+        resizeIcon(icon, window.innerWidth <= 780 ? 24 : 34);
+        frame.appendChild(icon);
+      }
+    });
+
+    root.appendChild(frame);
 
     for (var index = 0; index < count; index += 1) {
-      var glyph = document.createElement('span');
-      var left = 2 + random(state) * 96;
-      var top = 8 + random(state) * 84;
-      var delay = random(state) * -18;
-      var duration = 12 + random(state) * 18;
-      var size = 10 + Math.floor(random(state) * 12);
+      var icon = makeIcon(
+        settings.ambient[
+          Math.floor(random(state) * settings.ambient.length)
+        ],
+        'seasonal-icon--bob'
+      );
 
-      glyph.className = 'seasonal-glyph';
-      glyph.textContent =
-        settings.glyphs[
-          Math.floor(random(state) * settings.glyphs.length)
-        ];
-      glyph.style.left = left.toFixed(2) + '%';
-      glyph.style.top = top.toFixed(2) + '%';
-      glyph.style.animationDelay = delay.toFixed(2) + 's';
-      glyph.style.animationDuration = duration.toFixed(2) + 's';
-      glyph.style.fontSize = size + 'px';
-      overlay.appendChild(glyph);
+      if (!icon) {
+        continue;
+      }
+
+      var size = 16 + Math.floor(random(state) * 18);
+      resizeIcon(icon, size);
+      icon.style.left = (2 + random(state) * 96).toFixed(2) + '%';
+      icon.style.top = (8 + random(state) * 84).toFixed(2) + '%';
+      icon.style.animationDelay = (random(state) * -16).toFixed(2) + 's';
+      icon.style.animationDuration = (12 + random(state) * 14).toFixed(2) + 's';
+      overlay.appendChild(icon);
+    }
+
+    for (var fall = 0; fall < fallCount; fall += 1) {
+      var falling = makeIcon(
+        settings.falling,
+        season === 'halloween'
+          ? 'seasonal-icon--drift'
+          : 'seasonal-icon--fall'
+      );
+
+      if (!falling) {
+        continue;
+      }
+
+      resizeIcon(falling, 12 + Math.floor(random(state) * 12));
+      falling.style.left = (2 + random(state) * 96).toFixed(2) + '%';
+      falling.style.animationDelay = (random(state) * -24).toFixed(2) + 's';
+      falling.style.animationDuration = (16 + random(state) * 18).toFixed(2) + 's';
+      overlay.appendChild(falling);
     }
 
     if (status) {
       var badge = document.createElement('span');
       badge.className = 'seasonal-badge';
       badge.setAttribute('aria-hidden', 'true');
-      badge.textContent = '[' + settings.label + ']';
+
+      var badgeIcon = makeIcon(
+        settings.corners[0],
+        'seasonal-badge__icon'
+      );
+
+      if (badgeIcon) {
+        resizeIcon(badgeIcon, 12);
+        badge.appendChild(badgeIcon);
+      }
+
+      badge.appendChild(
+        document.createTextNode('[' + settings.label + ']')
+      );
       status.insertBefore(badge, status.firstChild);
     }
   };
 
   var clear = function () {
     delete document.body.dataset.season;
-    document.querySelectorAll('.seasonal-overlay').forEach(function (node) {
-      node.remove();
-    });
-    document.querySelectorAll('.seasonal-badge').forEach(function (node) {
-      node.remove();
-    });
+    document
+      .querySelectorAll(
+        '.seasonal-overlay, .seasonal-frame, .seasonal-badge'
+      )
+      .forEach(function (node) {
+        node.remove();
+      });
   };
 
   var season = detect();
