@@ -75,7 +75,7 @@ Saving writes **`content.json`**. Uploading an image creates a separate **`asset
 - **`README.md` is only the display for your GitHub profile.** The portfolio editor never reads or writes it.
 - Edit the README directly on GitHub. It is not part of the site UI.
 - Site content is `content.json` plus any images under `assets/media/`.
-- GitHub Pages publishes the repository root of `main`. Static files such as `README.md` and `CONTENT.md` are reachable on the live domain, but the portfolio never loads them.
+- The Pages build excludes `README.md`, `CONTENT.md`, and `content.json`; the first two stay on `main` for GitHub, and the content file is inlined into the generated site.
 
 ### Security notes
 
@@ -85,6 +85,13 @@ Saving writes **`content.json`**. Uploading an image creates a separate **`asset
 - Use a private device. Create a new token if it expires or is exposed, and revoke the old one in GitHub settings.
 - Edit mode is the public page with `?edit=1`; the owner token check protects writes.
 
+### Content protection
+
+- Portfolio text uses `user-select: none`, and `content-guard.js` blocks copy, cut, context menu, drag, and selection inside the content pane. Owner edit mode (`?edit=1`), form fields, and the composer stay usable.
+- `robots.txt` opts out of known AI crawlers, and pages include `noai`/`noimageai` robots meta values. These are requests, not enforcement.
+- The Pages build excludes `content.json` and inlines its content directly into the two content-bearing HTML pages.
+- Client-side protection cannot make public content uncopyable. View-source, DevTools, `curl`, screenshots, and OCR bypass it. `content.json` is still present in the public GitHub repo, and the inlined content is still readable in the live HTML. For real protection, move the content source to a private repo and publish only a generated public subset, or put the site behind authentication.
+
 ## Quick edit links
 
 - [Edit content.json](https://github.com/juliusechndr/juliusechndr/edit/main/content.json)
@@ -93,32 +100,38 @@ Saving writes **`content.json`**. Uploading an image creates a separate **`asset
 ## How publishing works
 
 1. You save from edit mode, edit `content.json` on `main`, or insert an image.
-2. GitHub Pages builds directly from the `main` branch root.
-3. The live site updates in roughly 1–2 minutes.
+2. The **Deploy site** GitHub Actions workflow runs `scripts/build-pages.js`. It builds `_site`, validates and inlines `content.json` into the content-bearing HTML pages, and excludes `content.json`, `README.md`, `CONTENT.md`, and tooling.
+3. The workflow deploys the `_site` artifact to GitHub Pages.
+4. The live site updates in roughly 1–2 minutes.
 
-There is no generated `pages` branch and no mirror workflow. Everything lives on `main`; GitHub Pages publishes the site files from the repository root.
+Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. There is no `pages` branch and no branch mirror.
 
 ## What lives where
 
 | File | Purpose |
 | --- | --- |
-| `content.json` | All site content — modules and blocks |
+| `content.json` | Source content — modules and blocks; not deployed directly, inlined at build time |
 | `index.html` | Terminal shell; modules are rendered into it; `?edit=1` opens owner edit mode |
 | `edit.js` | In-place module/block editing, dock, media, token gate, and GitHub save |
 | `edit.css` | Edit-mode affordances, dock, block tools, media menu, and popover |
-| `styles.css` | Both themes, layout, media blocks, intro canvas, and seasonal decoration |
+| `styles.css` | Both themes, layout, media blocks, intro canvas, seasonal decoration, and copy protection |
 | `script.js` | Content renderer, module/block rendering, command palette, intro, case studies |
 | `content-model.js` | Shared content normalization/migration and module paths |
 | `media.js` | Shared media URL parsing and relative-path resolution |
 | `intro-canvas.js` | Glyph-resolve ASCII intro animation |
 | `seasonal.js` | Date-window seasonal decoration, pixel-art sprites, frame, and greeting pop-up |
+| `content-guard.js` | Copy/selection deterrence and dynamic copyright year |
+| `scripts/build-pages.js` | Builds `_site`, inlines content, and excludes source files from the deploy |
+| `.github/workflows/pages.yml` | GitHub Actions Pages build and deploy |
 | `work/case-study.html` | One reusable case-study page, rendered by `?slug=` |
 | `work/case-study-template.html` | Optional custom HTML template for advanced layouts |
 | `admin.html` | Legacy redirect to `index.html?edit=1` |
 | `assets/` | Banners, favicons, social image |
 | `assets/media/` | Images uploaded through edit mode |
-| `README.md` | GitHub profile README — static file on the deployed site, never loaded by the portfolio |
-| `CONTENT.md` | This guide — static file on the deployed site, not loaded by the portfolio |
+| `LICENSE` | All-rights-reserved copyright notice |
+| `README.md` | GitHub profile README — stays on `main`, excluded from the Pages build |
+| `CONTENT.md` | This guide — stays on `main`, excluded from the Pages build |
+| `_site/` | Generated Pages artifact — ignored by git |
 
 ## content.json schema
 
@@ -318,7 +331,7 @@ The landing page plays a smooth glyph-resolve `JC` intro once per browser sessio
 
 ## README edits
 
-`README.md` is **only your GitHub profile display**. It is separate from the portfolio and is never loaded or saved by edit mode. Edit it directly on GitHub; the profile updates as soon as the `main` commit is saved. It is also served as a static file on the live domain, but it is never loaded or rendered by the portfolio.
+`README.md` is **only your GitHub profile display**. It is separate from the portfolio and is never loaded or saved by edit mode. Edit it directly on GitHub; the profile updates as soon as the `main` commit is saved. It stays on `main` and is excluded from the Pages build, so it is not served on the live domain.
 
 ## Screenshots and OG image
 

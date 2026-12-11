@@ -3131,7 +3131,9 @@
     parseAudio: parseAudio
   };
 
-  if (contentUrl) {
+  if (window.__PORTFOLIO_CONTENT__) {
+    publishContent(window.__PORTFOLIO_CONTENT__);
+  } else if (contentUrl) {
     fetch(contentUrl, { cache: 'no-cache' })
       .then(function (response) {
         if (!response.ok) {

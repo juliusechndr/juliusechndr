@@ -1868,6 +1868,12 @@ a.contact-line__value:hover {
   line-height: 1.7;
 }
 
+.end-line--legal {
+  margin-top: 6px;
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+}
+
 /* ---------- composer ---------- */
 
 .composer {
@@ -2526,6 +2532,27 @@ html:not(.js) .statusbar__right {
   .pane {
     scroll-behavior: auto;
   }
+}
+
+/* ---------- content protection ---------- */
+
+body:not(.is-editing) .pane,
+body:not(.is-editing) .pane * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+body:not(.is-editing) .pane input,
+body:not(.is-editing) .pane textarea,
+body:not(.is-editing) .pane select,
+body:not(.is-editing) .pane [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+body:not(.is-editing) .pane img {
+  -webkit-user-drag: none;
 }
 
 /* ---------- print ---------- */

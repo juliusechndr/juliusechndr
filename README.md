@@ -69,5 +69,7 @@ The first case studies are being written. The terminal is live now:
 [![GitHub](https://img.shields.io/badge/GitHub-juliusechndr-060A08?style=for-the-badge&logo=github&logoColor=7EE787)](https://github.com/juliusechndr)
 
 <sub>Build. Break. Harden.</sub>
+<br>
+<sub>&copy; 2026 Julius E. Chandra. All rights reserved. See <a href="LICENSE">LICENSE</a>.</sub>
 
 </div>
