@@ -315,26 +315,6 @@
           "links": []
         }
       ]
-    },
-    {
-      "id": "section",
-      "title": "Idk what you expect here",
-      "lede": "Fine tuning coffee",
-      "hidden": false,
-      "blocks": [
-        {
-          "type": "paragraph",
-          "text": ""
-        },
-        {
-          "type": "video",
-          "url": "https://youtu.be/dQw4w9WgXcQ",
-          "title": "Never gonna... Yeah I know it is so boring",
-          "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
-          "caption": "",
-          "provider": "youtube"
-        }
-      ]
     }
   ],
   "schemaVersion": 2
