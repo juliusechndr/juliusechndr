@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /juliusechndr/admin.html
 Disallow: /juliusechndr/content.json
+Disallow: /juliusechndr/README.md
 
 # AI training and answer-engine crawlers are not permitted to use this site.
 User-agent: GPTBot

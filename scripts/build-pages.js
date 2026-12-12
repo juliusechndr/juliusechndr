@@ -14,11 +14,14 @@ const ignoredAtRoot = new Set([
   'node_modules',
   'scripts',
   'content.json',
-  'README.md',
-  'CONTENT.md'
+  'README.md'
 ]);
 
 function copyEntry(source, target) {
+  if (source.toLowerCase().endsWith('.md')) {
+    return;
+  }
+
   const stats = fs.statSync(source);
 
   if (stats.isDirectory()) {
@@ -128,6 +131,10 @@ if (injected === 0) {
 
 if (fs.existsSync(path.join(out, 'content.json'))) {
   throw new Error('content.json must not be copied into _site.');
+}
+
+if (fs.existsSync(path.join(out, 'README.md'))) {
+  throw new Error('README.md must not be copied into _site.');
 }
 
 console.log(
