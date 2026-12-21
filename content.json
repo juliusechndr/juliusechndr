@@ -31,6 +31,15 @@
               "githubRepo": {
                 "id": 1505272143,
                 "fullName": "juliusechndr/drift"
+              },
+              "tags": [
+                "rust"
+              ],
+              "status": "",
+              "cover": {
+                "src": "https://images.stockcake.com/public/3/6/1/36108c43-55c9-4aa7-bcf2-fb10df88c5f1/midnight-drift-action-stockcake.jpg",
+                "alt": "",
+                "caption": ""
               }
             }
           ]
