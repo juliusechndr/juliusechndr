@@ -17,12 +17,23 @@
     {
       "id": "work",
       "title": "Selected work",
-      "lede": "Selected engineering and security write-ups are in progress.",
+      "lede": "Selected public projects, experiments, and write-ups.",
       "hidden": false,
       "blocks": [
         {
           "type": "workList",
-          "items": []
+          "items": [
+            {
+              "slug": "drift",
+              "title": "Drift",
+              "summary": "Drfit, a notifier of your special folder to track what files gets in. Based on Rust.",
+              "repoUrl": "https://github.com/juliusechndr/drift",
+              "githubRepo": {
+                "id": 1505272143,
+                "fullName": "juliusechndr/drift"
+              }
+            }
+          ]
         },
         {
           "type": "linkLine",

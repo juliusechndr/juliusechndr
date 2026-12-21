@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -26,6 +28,23 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: Sync GitHub repository listings
+        run: node scripts/sync-github-repos.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit synced repository listings
+        run: |
+          if git diff --quiet -- content.json; then
+            echo "No repository listing changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content.json
+          git commit -m "chore: sync GitHub repository listings"
+          git push origin HEAD:main
 
       - name: Check links and content
         run: node scripts/check-site.js

@@ -3098,7 +3098,8 @@
       }
 
       var itemPath = path + '.items.' + index;
-      var category = String(item.category || 'build');
+      var rawCategory = String(item.category || '').trim();
+      var category = rawCategory || 'build';
       var categoryRow = categories[category];
       var secure =
         Boolean(categoryRow && categoryRow.secure) ||
@@ -3148,14 +3149,17 @@
       markEdit(title, itemPath + '.title');
       head.appendChild(title);
 
-      var categoryTag = make(
-        'span',
-        'tag ' + (secure ? 'tag--secure' : 'tag--build'),
-        '[' + category + ']'
-      );
-      categoryTag.setAttribute('data-edit-category', String(index));
-      categoryTag.setAttribute('data-work-list-path', path);
-      head.appendChild(categoryTag);
+      if (rawCategory || editRequested) {
+        var categoryTag = make(
+          'span',
+          'tag ' + (secure ? 'tag--secure' : 'tag--build'),
+          '[' + category + ']'
+        );
+        categoryTag.setAttribute('data-edit-category', String(index));
+        categoryTag.setAttribute('data-work-list-path', path);
+        head.appendChild(categoryTag);
+      }
+
       body.appendChild(head);
 
       var summary = make('p', 'work-item__desc', item.summary || '');
