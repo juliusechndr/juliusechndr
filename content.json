@@ -11,10 +11,28 @@
     "lede": "I work where engineering meets security: designing reliable systems, then stress-testing the assumptions they're built on."
   },
   "notes": {
-    "response": "portfolio — case studies in progress.",
+    "response": "portfolio — first case studies in progress.",
     "end": "// end of session — build. break. harden."
   },
   "modules": [
+    {
+      "id": "work",
+      "title": "Selected work",
+      "lede": "Long-form write-ups of engineering and security work: the problem, the approach, and what changed.",
+      "hidden": false,
+      "blocks": [
+        {
+          "type": "workList",
+          "items": []
+        },
+        {
+          "type": "linkLine",
+          "label": "github.com/juliusechndr",
+          "url": "https://github.com/juliusechndr",
+          "note": "code and experiments"
+        }
+      ]
+    },
     {
       "id": "focus",
       "title": "Focus",
@@ -28,8 +46,8 @@
               "label": "build",
               "items": [
                 "Design maintainable systems with clear boundaries",
-                "work across the stack, from data models to interface",
-                "automate the parts that should not be manual."
+                "Work across the stack, from data models to interface",
+                "Automate the parts that should not be manual."
               ]
             },
             {
@@ -37,8 +55,8 @@
               "secure": true,
               "items": [
                 "Map attack surfaces and model threats",
-                "test assumptions and triage findings",
-                "harden systems and document the tradeoffs."
+                "Test assumptions and triage findings",
+                "Harden systems and document the tradeoffs."
               ]
             }
           ]
@@ -46,184 +64,6 @@
         {
           "type": "note",
           "text": "build for failure. least privilege by default. document the tradeoffs."
-        }
-      ]
-    },
-    {
-      "id": "work",
-      "title": "Selected work",
-      "lede": "Engineering and security case studies. The first write-ups are in progress; the code and experiments are on GitHub.",
-      "hidden": false,
-      "blocks": [
-        {
-          "type": "workList",
-          "items": [
-            {
-              "slug": "systems-that-hold-up",
-              "title": "Systems that hold up.",
-              "category": "build",
-              "summary": "A flagship build focused on clean architecture, failure modes, and maintainability. Replace this summary with the problem, the approach, and the measurable outcome.",
-              "tags": [
-                "architecture",
-                "full-stack",
-                "reliability"
-              ],
-              "status": "case study in progress",
-              "repoUrl": "https://github.com/juliusechndr",
-              "caseStudy": {
-                "summary": "A flagship build focused on clean architecture, failure modes, and maintainability. Replace this summary with the problem, the approach, and the measurable outcome.",
-                "role": "",
-                "timeline": "",
-                "stack": "",
-                "status": "case study in progress",
-                "sections": [
-                  {
-                    "title": "Context",
-                    "id": "context",
-                    "blocks": [
-                      {
-                        "type": "paragraph",
-                        "text": "Write the situation here."
-                      }
-                    ]
-                  },
-                  {
-                    "title": "Approach",
-                    "id": "approach",
-                    "blocks": [
-                      {
-                        "type": "paragraph",
-                        "text": "Write what you built and the tradeoffs."
-                      }
-                    ]
-                  },
-                  {
-                    "title": "Results",
-                    "id": "results",
-                    "blocks": [
-                      {
-                        "type": "paragraph",
-                        "text": "Write what changed."
-                      }
-                    ]
-                  }
-                ],
-                "links": []
-              }
-            },
-            {
-              "slug": "assume-compromise",
-              "title": "Assume compromise.",
-              "category": "secure",
-              "summary": "A defensive engagement: mapping attack surfaces, triaging findings, and hardening the fixes. Replace this with your security case study.",
-              "tags": [
-                "threat model",
-                "testing",
-                "hardening"
-              ],
-              "status": "case study in progress",
-              "repoUrl": "https://github.com/juliusechndr",
-              "caseStudy": {
-                "summary": "A defensive engagement: mapping attack surfaces, triaging findings, and hardening the fixes. Replace this with your security case study.",
-                "role": "",
-                "timeline": "",
-                "stack": "",
-                "status": "case study in progress",
-                "sections": [
-                  {
-                    "title": "Context",
-                    "id": "context",
-                    "blocks": [
-                      {
-                        "type": "paragraph",
-                        "text": "Write the situation here."
-                      }
-                    ]
-                  },
-                  {
-                    "title": "Approach",
-                    "id": "approach",
-                    "blocks": [
-                      {
-                        "type": "paragraph",
-                        "text": "Write what you built and the tradeoffs."
-                      }
-                    ]
-                  },
-                  {
-                    "title": "Results",
-                    "id": "results",
-                    "blocks": [
-                      {
-                        "type": "paragraph",
-                        "text": "Write what changed."
-                      }
-                    ]
-                  }
-                ],
-                "links": []
-              }
-            },
-            {
-              "slug": "remove-the-friction",
-              "title": "Remove the friction.",
-              "category": "build",
-              "summary": "An automation or tooling project that turns a manual workflow into something repeatable. Replace this with the workflow and the result.",
-              "tags": [
-                "automation",
-                "tooling",
-                "developer experience"
-              ],
-              "status": "case study in progress",
-              "repoUrl": "https://github.com/juliusechndr",
-              "caseStudy": {
-                "summary": "An automation or tooling project that turns a manual workflow into something repeatable. Replace this with the workflow and the result.",
-                "role": "",
-                "timeline": "",
-                "stack": "",
-                "status": "case study in progress",
-                "sections": [
-                  {
-                    "title": "Context",
-                    "id": "context",
-                    "blocks": [
-                      {
-                        "type": "paragraph",
-                        "text": "Write the situation here."
-                      }
-                    ]
-                  },
-                  {
-                    "title": "Approach",
-                    "id": "approach",
-                    "blocks": [
-                      {
-                        "type": "paragraph",
-                        "text": "Write what you built and the tradeoffs."
-                      }
-                    ]
-                  },
-                  {
-                    "title": "Results",
-                    "id": "results",
-                    "blocks": [
-                      {
-                        "type": "paragraph",
-                        "text": "Write what changed."
-                      }
-                    ]
-                  }
-                ],
-                "links": []
-              }
-            }
-          ]
-        },
-        {
-          "type": "linkLine",
-          "label": "github.com/juliusechndr",
-          "url": "https://github.com/juliusechndr",
-          "note": "code and experiments"
         }
       ]
     },
@@ -303,36 +143,16 @@
     {
       "id": "contact",
       "title": "Contact",
-      "lede": "Have a role, a project, or a problem worth picking apart? My inbox is open.",
+      "lede": "Have a role, a project, or a problem worth picking apart? Connect with me on GitHub.",
       "hidden": false,
       "blocks": [
         {
           "type": "contactCard",
-          "email": "hello@example.com",
+          "email": "",
           "github": "https://github.com/juliusechndr",
           "githubLabel": "github.com/juliusechndr",
           "status": "open to work",
           "links": []
-        }
-      ]
-    },
-    {
-      "id": "section",
-      "title": "Idk what you expect here",
-      "lede": "Fine tuning coffee",
-      "hidden": false,
-      "blocks": [
-        {
-          "type": "paragraph",
-          "text": ""
-        },
-        {
-          "type": "video",
-          "url": "https://youtu.be/dQw4w9WgXcQ",
-          "title": "Never gonna... Yeah I know it is so boring",
-          "thumbnail": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
-          "caption": "",
-          "provider": "youtube"
         }
       ]
     }

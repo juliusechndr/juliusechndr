@@ -104,6 +104,46 @@ function checkContent() {
   if (!Array.isArray(content.modules)) {
     errors.push('content.json is missing a modules array.');
   }
+
+  const serialized = JSON.stringify(content);
+  const placeholders = [
+    [/\bhello@example\.(?:com|org|net)\b/i, 'example email address'],
+    [/@example\.(?:com|org|net)\b/i, 'example email domain'],
+    [/replace this summary/i, 'template summary copy'],
+    [/write the (?:situation|what you built|what changed) here/i, 'template case-study copy'],
+    [/idk what you expect here/i, 'removed placeholder section'],
+    [/never gonna give you up|dQw4w9WgXcQ/i, 'removed joke video']
+  ];
+
+  placeholders.forEach(([pattern, label]) => {
+    if (pattern.test(serialized)) {
+      errors.push('content.json contains a ' + label + '.');
+    }
+  });
+
+  content.modules.forEach((module, moduleIndex) => {
+    if (!module || !Array.isArray(module.blocks)) {
+      return;
+    }
+
+    module.blocks.forEach((block) => {
+      if (!block || block.type !== 'contactCard') {
+        return;
+      }
+
+      const email = typeof block.email === 'string' ? block.email.trim() : '';
+
+      if (
+        email &&
+        (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ||
+          /(^|\.)example\.(?:com|org|net)$/i.test(email.split('@').pop()))
+      ) {
+        errors.push(
+          'content.json modules.' + moduleIndex + ' has an invalid contact email.'
+        );
+      }
+    });
+  });
 }
 
 const files = walk(root);

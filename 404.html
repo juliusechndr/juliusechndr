@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>404 — command not found — Julius E. Chandra</title>
+  <title>404 — page not found — Julius E. Chandra</title>
   <meta name="description" content="The requested page could not be found.">
   <meta name="robots" content="noindex, nofollow, noai, noimageai">
 
@@ -17,7 +17,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <script>
     (function () {
@@ -39,7 +39,6 @@
 <body data-page="notfound" data-home="index.html" data-back="index.html">
   <a class="skip-link" href="#terminal-main">Skip to content</a>
   <div class="nav-backdrop" data-nav-backdrop hidden></div>
-  <div class="command-backdrop" data-command-backdrop hidden></div>
 
   <div class="shell">
     <div class="window">
@@ -55,9 +54,20 @@
           <a class="nav-item" href="index.html#contact"><span class="nav-item__index">03</span><span class="nav-item__label">contact</span></a>
         </nav>
         <div class="nav-rail__foot">
-          <button class="nav-command" type="button" data-command-open><kbd>/</kbd><span>commands</span></button>
+          <button class="nav-command" type="button" data-command-open><kbd>/</kbd><span>jump or run a command</span></button>
         </div>
       </aside>
+
+      <header class="mobile-bar">
+        <div class="mobile-bar__identity">
+          <span class="mobile-bar__path">~/julius</span>
+          <strong class="mobile-bar__title">404</strong>
+        </div>
+        <button class="mobile-bar__menu" type="button" data-nav-toggle aria-expanded="false" aria-controls="section-nav">
+          <span>menu</span>
+          <span class="mobile-bar__icon" aria-hidden="true">&#9776;</span>
+        </button>
+      </header>
 
       <main class="pane" id="terminal-main" data-pane tabindex="-1">
         <div class="pane__inner">
@@ -74,15 +84,16 @@
           </div>
 
           <div class="response">
-            <p class="response__lead">The page you are looking for does not exist, moved, or never survived the deploy.</p>
+            <p class="response__lead">That page does not exist, moved, or never made it past deploy.</p>
             <div class="callout">
-              <p><strong>404:</strong> The system cannot find the path specified.</p>
+              <p><strong>404:</strong> the system cannot find the path specified.</p>
             </div>
-            <p>Try one of the known routes:</p>
-            <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="index.html#overview">overview</a><span class="muted">top of the session</span></p>
-            <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="index.html#work">work</a><span class="muted">selected case studies</span></p>
-            <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="index.html#contact">contact</a><span class="muted">email and GitHub</span></p>
-            <p class="tool-line tool-line--note"><span class="tilde" aria-hidden="true">~</span>or run <strong>back</strong> in the composer.</p>
+            <div class="hero-actions">
+              <a class="action action--primary" href="index.html">Back to portfolio <span aria-hidden="true">&rarr;</span></a>
+              <a class="action" href="index.html#work">View selected work</a>
+              <a class="action" href="index.html#contact">Contact</a>
+            </div>
+            <p class="tool-line tool-line--note"><span class="tilde" aria-hidden="true">~</span>You can also run <strong>back</strong> in the command bar below.</p>
           </div>
 
           <p class="end-line">// end of session — command not found.</p>
@@ -90,54 +101,51 @@
         </div>
       </main>
 
-      <form class="composer" data-composer role="search" aria-label="Command palette" autocomplete="off">
+      <form class="composer" data-composer role="search" aria-label="Command bar" autocomplete="off">
         <div class="composer__line">
-          <span class="composer__prompt" aria-hidden="true">›</span>
+          <span class="composer__prompt" aria-hidden="true">&rsaquo;</span>
           <input
             class="composer__input"
             data-command-input
             type="text"
             role="combobox"
             aria-haspopup="listbox"
-            placeholder="type a command — try back"
-            aria-label="Terminal command"
+            placeholder="Jump back or run a command..."
+            aria-label="Jump to a section or run a command"
             aria-autocomplete="list"
             aria-controls="command-suggestions"
             aria-expanded="false"
             aria-describedby="command-description"
+            autocapitalize="off"
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="go"
           >
         </div>
         <div class="composer__footer">
           <span class="composer__mode"><span class="only-ps">PS</span><span class="only-sh">bash</span></span>
-          <span class="composer__session">julius@portfolio</span>
-          <span class="composer__hint">enter run · esc close</span>
+          <span class="composer__session">julius@portfolio:~</span>
+          <span class="composer__hint">&uarr;&darr; select &middot; tab complete &middot; enter run &middot; esc close</span>
           <span class="composer__status" data-command-status aria-live="polite"></span>
         </div>
 
-        <div class="suggestions" id="command-suggestions" data-suggestions role="listbox" aria-label="Command suggestions" hidden>
-          <button class="suggestion" type="button" data-command="back" role="option"><span class="suggestion__cmd">back</span><span class="suggestion__desc">return to the portfolio</span></button>
-          <button class="suggestion" type="button" data-command="help" role="option"><span class="suggestion__cmd">help</span><span class="suggestion__desc">list available commands</span></button>
-          <button class="suggestion" type="button" data-command="theme" role="option"><span class="suggestion__cmd">theme</span><span class="suggestion__desc">switch auto / terminal / powershell</span></button>
-          <button class="suggestion" type="button" data-command="github" role="option"><span class="suggestion__cmd">github</span><span class="suggestion__desc">open the profile in a new tab</span></button>
-          <button class="suggestion" type="button" data-command="clear" role="option"><span class="suggestion__cmd">clear</span><span class="suggestion__desc">clear the command line</span></button>
-          <div class="suggestion__empty" role="option" aria-disabled="true" data-suggestions-empty hidden>no matching command — try back</div>
-        </div>
+        <div class="suggestions" id="command-suggestions" data-suggestions role="listbox" aria-label="Command suggestions" hidden></div>
+        <div class="command-help" data-command-help role="region" aria-label="Command reference" hidden></div>
 
-        <p class="sr-only" id="command-description">Commands: back, help, theme, github, and clear. Use the sidebar for sections.</p>
+        <p class="sr-only" id="command-description">Use the command bar to jump back to the portfolio, or run commands such as back, help, and theme. Use the arrow keys to choose a suggestion and Enter to run it.</p>
       </form>
 
       <footer class="statusbar">
-        <span class="statusbar__left"><button class="statusbar__nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="section-nav">sections</button><span class="statusbar__dots" aria-hidden="true">........</span> 404</span>
+        <span class="statusbar__left"><span class="statusbar__ready-dot" aria-hidden="true"></span> 404</span>
         <span class="statusbar__right">
-          <span class="statusbar__hint"><kbd>/</kbd> commands</span>
-          <span class="statusbar__hint statusbar__hint--desktop"><kbd>esc</kbd> close</span>
-          <a href="index.html">← back home</a>
+          <span class="statusbar__hint"><kbd>/</kbd> command bar</span>
+          <span class="statusbar__hint statusbar__hint--desktop"><kbd>ctrl</kbd>+<kbd>k</kbd> jump</span>
+          <a href="index.html">&larr; back home</a>
         </span>
       </footer>
     </div>
   </div>
 
   <script src="script.js" defer></script>
-  <script src="content-guard.js" defer></script>
 </body>
 </html>

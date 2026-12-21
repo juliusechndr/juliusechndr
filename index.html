@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>Julius E. Chandra — Cybersecurity Analyst &amp; Software Engineer</title>
-  <meta name="description" content="An adaptive terminal portfolio for Julius E. Chandra, a cybersecurity analyst and software engineer building secure, reliable systems.">
+  <meta name="description" content="The terminal-style portfolio of Julius E. Chandra, a cybersecurity analyst and software engineer building secure, reliable systems. View selected work and get in touch.">
   <meta name="author" content="Julius E. Chandra">
   <meta name="robots" content="index, follow, noai, noimageai">
   <link rel="canonical" href="https://juliusechndr.github.io/juliusechndr/">
@@ -18,7 +18,7 @@
   <meta property="og:site_name" content="Julius E. Chandra">
   <meta property="og:locale" content="en_US">
   <meta property="og:title" content="Julius E. Chandra — Cybersecurity Analyst &amp; Software Engineer">
-  <meta property="og:description" content="An adaptive terminal portfolio. I build software — and think like the person trying to break it.">
+  <meta property="og:description" content="A terminal-style portfolio. I build software — and think like the person trying to break it.">
   <meta property="og:url" content="https://juliusechndr.github.io/juliusechndr/">
   <meta property="og:image" content="https://juliusechndr.github.io/juliusechndr/assets/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -27,7 +27,7 @@
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Julius E. Chandra — Cybersecurity Analyst &amp; Software Engineer">
-  <meta name="twitter:description" content="An adaptive terminal portfolio. I build software — and think like the person trying to break it.">
+  <meta name="twitter:description" content="A terminal-style portfolio. I build software — and think like the person trying to break it.">
   <meta name="twitter:image" content="https://juliusechndr.github.io/juliusechndr/assets/og-image.png">
   <meta name="twitter:image:alt" content="Julius E. Chandra's portfolio running as a full-screen green terminal workspace.">
 
@@ -37,7 +37,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <script>
     (function () {
@@ -73,64 +73,6 @@
 <body data-content-url="content.json">
   <a class="skip-link" href="#terminal-main">Skip to content</a>
   <div class="nav-backdrop" data-nav-backdrop hidden></div>
-  <div class="command-backdrop" data-command-backdrop hidden></div>
-
-  <div class="intro" data-intro hidden aria-hidden="true">
-    <span class="intro__scan" aria-hidden="true"></span>
-    <div class="intro__inner">
-      <canvas class="intro__canvas" data-intro-canvas aria-hidden="true">
-     ██╗ ██████╗
-     ██║██╔════╝
-     ██║██║
-██   ██║██║
-╚█████╔╝╚██████╗
- ╚════╝  ╚═════╝
-      </canvas>
-      <p class="intro__name">julius e. chandra</p>
-      <p class="intro__role">cybersecurity analyst &amp; software engineer</p>
-      <div class="intro__boot" aria-hidden="true">
-        <p><span class="intro__prompt">$</span> boot --portfolio</p>
-        <p><span class="intro__ok">[ok]</span> identity loaded</p>
-        <p><span class="intro__ok">[ok]</span> shell initialized</p>
-        <p><span class="intro__ok">[ok]</span> ready</p>
-      </div>
-      <div class="intro__progress" aria-hidden="true"><span></span></div>
-      <button class="intro__skip" type="button" data-intro-skip tabindex="-1">skip intro <span aria-hidden="true">→</span></button>
-      <p class="intro__hint" aria-hidden="true">tap anywhere or press any key to skip</p>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      var intro = document.querySelector('[data-intro]');
-      if (!intro) return;
-      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var force = new URLSearchParams(window.location.search).get('intro') === '1';
-      var editMode = new URLSearchParams(window.location.search).get('edit') === '1';
-      var seen = false;
-      try {
-        seen = window.sessionStorage.getItem('jcIntroSeenV2') === '1';
-      } catch (error) {
-        seen = false;
-      }
-      if (reduced || editMode || (seen && !force)) return;
-      intro.hidden = false;
-      intro.classList.add('is-playing');
-      try {
-        window.sessionStorage.setItem('jcIntroSeenV2', '1');
-      } catch (error) {
-        // Storage is optional; the intro still runs.
-      }
-      window.__introFallback = window.setTimeout(function () {
-        if (intro.hidden) return;
-        intro.classList.add('is-leaving');
-        window.setTimeout(function () {
-          intro.hidden = true;
-          intro.classList.remove('is-playing', 'is-leaving');
-        }, 400);
-      }, 5000);
-    })();
-  </script>
 
   <div class="shell">
     <div class="window">
@@ -142,17 +84,27 @@
         </div>
         <nav class="nav-rail__sections" data-nav-sections aria-label="Sections">
           <a class="nav-item" href="#overview" data-nav-target="overview"><span class="nav-item__index">01</span><span class="nav-item__label">Overview</span></a>
-          <a class="nav-item" href="#focus" data-nav-target="focus"><span class="nav-item__index">02</span><span class="nav-item__label">Focus</span></a>
-          <a class="nav-item" href="#work" data-nav-target="work"><span class="nav-item__index">03</span><span class="nav-item__label">Selected work</span></a>
+          <a class="nav-item" href="#work" data-nav-target="work"><span class="nav-item__index">02</span><span class="nav-item__label">Selected work</span></a>
+          <a class="nav-item" href="#focus" data-nav-target="focus"><span class="nav-item__index">03</span><span class="nav-item__label">Focus</span></a>
           <a class="nav-item" href="#toolkit" data-nav-target="toolkit"><span class="nav-item__index">04</span><span class="nav-item__label">Toolkit</span></a>
           <a class="nav-item" href="#about" data-nav-target="about"><span class="nav-item__index">05</span><span class="nav-item__label">About</span></a>
           <a class="nav-item" href="#contact" data-nav-target="contact"><span class="nav-item__index">06</span><span class="nav-item__label">Contact</span></a>
-          <a class="nav-item" href="#section" data-nav-target="section"><span class="nav-item__index">07</span><span class="nav-item__label">Idk what you expect here</span></a>
         </nav>
         <div class="nav-rail__foot">
-          <button class="nav-command" type="button" data-command-open><kbd>/</kbd><span>commands</span></button>
+          <button class="nav-command" type="button" data-command-open><kbd>/</kbd><span>jump or run a command</span></button>
         </div>
       </aside>
+
+      <header class="mobile-bar">
+        <div class="mobile-bar__identity">
+          <span class="mobile-bar__path">~/julius</span>
+          <strong class="mobile-bar__title">portfolio</strong>
+        </div>
+        <button class="mobile-bar__menu" type="button" data-nav-toggle aria-expanded="false" aria-controls="section-nav">
+          <span>menu</span>
+          <span class="mobile-bar__icon" aria-hidden="true">&#9776;</span>
+        </button>
+      </header>
 
       <main class="pane" id="terminal-main" data-pane tabindex="-1">
         <div class="pane__inner">
@@ -163,6 +115,11 @@
               <span class="meta-item">software engineer</span>
               <span class="meta-item"><span class="status-dot" aria-hidden="true"></span>open to work</span>
             </div>
+            <div class="hero-actions" data-hero-actions>
+              <a class="action action--primary" href="#work">View selected work <span aria-hidden="true">&rarr;</span></a>
+              <a class="action" href="#contact">Get in touch</a>
+              <a class="action" href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener">GitHub <span aria-hidden="true">&nearr;</span></a>
+            </div>
           </header>
 
           <div class="message">
@@ -172,66 +129,92 @@
           <div class="response">
             <p class="response__lead" data-profile-tagline>I build software — and think like the person trying to break it.</p>
             <p data-profile-lede>I work where engineering meets security: designing reliable systems, then stress-testing the assumptions they're built on.</p>
-            <div data-overview-links>
-              <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="#work">work</a><span class="muted">selected case studies</span></p>
-              <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="#focus">focus</a><span class="muted">engineering and security practice</span></p>
-              <p class="tool-line"><span class="arrow" aria-hidden="true">→</span><a href="#contact">contact</a><span class="muted">email and GitHub</span></p>
+            <div class="jump-links" data-overview-links aria-label="Explore sections">
+              <a class="jump-link" href="#work"><span class="jump-link__cmd">work</span><span class="jump-link__desc">selected projects and case studies</span><span class="jump-link__arrow" aria-hidden="true">&rarr;</span></a>
+              <a class="jump-link" href="#focus"><span class="jump-link__cmd">focus</span><span class="jump-link__desc">how I build and secure systems</span><span class="jump-link__arrow" aria-hidden="true">&rarr;</span></a>
+              <a class="jump-link" href="#toolkit"><span class="jump-link__cmd">toolkit</span><span class="jump-link__desc">languages, tools, and practices</span><span class="jump-link__arrow" aria-hidden="true">&rarr;</span></a>
+              <a class="jump-link" href="#about"><span class="jump-link__cmd">about</span><span class="jump-link__desc">the short version</span><span class="jump-link__arrow" aria-hidden="true">&rarr;</span></a>
+              <a class="jump-link" href="#contact"><span class="jump-link__cmd">contact</span><span class="jump-link__desc">get in touch</span><span class="jump-link__arrow" aria-hidden="true">&rarr;</span></a>
             </div>
-            <p class="tool-line tool-line--note"><span class="tilde" aria-hidden="true">~</span><span data-response-note>portfolio v1 — case studies in progress.</span></p>
+            <p class="tool-line tool-line--note"><span class="tilde" aria-hidden="true">~</span><span data-response-note>portfolio — first case studies in progress.</span></p>
           </div>
 
           <div data-modules></div>
+
+          <noscript>
+            <section class="chapter" id="work">
+              <h2>Selected work</h2>
+              <p>The first case studies are being written. The code and experiments are available on <a href="https://github.com/juliusechndr">GitHub</a> now.</p>
+            </section>
+            <section class="chapter" id="focus">
+              <h2>Focus</h2>
+              <p>Two disciplines, one threat model. The overlap is the point: secure by construction, not by afterthought.</p>
+              <p><strong>Build:</strong> Design maintainable systems with clear boundaries. Work across the stack, from data models to interface. Automate the parts that should not be manual.</p>
+              <p><strong>Secure:</strong> Map attack surfaces and model threats. Test assumptions and triage findings. Harden systems and document the tradeoffs.</p>
+            </section>
+            <section class="chapter" id="toolkit">
+              <h2>Toolkit</h2>
+              <p><strong>Languages:</strong> JavaScript, Python, C, HTML/CSS</p>
+              <p><strong>Engineering:</strong> Bootstrap, Git, GitHub, GitHub Pages</p>
+              <p><strong>Security:</strong> threat modeling, vulnerability analysis, secure coding, incident triage</p>
+              <p><strong>Currently:</strong> systems programming, secure architecture, the next case study</p>
+            </section>
+            <section class="chapter" id="about">
+              <h2>About</h2>
+              <p>I'm Julius, a cybersecurity analyst and software engineer. I like understanding how systems work, why they fail, and how to make them hold up under pressure. My work sits at the intersection of building and breaking: writing code, testing assumptions, and documenting what I learn.</p>
+              <p>This site is where I collect the case studies, experiments, and notes that do not fit in a résumé. The details are being added as the work is documented.</p>
+            </section>
+            <section class="chapter" id="contact">
+              <h2>Contact</h2>
+              <p>Have a role, a project, or a problem worth picking apart? Connect with me on <a href="https://github.com/juliusechndr">GitHub</a>. Status: open to work.</p>
+            </section>
+          </noscript>
 
           <p class="end-line" data-end-note>// end of session — build. break. harden.</p>
           <p class="end-line end-line--legal">&copy; <span data-current-year>2026</span> Julius E. Chandra. All rights reserved.</p>
         </div>
       </main>
 
-      <form class="composer" data-composer role="search" aria-label="Command palette" autocomplete="off">
+      <form class="composer" data-composer role="search" aria-label="Command bar" autocomplete="off">
         <div class="composer__line">
-          <span class="composer__prompt" aria-hidden="true">›</span>
+          <span class="composer__prompt" aria-hidden="true">&rsaquo;</span>
           <input
             class="composer__input"
             data-command-input
             type="text"
             role="combobox"
             aria-haspopup="listbox"
-            placeholder="type a command…"
-            aria-label="Terminal command"
+            placeholder="Jump or run a command..."
+            aria-label="Jump to a section or run a command"
             aria-autocomplete="list"
             aria-controls="command-suggestions"
             aria-expanded="false"
             aria-describedby="command-description"
+            autocapitalize="off"
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="go"
           >
         </div>
         <div class="composer__footer">
           <span class="composer__mode"><span class="only-ps">PS</span><span class="only-sh">bash</span></span>
-          <span class="composer__session">julius@portfolio</span>
-          <span class="composer__hint">enter run · esc close</span>
+          <span class="composer__session">julius@portfolio:~</span>
+          <span class="composer__hint">&uarr;&darr; select &middot; tab complete &middot; enter run &middot; esc close</span>
           <span class="composer__status" data-command-status aria-live="polite"></span>
         </div>
 
-        <div class="suggestions" id="command-suggestions" data-suggestions role="listbox" aria-label="Command suggestions" hidden>
-          <button class="suggestion" type="button" data-command="help" role="option"><span class="suggestion__cmd">help</span><span class="suggestion__desc">list available commands</span></button>
-          <button class="suggestion" type="button" data-command="theme" role="option"><span class="suggestion__cmd">theme</span><span class="suggestion__desc">switch auto / terminal / powershell</span></button>
-          <button class="suggestion" type="button" data-command="season" role="option"><span class="suggestion__cmd">season</span><span class="suggestion__desc">turn seasonal decorations on or off</span></button>
-          <button class="suggestion" type="button" data-command="copy" role="option"><span class="suggestion__cmd">copy</span><span class="suggestion__desc">copy the email address</span></button>
-          <button class="suggestion" type="button" data-command="github" role="option"><span class="suggestion__cmd">github</span><span class="suggestion__desc">open the profile in a new tab</span></button>
-          <button class="suggestion" type="button" data-command="intro" role="option"><span class="suggestion__cmd">intro</span><span class="suggestion__desc">replay the boot intro</span></button>
-          <button class="suggestion" type="button" data-command="clear" role="option"><span class="suggestion__cmd">clear</span><span class="suggestion__desc">clear the command line</span></button>
-          <div class="suggestion__empty" role="option" aria-disabled="true" data-suggestions-empty hidden>no matching command</div>
-        </div>
+        <div class="suggestions" id="command-suggestions" data-suggestions role="listbox" aria-label="Command suggestions" hidden></div>
+        <div class="command-help" data-command-help role="region" aria-label="Command reference" hidden></div>
 
-        <p class="sr-only" id="command-description">Commands: help, theme, season, copy, github, intro, and clear. Use the sidebar for sections.</p>
+        <p class="sr-only" id="command-description">Jump to sections such as selected work, focus, toolkit, about, and contact, or run commands such as help, theme, github, and clear. Use the arrow keys to choose a suggestion and Enter to run it.</p>
       </form>
 
       <footer class="statusbar">
-        <span class="statusbar__left"><button class="statusbar__nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="section-nav">sections</button><span class="statusbar__dots" aria-hidden="true">........</span> ready</span>
+        <span class="statusbar__left"><span class="statusbar__ready-dot" aria-hidden="true"></span> ready</span>
         <span class="statusbar__right">
-          <span class="statusbar__hint"><kbd>/</kbd> commands</span>
-          <span class="statusbar__hint statusbar__hint--desktop"><kbd>esc</kbd> close</span>
-          <span class="statusbar__hint statusbar__hint--mobile-hide"><kbd>ctrl</kbd>+<kbd>k</kbd> commands</span>
-          <a href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener" data-github-href>github ↗</a>
+          <span class="statusbar__hint"><kbd>/</kbd> command bar</span>
+          <span class="statusbar__hint statusbar__hint--desktop"><kbd>ctrl</kbd>+<kbd>k</kbd> jump</span>
+          <a href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener" data-github-href>github &#8599;</a>
         </span>
       </footer>
     </div>
@@ -240,9 +223,6 @@
   <script src="media.js" defer></script>
   <script src="content-model.js" defer></script>
   <script src="script.js" defer></script>
-  <script src="intro-canvas.js" defer></script>
-  <script src="seasonal.js" defer></script>
-  <script src="content-guard.js" defer></script>
   <script src="edit-loader.js" data-edit-base="" defer></script>
 </body>
 </html>
