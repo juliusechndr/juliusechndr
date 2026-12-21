@@ -36,6 +36,7 @@
   var navOpen = false;
   var navLastFocus = null;
   var navTicking = false;
+  var navLockTarget = null;
 
   var syncNavInert = function () {
     if (!navRail) {
@@ -65,14 +66,18 @@
       scrollable > 4 &&
       pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 4;
     var current = null;
+    var locked = null;
 
     items.forEach(function (item) {
-      var target = document.getElementById(
-        item.getAttribute('data-nav-target')
-      );
+      var targetId = item.getAttribute('data-nav-target');
+      var target = document.getElementById(targetId);
 
       if (!target || target.hidden) {
         return;
+      }
+
+      if (targetId === navLockTarget) {
+        locked = item;
       }
 
       if (target.getBoundingClientRect().top - paneRect.top <= 96) {
@@ -80,7 +85,9 @@
       }
     });
 
-    if (atBottom) {
+    if (locked) {
+      current = locked;
+    } else if (atBottom) {
       current = items[items.length - 1];
     } else if (!current) {
       current = items[0];
@@ -289,6 +296,8 @@
     }
 
     scrollWithinPane(target, instant);
+    navLockTarget = id;
+    requestNavActive();
 
     if (id === 'overview') {
       history.replaceState(
@@ -301,6 +310,34 @@
     }
   };
 
+  var initialHashHandled = false;
+  var applyInitialHash = function () {
+    if (initialHashHandled || window.location.hash.length <= 1) {
+      return;
+    }
+
+    var initialId;
+
+    try {
+      initialId = decodeURIComponent(window.location.hash.slice(1));
+    } catch (error) {
+      return;
+    }
+
+    var initialTarget = document.getElementById(initialId);
+
+    if (!initialTarget) {
+      return;
+    }
+
+    initialHashHandled = true;
+    navLockTarget = initialId;
+    window.requestAnimationFrame(function () {
+      scrollWithinPane(initialTarget, true);
+      updateNavActive();
+    });
+  };
+
   if (pane) {
     pane.addEventListener('scroll', requestScrollState, {
       passive: true
@@ -311,6 +348,16 @@
     });
 
     window.addEventListener('resize', requestScrollState);
+
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (type) {
+      pane.addEventListener(
+        type,
+        function () {
+          navLockTarget = null;
+        },
+        { passive: true }
+      );
+    });
 
     pane.addEventListener('click', function (event) {
       var link = event.target.closest('a[href^="#"]');
@@ -330,6 +377,8 @@
 
       if (isSubpage) {
         scrollWithinPane(target);
+        navLockTarget = id;
+        requestNavActive();
       } else {
         scrollToSection(id);
       }
@@ -345,19 +394,7 @@
     });
 
     updateScrollState();
-
-    if (window.location.hash.length > 1) {
-      var initialId = decodeURIComponent(window.location.hash.slice(1));
-      var initialTarget = document.getElementById(initialId);
-
-      if (initialTarget) {
-        window.requestAnimationFrame(function () {
-          scrollWithinPane(initialTarget, true);
-          updateNavActive();
-        });
-      }
-    }
-
+    applyInitialHash();
     updateNavActive();
   }
 
@@ -380,6 +417,8 @@
 
       if (isSubpage) {
         scrollWithinPane(target);
+        navLockTarget = id;
+        requestNavActive();
       } else {
         scrollToSection(id);
       }
@@ -1092,6 +1131,12 @@
     head.appendChild(hint);
     helpPanel.appendChild(head);
 
+    var keys = document.createElement('p');
+    keys.className = 'command-help__keys';
+    keys.textContent =
+      '\u2191\u2193 select \u00b7 tab complete \u00b7 enter run \u00b7 esc close';
+    helpPanel.appendChild(keys);
+
     var grid = document.createElement('div');
     grid.className = 'command-help__grid';
     var columns = [
@@ -1635,14 +1680,6 @@
     }
 
     document.addEventListener('click', function (event) {
-      var opener = event.target.closest('[data-command-open]');
-
-      if (opener) {
-        event.preventDefault();
-        openCommand();
-        return;
-      }
-
       if (!composer.contains(event.target)) {
         closeSuggestions();
         closeHelp();
@@ -1886,24 +1923,6 @@
     return node;
   };
 
-  var setNote = function (selector, value) {
-    var node = document.querySelector(selector);
-
-    if (!node) {
-      return;
-    }
-
-    var line = node.closest('.tool-line--note') || node;
-
-    if (value) {
-      node.textContent = value;
-      line.hidden = false;
-    } else {
-      node.textContent = '';
-      line.hidden = true;
-    }
-  };
-
   var applyProfile = function (profile) {
     profile = profile || {};
 
@@ -2003,13 +2022,6 @@
     if (!notes || typeof notes !== 'object') {
       return;
     }
-
-    setNote('[data-response-note]', notes.response);
-
-    markEdit(
-      document.querySelector('[data-response-note]'),
-      'notes.response'
-    );
 
     var end = document.querySelector('[data-end-note]');
     markEdit(end, 'notes.end');
@@ -2357,23 +2369,6 @@
       githubLink.setAttribute('data-edit-placeholder', 'add github');
     }
 
-    document.querySelectorAll('[data-github-link]').forEach(function (link) {
-      if (github) {
-        link.href = github;
-        link.textContent = githubLabel;
-        link.target = '_blank';
-        link.rel = 'noreferrer noopener';
-      }
-    });
-
-    document.querySelectorAll('[data-github-href]').forEach(function (link) {
-      if (github) {
-        link.href = github;
-        link.target = '_blank';
-        link.rel = 'noreferrer noopener';
-      }
-    });
-
     var statusEl = document.querySelector('[data-contact-status]');
 
     if (statusEl) {
@@ -2467,8 +2462,6 @@
     about: 'the short version',
     contact: 'get in touch'
   };
-
-  var DEFAULT_GITHUB_URL = 'https://github.com/juliusechndr';
 
   var looksLikeEmail = function (value) {
     var email = typeof value === 'string' ? value.trim() : '';
@@ -2656,37 +2649,6 @@
     );
   };
 
-  var renderOverviewLinks = function (content) {
-    var container = document.querySelector('[data-overview-links]');
-
-    if (!container || !content) {
-      return;
-    }
-
-    clearChildren(container);
-    model.moduleList(content).forEach(function (entry) {
-      if (entry.hidden) {
-        return;
-      }
-
-      var link = make('a', 'jump-link');
-      link.href = '#' + entry.id;
-      link.appendChild(make('span', 'jump-link__cmd', entry.id));
-      link.appendChild(
-        make(
-          'span',
-          'jump-link__desc',
-          sectionDescriptions[entry.id] || entry.title || 'section'
-        )
-      );
-
-      var arrow = make('span', 'jump-link__arrow', '\u2192');
-      arrow.setAttribute('aria-hidden', 'true');
-      link.appendChild(arrow);
-      container.appendChild(link);
-    });
-  };
-
   var renderHeroActions = function (content) {
     var container = document.querySelector('[data-hero-actions]');
 
@@ -2696,7 +2658,6 @@
 
     var contact = getContentContact(content);
     var email = looksLikeEmail(contact.email);
-    var github = safeUrl(contact.github) || DEFAULT_GITHUB_URL;
     var ids = model
       .moduleList(content)
       .filter(function (entry) {
@@ -2708,48 +2669,27 @@
 
     clearChildren(container);
 
-    var addAction = function (label, href, options) {
-      options = options || {};
-
-      var link = make(
-        'a',
-        'action' + (options.primary ? ' action--primary' : '')
-      );
+    var addAction = function (label, href, primary) {
+      var link = make('a', 'action' + (primary ? ' action--primary' : ''));
       link.href = href;
       link.appendChild(document.createTextNode(label + ' '));
 
-      var icon = make('span', null, options.icon || '\u2192');
+      var icon = make('span', null, '\u2192');
       icon.setAttribute('aria-hidden', 'true');
       link.appendChild(icon);
-
-      if (options.external) {
-        link.target = '_blank';
-        link.rel = 'noreferrer noopener';
-      }
-
       container.appendChild(link);
     };
 
     if (ids.indexOf('work') !== -1) {
-      addAction('View selected work', '#work', {
-        primary: true,
-        icon: '\u2192'
-      });
+      addAction('View selected work', '#work', true);
     }
 
     if (email) {
-      addAction('Email me', 'mailto:' + email, { icon: '\u2192' });
+      addAction('Email me', 'mailto:' + email, false);
     } else if (ids.indexOf('contact') !== -1) {
-      addAction('Get in touch', '#contact', { icon: '\u2192' });
+      addAction('Get in touch', '#contact', false);
     } else if (ids.indexOf('about') !== -1) {
-      addAction('About Julius', '#about', { icon: '\u2192' });
-    }
-
-    if (github) {
-      addAction('GitHub', github, {
-        icon: '\u2197',
-        external: true
-      });
+      addAction('About Julius', '#about', false);
     }
   };
 
@@ -2874,7 +2814,6 @@
       return;
     }
 
-    renderOverviewLinks(content);
     refreshCommandSuggestions(content);
     renderNavRail(content);
   };
@@ -3140,26 +3079,16 @@
     list.setAttribute('data-block-path', path);
 
     if (!items.length) {
-      var empty = make('div', 'work-empty');
-
       if (editRequested) {
+        var empty = make('div', 'work-empty');
         empty.appendChild(
           make('p', null, 'No projects yet. Use + project in the editor.')
         );
+        list.appendChild(empty);
       } else {
-        var emptyPrompt = make('span', 'work-empty__prompt', '~');
-        emptyPrompt.setAttribute('aria-hidden', 'true');
-        empty.appendChild(emptyPrompt);
-        empty.appendChild(
-          make(
-            'p',
-            null,
-            'The first case studies are being written. Code and experiments are on GitHub.'
-          )
-        );
+        list.hidden = true;
       }
 
-      list.appendChild(empty);
       return list;
     }
 
@@ -4294,6 +4223,8 @@
       applyCaseStudy(content);
       refreshSectionNavigation(content);
     }
+
+    applyInitialHash();
 
     document.dispatchEvent(
       new CustomEvent('portfolio:content', {

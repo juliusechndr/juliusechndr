@@ -90,9 +90,6 @@
           <a class="nav-item" href="#about" data-nav-target="about"><span class="nav-item__index">05</span><span class="nav-item__label">About</span></a>
           <a class="nav-item" href="#contact" data-nav-target="contact"><span class="nav-item__index">06</span><span class="nav-item__label">Contact</span></a>
         </nav>
-        <div class="nav-rail__foot">
-          <button class="nav-command" type="button" data-command-open><kbd>/</kbd><span>jump or run a command</span></button>
-        </div>
       </aside>
 
       <header class="mobile-bar">
@@ -117,26 +114,13 @@
             </div>
             <div class="hero-actions" data-hero-actions>
               <a class="action action--primary" href="#work">View selected work <span aria-hidden="true">&rarr;</span></a>
-              <a class="action" href="#contact">Get in touch</a>
-              <a class="action" href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener">GitHub <span aria-hidden="true">&nearr;</span></a>
+              <a class="action" href="#contact">Get in touch <span aria-hidden="true">&rarr;</span></a>
             </div>
           </header>
-
-          <div class="message">
-            <span class="message__prompt">whoami</span>
-          </div>
 
           <div class="response">
             <p class="response__lead" data-profile-tagline>I build software — and think like the person trying to break it.</p>
             <p data-profile-lede>I work where engineering meets security: designing reliable systems, then stress-testing the assumptions they're built on.</p>
-            <div class="jump-links" data-overview-links aria-label="Explore sections">
-              <a class="jump-link" href="#work"><span class="jump-link__cmd">work</span><span class="jump-link__desc">selected projects and case studies</span><span class="jump-link__arrow" aria-hidden="true">&rarr;</span></a>
-              <a class="jump-link" href="#focus"><span class="jump-link__cmd">focus</span><span class="jump-link__desc">how I build and secure systems</span><span class="jump-link__arrow" aria-hidden="true">&rarr;</span></a>
-              <a class="jump-link" href="#toolkit"><span class="jump-link__cmd">toolkit</span><span class="jump-link__desc">languages, tools, and practices</span><span class="jump-link__arrow" aria-hidden="true">&rarr;</span></a>
-              <a class="jump-link" href="#about"><span class="jump-link__cmd">about</span><span class="jump-link__desc">the short version</span><span class="jump-link__arrow" aria-hidden="true">&rarr;</span></a>
-              <a class="jump-link" href="#contact"><span class="jump-link__cmd">contact</span><span class="jump-link__desc">get in touch</span><span class="jump-link__arrow" aria-hidden="true">&rarr;</span></a>
-            </div>
-            <p class="tool-line tool-line--note"><span class="tilde" aria-hidden="true">~</span><span data-response-note>portfolio — first case studies in progress.</span></p>
           </div>
 
           <div data-modules></div>
@@ -144,7 +128,8 @@
           <noscript>
             <section class="chapter" id="work">
               <h2>Selected work</h2>
-              <p>The first case studies are being written. The code and experiments are available on <a href="https://github.com/juliusechndr">GitHub</a> now.</p>
+              <p>Selected engineering and security write-ups are in progress.</p>
+              <p><a href="https://github.com/juliusechndr">github.com/juliusechndr</a> — code and experiments</p>
             </section>
             <section class="chapter" id="focus">
               <h2>Focus</h2>
@@ -154,19 +139,21 @@
             </section>
             <section class="chapter" id="toolkit">
               <h2>Toolkit</h2>
+              <p>Languages, tools, and practices I work with.</p>
               <p><strong>Languages:</strong> JavaScript, Python, C, HTML/CSS</p>
               <p><strong>Engineering:</strong> Bootstrap, Git, GitHub, GitHub Pages</p>
               <p><strong>Security:</strong> threat modeling, vulnerability analysis, secure coding, incident triage</p>
-              <p><strong>Currently:</strong> systems programming, secure architecture, the next case study</p>
+              <p><strong>Currently:</strong> systems programming, secure architecture</p>
             </section>
             <section class="chapter" id="about">
               <h2>About</h2>
               <p>I'm Julius, a cybersecurity analyst and software engineer. I like understanding how systems work, why they fail, and how to make them hold up under pressure. My work sits at the intersection of building and breaking: writing code, testing assumptions, and documenting what I learn.</p>
-              <p>This site is where I collect the case studies, experiments, and notes that do not fit in a résumé. The details are being added as the work is documented.</p>
+              <p><strong>Principles:</strong> build for failure · least privilege by default · document the tradeoffs · measure, then optimize.</p>
             </section>
             <section class="chapter" id="contact">
               <h2>Contact</h2>
-              <p>Have a role, a project, or a problem worth picking apart? Connect with me on <a href="https://github.com/juliusechndr">GitHub</a>. Status: open to work.</p>
+              <p>Have a role, a project, or a problem worth picking apart?</p>
+              <p><a href="https://github.com/juliusechndr">github.com/juliusechndr</a></p>
             </section>
           </noscript>
 
@@ -199,7 +186,6 @@
         <div class="composer__footer">
           <span class="composer__mode"><span class="only-ps">PS</span><span class="only-sh">bash</span></span>
           <span class="composer__session">julius@portfolio:~</span>
-          <span class="composer__hint">&uarr;&darr; select &middot; tab complete &middot; enter run &middot; esc close</span>
           <span class="composer__status" data-command-status aria-live="polite"></span>
         </div>
 
@@ -211,11 +197,6 @@
 
       <footer class="statusbar">
         <span class="statusbar__left"><span class="statusbar__ready-dot" aria-hidden="true"></span> ready</span>
-        <span class="statusbar__right">
-          <span class="statusbar__hint"><kbd>/</kbd> command bar</span>
-          <span class="statusbar__hint statusbar__hint--desktop"><kbd>ctrl</kbd>+<kbd>k</kbd> jump</span>
-          <a href="https://github.com/juliusechndr" target="_blank" rel="noreferrer noopener" data-github-href>github &#8599;</a>
-        </span>
       </footer>
     </div>
   </div>

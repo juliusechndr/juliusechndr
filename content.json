@@ -11,14 +11,13 @@
     "lede": "I work where engineering meets security: designing reliable systems, then stress-testing the assumptions they're built on."
   },
   "notes": {
-    "response": "portfolio — first case studies in progress.",
     "end": "// end of session — build. break. harden."
   },
   "modules": [
     {
       "id": "work",
       "title": "Selected work",
-      "lede": "Long-form write-ups of engineering and security work: the problem, the approach, and what changed.",
+      "lede": "Selected engineering and security write-ups are in progress.",
       "hidden": false,
       "blocks": [
         {
@@ -60,17 +59,13 @@
               ]
             }
           ]
-        },
-        {
-          "type": "note",
-          "text": "build for failure. least privilege by default. document the tradeoffs."
         }
       ]
     },
     {
       "id": "toolkit",
       "title": "Toolkit",
-      "lede": "Known languages and practices from the work so far. Tool-specific detail belongs in the case studies.",
+      "lede": "Languages, tools, and practices I work with.",
       "hidden": false,
       "blocks": [
         {
@@ -107,8 +102,7 @@
               "label": "currently",
               "values": [
                 "systems programming",
-                "secure architecture",
-                "the next case study"
+                "secure architecture"
               ]
             }
           ]
@@ -126,10 +120,6 @@
           "text": "I'm Julius, a cybersecurity analyst and software engineer. I like understanding how systems work, why they fail, and how to make them hold up under pressure. My work sits at the intersection of building and breaking: writing code, testing assumptions, and documenting what I learn."
         },
         {
-          "type": "paragraph",
-          "text": "This site is where I collect the case studies, experiments, and notes that do not fit in a résumé. The details are being added as the work is documented."
-        },
-        {
           "type": "principles",
           "items": [
             "build for failure",
@@ -143,7 +133,7 @@
     {
       "id": "contact",
       "title": "Contact",
-      "lede": "Have a role, a project, or a problem worth picking apart? Connect with me on GitHub.",
+      "lede": "Have a role, a project, or a problem worth picking apart?",
       "hidden": false,
       "blocks": [
         {
@@ -151,7 +141,7 @@
           "email": "",
           "github": "https://github.com/juliusechndr",
           "githubLabel": "github.com/juliusechndr",
-          "status": "open to work",
+          "status": "",
           "links": []
         }
       ]
