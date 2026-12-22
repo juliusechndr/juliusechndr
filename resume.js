@@ -3,6 +3,7 @@
 
   var container = document.querySelector('[data-resume]');
   var printButton = document.querySelector('[data-resume-print]');
+  var toolbarActions = document.querySelector('.resume-toolbar__actions');
   var contentUrl = document.body.dataset.contentUrl || '';
   var model = window.portfolioModel || null;
 
@@ -334,7 +335,7 @@
       if (!caseStudyUrl && hasStudyContent(item)) {
         var slug = item.slug || (model.slugify ? model.slugify(item.title, 'case-study') : 'case-study');
         caseStudyUrl = new URL(
-          'work/case-study.html?slug=' + encodeURIComponent(slug),
+          'work/' + encodeURIComponent(slug) + '.html',
           window.location.href
         ).href;
       }
@@ -351,6 +352,69 @@
     });
 
     return node;
+  };
+
+  var renderHistory = function (title, entries, kind) {
+    if (!Array.isArray(entries) || !entries.length) {
+      return null;
+    }
+
+    var node = section(title);
+    var count = 0;
+
+    entries.forEach(function (entry) {
+      if (!entry || typeof entry !== 'object') {
+        return;
+      }
+
+      var heading =
+        kind === 'education'
+          ? String(entry.degree || entry.title || '').trim()
+          : kind === 'certifications'
+            ? String(entry.name || entry.title || '').trim()
+            : String(entry.title || entry.role || '').trim();
+      var organization =
+        kind === 'education'
+          ? String(entry.institution || entry.school || '').trim()
+          : kind === 'certifications'
+            ? String(entry.issuer || entry.organization || '').trim()
+            : String(entry.organization || entry.company || '').trim();
+      var dates = String(
+        kind === 'certifications'
+          ? entry.date || entry.dates || ''
+          : entry.dates || entry.date || ''
+      ).trim();
+      var details = String(entry.details || entry.summary || '').trim();
+
+      if (!heading && !organization && !dates && !details) {
+        return;
+      }
+
+      var article = make('article', 'resume-entry');
+      count += 1;
+
+      if (heading) {
+        article.appendChild(make('h3', null, heading));
+      }
+
+      var metaParts = [organization, dates].filter(Boolean);
+
+      if (metaParts.length) {
+        article.appendChild(
+          make('p', 'resume-entry__meta', metaParts.join(' · '))
+        );
+      }
+
+      if (details) {
+        article.appendChild(
+          make('p', 'resume-entry__details', details)
+        );
+      }
+
+      node.appendChild(article);
+    });
+
+    return count ? node : null;
   };
 
   var renderFocus = function (rows) {
@@ -463,6 +527,7 @@
     var about;
     var focusRows;
     var toolkitRows;
+    var resume = {};
     var portfolioUrl = '';
     var canonical = document.querySelector('link[rel="canonical"]');
 
@@ -484,6 +549,10 @@
     about = getAboutBlocks(content);
     focusRows = getFocusRows(content);
     toolkitRows = getToolkitRows(content);
+    resume =
+      content.resume && typeof content.resume === 'object'
+        ? content.resume
+        : {};
 
     if (canonical && canonical.href) {
       try {
@@ -554,10 +623,40 @@
       container.appendChild(summarySection);
     }
 
+    var experienceNode = renderHistory(
+      'Experience',
+      resume.experience,
+      'experience'
+    );
+
+    if (experienceNode) {
+      container.appendChild(experienceNode);
+    }
+
     var projectsNode = renderProjects(content);
 
     if (projectsNode) {
       container.appendChild(projectsNode);
+    }
+
+    var educationNode = renderHistory(
+      'Education',
+      resume.education,
+      'education'
+    );
+
+    if (educationNode) {
+      container.appendChild(educationNode);
+    }
+
+    var certificationsNode = renderHistory(
+      'Certifications',
+      resume.certifications,
+      'certifications'
+    );
+
+    if (certificationsNode) {
+      container.appendChild(certificationsNode);
     }
 
     var focusNode = renderFocus(focusRows);
@@ -593,6 +692,29 @@
 
     if (printButton) {
       printButton.disabled = false;
+    }
+
+    if (toolbarActions) {
+      var existingPdf = toolbarActions.querySelector('[data-resume-pdf]');
+
+      if (existingPdf) {
+        existingPdf.remove();
+      }
+
+      var resumeUrl = safeUrl(profile.resumeUrl, [
+        'http:',
+        'https:',
+        'file:'
+      ]);
+
+      if (resumeUrl) {
+        var pdf = make('a', null, 'Download PDF');
+        pdf.href = resumeUrl;
+        pdf.target = '_blank';
+        pdf.rel = 'noreferrer noopener';
+        pdf.setAttribute('data-resume-pdf', '');
+        toolbarActions.insertBefore(pdf, printButton || null);
+      }
     }
   };
 

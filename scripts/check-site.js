@@ -6,6 +6,7 @@ const path = require('path');
 const root = path.resolve(__dirname, '..');
 const ignored = new Set(['.git', '.github', '_site', 'node_modules', 'scripts']);
 const errors = [];
+const warnings = [];
 
 function walk(directory) {
   const files = [];
@@ -105,6 +106,26 @@ function checkContent() {
     errors.push('content.json is missing a modules array.');
   }
 
+  if (
+    content.resume !== undefined &&
+    (!content.resume ||
+      typeof content.resume !== 'object' ||
+      Array.isArray(content.resume))
+  ) {
+    errors.push('content.json resume must be an object when present.');
+  } else if (content.resume) {
+    ['experience', 'education', 'certifications'].forEach((section) => {
+      if (
+        content.resume[section] !== undefined &&
+        !Array.isArray(content.resume[section])
+      ) {
+        errors.push(
+          'content.json resume.' + section + ' must be an array.'
+        );
+      }
+    });
+  }
+
   const serialized = JSON.stringify(content);
   const placeholders = [
     [/\bhello@example\.(?:com|org|net)\b/i, 'example email address'],
@@ -121,27 +142,74 @@ function checkContent() {
     }
   });
 
+  const workSlugs = new Map();
+
   content.modules.forEach((module, moduleIndex) => {
     if (!module || !Array.isArray(module.blocks)) {
       return;
     }
 
     module.blocks.forEach((block) => {
-      if (!block || block.type !== 'contactCard') {
+      if (!block) {
         return;
       }
 
-      const email = typeof block.email === 'string' ? block.email.trim() : '';
+      if (block.type === 'contactCard') {
+        const email =
+          typeof block.email === 'string' ? block.email.trim() : '';
 
-      if (
-        email &&
-        (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ||
-          /(^|\.)example\.(?:com|org|net)$/i.test(email.split('@').pop()))
-      ) {
-        errors.push(
-          'content.json modules.' + moduleIndex + ' has an invalid contact email.'
-        );
+        if (
+          email &&
+          (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ||
+            /(^|\.)example\.(?:com|org|net)$/i.test(email.split('@').pop()))
+        ) {
+          errors.push(
+            'content.json modules.' + moduleIndex + ' has an invalid contact email.'
+          );
+        }
       }
+
+      if (block.type !== 'workList' || !Array.isArray(block.items)) {
+        return;
+      }
+
+      block.items.forEach((item, itemIndex) => {
+        if (!item || typeof item !== 'object') {
+          return;
+        }
+
+        const label =
+          'modules.' + moduleIndex + '.workList.items.' + itemIndex;
+        const slug = typeof item.slug === 'string' ? item.slug.trim() : '';
+
+        if (slug) {
+          if (workSlugs.has(slug)) {
+            errors.push(
+              'content.json has duplicate work slug "' +
+                slug +
+                '" (' +
+                workSlugs.get(slug) +
+                ' and ' +
+                label +
+                ').'
+            );
+          } else {
+            workSlugs.set(slug, label);
+          }
+        }
+
+        if (
+          item.cover &&
+          typeof item.cover === 'object' &&
+          typeof item.cover.src === 'string' &&
+          item.cover.src.trim() &&
+          !String(item.cover.alt || '').trim()
+        ) {
+          warnings.push(
+            label + ' cover image has empty alt text (' + item.title + ').'
+          );
+        }
+      });
     });
   });
 }
@@ -153,6 +221,11 @@ const cssFiles = files.filter((file) => file.endsWith('.css'));
 htmlFiles.forEach(checkHtml);
 cssFiles.forEach(checkCss);
 checkContent();
+
+if (warnings.length) {
+  console.warn('Site check warnings:');
+  warnings.forEach((warning) => console.warn('  - ' + warning));
+}
 
 if (errors.length) {
   console.error('Site check failed:');

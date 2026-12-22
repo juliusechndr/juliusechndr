@@ -281,6 +281,40 @@ a:hover {
   overflow-wrap: anywhere;
 }
 
+.resume-entry {
+  margin: 0 0 13px;
+  break-inside: avoid;
+}
+
+.resume-entry:last-child {
+  margin-bottom: 0;
+}
+
+.resume-entry h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.resume-entry__meta {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+
+.resume-entry__details {
+  margin: 5px 0 0;
+  color: var(--body);
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
 .resume-columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -471,20 +505,27 @@ a:hover {
     line-height: 1.45;
   }
 
-  .resume-project {
+  .resume-project,
+  .resume-entry {
     margin-bottom: 9px;
   }
 
-  .resume-project h3 {
+  .resume-project h3,
+  .resume-entry h3 {
     font-size: 11pt;
   }
 
   .resume-project__summary,
+  .resume-entry__details,
   .resume-list,
   .resume-skill-row,
   .resume-principles {
     font-size: 9.4pt;
     line-height: 1.4;
+  }
+
+  .resume-entry__meta {
+    font-size: 8.4pt;
   }
 
   .resume-project__meta {
@@ -510,6 +551,7 @@ a:hover {
   }
 
   .resume-project,
+  .resume-entry,
   .resume-focus,
   .resume-skill-row,
   .resume-principles li {

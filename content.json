@@ -8,10 +8,16 @@
     ],
     "status": "open to work",
     "tagline": "I build software — and think like the person trying to break it.",
-    "lede": "I work where engineering meets security: designing reliable systems, then stress-testing the assumptions they're built on."
+    "lede": "I work where engineering meets security: designing reliable systems, then stress-testing the assumptions they're built on.",
+    "resumeUrl": ""
   },
   "notes": {
     "end": "// end of session — build. break. harden."
+  },
+  "resume": {
+    "experience": [],
+    "education": [],
+    "certifications": []
   },
   "modules": [
     {
@@ -40,6 +46,10 @@
                 "src": "https://images.stockcake.com/public/3/6/1/36108c43-55c9-4aa7-bcf2-fb10df88c5f1/midnight-drift-action-stockcake.jpg",
                 "alt": "",
                 "caption": ""
+              },
+              "githubMeta": {
+                "language": "Rust",
+                "pushedAt": "2026-12-22T08:18:22Z"
               }
             }
           ]

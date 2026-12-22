@@ -884,20 +884,17 @@
     });
   };
 
-  var caseStudyHref = function (slug) {
+  var caseStudyHref = function (slug, forEdit) {
     var base =
-      (body.dataset.page || 'home') === 'case-study'
-        ? ''
-        : body.dataset.home && body.dataset.home.indexOf('..') === 0
-          ? '../'
-          : '';
+      (body.dataset.page || 'home') === 'case-study' ? '../' : '';
+    var inEditMode = forEdit === undefined ? editRequested : forEdit;
+    var encoded = encodeURIComponent(slug);
 
-    return (
-      base +
-      'work/case-study.html?slug=' +
-      encodeURIComponent(slug) +
-      (editRequested ? '&edit=1' : '')
-    );
+    if (inEditMode) {
+      return base + 'work/case-study.html?slug=' + encoded + '&edit=1';
+    }
+
+    return base + 'work/' + encoded + '.html';
   };
 
   var buildCommandRegistry = function (content) {
@@ -1996,6 +1993,33 @@
     node.textContent = value;
   };
 
+  var formatRepoDate = function (value) {
+    var date = new Date(value || '');
+
+    if (isNaN(date.getTime())) {
+      return '';
+    }
+
+    var months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ];
+
+    return (
+      months[date.getUTCMonth()] + ' ' + date.getUTCFullYear()
+    );
+  };
+
   var markEdit = function (node, path, kind) {
     if (!node || !path) {
       return node;
@@ -2225,7 +2249,26 @@
       });
     }
 
-    addAction('R\u00e9sum\u00e9', 'resume.html', {
+    var resumeHref = 'resume.html';
+    var profile = content.profile || {};
+    var customResume = String(profile.resumeUrl || '').trim();
+
+    if (customResume) {
+      try {
+        var resumeUrl = new URL(customResume, window.location.href);
+
+        if (
+          resumeUrl.protocol === 'http:' ||
+          resumeUrl.protocol === 'https:'
+        ) {
+          resumeHref = customResume;
+        }
+      } catch (error) {
+        // Keep the generated resume fallback.
+      }
+    }
+
+    addAction('R\u00e9sum\u00e9', resumeHref, {
       icon: '\u2197',
       external: true
     });
@@ -2726,6 +2769,35 @@
       tags.hidden = !tagsText;
       meta.appendChild(tags);
 
+      var githubMeta =
+        item.githubMeta && typeof item.githubMeta === 'object'
+          ? item.githubMeta
+          : {};
+      var language = String(githubMeta.language || '').trim();
+      var tagList = Array.isArray(item.tags) ? item.tags : [];
+      var languageIsTag =
+        language &&
+        tagList.some(function (tag) {
+          return (
+            String(tag).trim().toLowerCase() ===
+            language.toLowerCase()
+          );
+        });
+
+      if (language && !languageIsTag) {
+        meta.appendChild(
+          make('span', 'work-item__signal', language)
+        );
+      }
+
+      var updated = formatRepoDate(githubMeta.pushedAt);
+
+      if (updated) {
+        meta.appendChild(
+          make('span', 'work-item__signal', 'updated ' + updated)
+        );
+      }
+
       var status = make('span', 'work-item__status', item.status || '');
       markEdit(status, itemPath + '.status');
       status.setAttribute('data-edit-placeholder', 'add a status');
@@ -2738,10 +2810,7 @@
         var studySlug =
           item.slug || slugify(item.title, 'case-study');
         link = make('a', 'work-item__link', 'read case study →');
-        link.href =
-          'work/case-study.html?slug=' +
-          encodeURIComponent(studySlug) +
-          (editRequested ? '&edit=1' : '');
+        link.href = caseStudyHref(studySlug);
       } else if (item.caseStudyUrl) {
         var caseUrl = safeUrl(item.caseStudyUrl);
 

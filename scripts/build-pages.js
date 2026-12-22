@@ -2,9 +2,11 @@
 
 const fs = require('fs');
 const path = require('path');
+const { buildCaseStudyPages } = require('./build-case-studies');
 
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, '_site');
+let contentObject = null;
 
 const ignoredAtRoot = new Set([
   '.git',
@@ -67,6 +69,8 @@ function readContent() {
   if (!content || typeof content !== 'object' || Array.isArray(content)) {
     throw new Error('content.json must contain a JSON object.');
   }
+
+  contentObject = content;
 
   return JSON.stringify(content)
     .replace(/</g, '\\u003c')
@@ -137,10 +141,22 @@ if (fs.existsSync(path.join(out, 'README.md'))) {
   throw new Error('README.md must not be copied into _site.');
 }
 
+const caseStudies = buildCaseStudyPages(contentObject, out);
+
+caseStudies.forEach((page) => {
+  const file = path.join(out, 'work', page.slug + '.html');
+
+  if (!fs.existsSync(file)) {
+    throw new Error('Case study page was not generated: ' + page.slug);
+  }
+});
+
 console.log(
   'Built _site with ' +
     htmlFiles.length +
-    ' HTML files; inlined content into ' +
+    ' HTML files, inlined content into ' +
     injected +
-    ' page(s).'
+    ' page(s), and generated ' +
+    caseStudies.length +
+    ' static case study page(s).'
 );

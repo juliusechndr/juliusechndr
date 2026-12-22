@@ -3,7 +3,8 @@
 /*
  * Import public GitHub repositories into the Selected work list.
  *
- * - Adds missing repositories only; existing entries are never modified.
+ * - Adds missing repositories and refreshes only githubMeta (language,
+ *   pushedAt) on linked entries; manual fields are never modified.
  * - Excludes the portfolio repository and any repository carrying the
  *   "portfolio-hidden" topic. Add names to EXCLUDED_REPOS to hide more.
  * - Run with --dry-run to preview additions without writing content.json.
@@ -198,6 +199,13 @@ async function fetchPublicRepos() {
   return repos;
 }
 
+function repoMeta(repo) {
+  return {
+    language: String(repo.language || '').trim(),
+    pushedAt: String(repo.pushed_at || '').trim()
+  };
+}
+
 function makeItem(repo, slug) {
   const description = String(repo.description || '')
     .replace(/\s+/g, ' ')
@@ -211,7 +219,8 @@ function makeItem(repo, slug) {
     githubRepo: {
       id: repo.id,
       fullName: repo.full_name || owner + '/' + repo.name
-    }
+    },
+    githubMeta: repoMeta(repo)
   };
 }
 
@@ -257,6 +266,53 @@ async function main() {
       );
     });
 
+  const metadataUpdated = [];
+
+  workList.items.forEach((item) => {
+    if (!item || !item.githubRepo || typeof item.githubRepo !== 'object') {
+      return;
+    }
+
+    const tracked = item.githubRepo;
+    const repo = repos.find((candidate) => {
+      if (!candidate) {
+        return false;
+      }
+
+      if (
+        tracked.id !== undefined &&
+        tracked.id !== null &&
+        Number(candidate.id) === Number(tracked.id)
+      ) {
+        return true;
+      }
+
+      return (
+        Boolean(tracked.fullName) &&
+        String(candidate.full_name || '').toLowerCase() ===
+          String(tracked.fullName).toLowerCase()
+      );
+    });
+
+    if (!repo) {
+      return;
+    }
+
+    const nextMeta = repoMeta(repo);
+    const currentMeta =
+      item.githubMeta && typeof item.githubMeta === 'object'
+        ? item.githubMeta
+        : {};
+
+    if (
+      String(currentMeta.language || '') !== nextMeta.language ||
+      String(currentMeta.pushedAt || '') !== nextMeta.pushedAt
+    ) {
+      item.githubMeta = nextMeta;
+      metadataUpdated.push(item.slug || item.title || 'project');
+    }
+  });
+
   const usedSlugs = new Set(
     workList.items
       .map((item) => (item && item.slug ? String(item.slug) : ''))
@@ -286,8 +342,8 @@ async function main() {
     additions.push(makeItem(repo, slug));
   });
 
-  if (!additions.length) {
-    console.log('GitHub sync: no new repositories.');
+  if (!additions.length && !metadataUpdated.length) {
+    console.log('GitHub sync: up to date.');
     return;
   }
 
@@ -295,14 +351,30 @@ async function main() {
     console.log((dryRun ? 'would add: ' : 'add: ') + item.slug + ' — ' + item.title);
   });
 
+  metadataUpdated.forEach((slug) => {
+    console.log((dryRun ? 'would refresh: ' : 'refresh: ') + slug + ' githubMeta');
+  });
+
   if (dryRun) {
-    console.log('Dry run: ' + additions.length + ' repository listing(s) not written.');
+    console.log(
+      'Dry run: ' +
+        additions.length +
+        ' addition(s), ' +
+        metadataUpdated.length +
+        ' metadata refresh(es) not written.'
+    );
     return;
   }
 
   workList.items.push(...additions);
   fs.writeFileSync(contentFile, JSON.stringify(content, null, 2) + '\n', 'utf8');
-  console.log('GitHub sync: added ' + additions.length + ' repository listing(s).');
+  console.log(
+    'GitHub sync: added ' +
+      additions.length +
+      ' listing(s), refreshed ' +
+      metadataUpdated.length +
+      ' metadata record(s).'
+  );
 }
 
 main().catch((error) => {

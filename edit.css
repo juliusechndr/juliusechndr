@@ -890,3 +890,23 @@ body.is-editing .edit-content-block:focus-within > .edit-block-tools {
     font-size: 12px;
   }
 }
+
+.edit-case-action {
+  margin-left: 4px;
+  padding: 3px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.edit-case-action:hover,
+.edit-case-action:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--heading);
+}

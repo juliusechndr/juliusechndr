@@ -12,10 +12,12 @@
   var BRANCH = 'main';
   var CONTENT_PATH = 'content.json';
   var TOKEN_KEY = 'jcAdminToken';
+  var DRAFT_KEY = 'jcEditDraft';
   var API = 'https://api.github.com';
   var isCaseStudyPage = document.body.dataset.page === 'case-study';
 
   var token = '';
+  var baseSha = '';
   var content = null;
   var saving = false;
   var dirty = false;
@@ -190,8 +192,61 @@
     }
   };
 
+  var readDraft = function () {
+    try {
+      var raw = window.localStorage.getItem(DRAFT_KEY);
+
+      if (!raw) {
+        return null;
+      }
+
+      var draft = JSON.parse(raw);
+
+      if (
+        draft &&
+        typeof draft === 'object' &&
+        draft.content &&
+        typeof draft.content === 'object'
+      ) {
+        return draft;
+      }
+    } catch (error) {
+      // Draft storage is optional.
+    }
+
+    return null;
+  };
+
+  var writeDraft = function () {
+    if (!content) {
+      return;
+    }
+
+    try {
+      window.localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({
+          baseSha: baseSha,
+          content: content,
+          savedAt: Date.now()
+        })
+      );
+    } catch (error) {
+      // Draft storage is optional.
+    }
+  };
+
+  var clearDraft = function () {
+    try {
+      window.localStorage.removeItem(DRAFT_KEY);
+    } catch (error) {
+      // Ignore storage failures.
+    }
+  };
+
   var markDirty = function () {
     dirty = true;
+    writeDraft();
     updateUi();
   };
 
@@ -948,7 +1003,7 @@
       );
     }
 
-    if (key !== 'profile' && key !== 'caseStudy') {
+    if (!options.noMove && key !== 'profile' && key !== 'caseStudy') {
       var moves = makeEl('span', 'edit-dock__moves');
 
       [-1, 1].forEach(function (direction) {
@@ -1016,6 +1071,19 @@
           }
         ],
         'Name, role parts, and status are edited inline.'
+      );
+
+      addDockGroup(
+        'resume',
+        'Résumé',
+        [
+          {
+            label: 'edit résumé',
+            attributes: { 'data-edit-meta': 'resume' }
+          }
+        ],
+        'Experience, education, certifications, and optional PDF link. Changes do not add sections to the homepage.',
+        { noMove: true }
       );
 
       modules().forEach(function (module, index) {
@@ -1290,6 +1358,7 @@
         return;
       }
 
+      clearDraft();
       window.location.reload();
     });
     exitButton.addEventListener('click', function () {
@@ -1297,6 +1366,7 @@
         return;
       }
 
+      clearDraft();
       exitToPublic();
     });
 
@@ -1744,6 +1814,31 @@
               title: 'Project cover'
             }),
             tools.children[1] || null
+          );
+        }
+
+        var item = getPath(content, listPath + '.items.' + index);
+        var metaRow = card.querySelector('.work-item__meta');
+
+        if (
+          item &&
+          metaRow &&
+          !metaRow.querySelector('[data-edit-case-study]')
+        ) {
+          metaRow.appendChild(
+            makeButton(
+              item.caseStudy ? 'edit case study' : 'write case study',
+              'edit-case-action',
+              {
+                'data-edit-case-study': '',
+                'data-edit-index': String(index),
+                'data-list-path': listPath,
+                'aria-label':
+                  (item.caseStudy
+                    ? 'Edit case study for '
+                    : 'Write case study for ') + item.title
+              }
+            )
           );
         }
       });
@@ -2249,6 +2344,36 @@
     };
   };
 
+  var openCaseStudyEditor = async function (listPath, index) {
+    var item = getPath(content, listPath + '.items.' + index);
+
+    if (!item) {
+      return;
+    }
+
+    if (!item.slug) {
+      item.slug = window.portfolio.slugify(
+        item.title,
+        'case-study'
+      );
+    }
+
+    if (!item.caseStudy) {
+      item.caseStudy = caseStudyTemplate(item);
+      refreshPathOwner(listPath);
+      markDirty();
+
+      if (!(await save())) {
+        return;
+      }
+    }
+
+    window.location.href =
+      'work/case-study.html?slug=' +
+      encodeURIComponent(item.slug) +
+      '&edit=1';
+  };
+
   var openWorkMeta = function (listPath, index) {
     var item = getPath(content, listPath + '.items.' + index);
 
@@ -2334,6 +2459,189 @@
         item.repoUrl = values.repoUrl.trim();
         item.caseStudyUrl = values.caseStudyUrl.trim();
         refreshPathOwner(listPath);
+        markDirty();
+      }
+    });
+  };
+
+  var parseResumeEntries = function (text, kind) {
+    var entries = [];
+    var blocks = String(text || '')
+      .replace(/\r/g, '')
+      .split(/\n\s*\n/);
+
+    blocks.forEach(function (block) {
+      var lines = block
+        .split('\n')
+        .map(function (line) {
+          return line.trim();
+        })
+        .filter(Boolean);
+
+      if (!lines.length) {
+        return;
+      }
+
+      var head = lines
+        .shift()
+        .split('|')
+        .map(function (part) {
+          return part.trim();
+        });
+      var details = lines.join('\n').trim();
+      var entry;
+
+      if (kind === 'experience') {
+        entry = {
+          title: head[0] || '',
+          organization: head[1] || '',
+          dates: head[2] || '',
+          details: details
+        };
+      } else if (kind === 'education') {
+        entry = {
+          degree: head[0] || '',
+          institution: head[1] || '',
+          dates: head[2] || '',
+          details: details
+        };
+      } else {
+        entry = {
+          name: head[0] || '',
+          issuer: head[1] || '',
+          date: head[2] || '',
+          details: details
+        };
+      }
+
+      if (
+        entry.title ||
+        entry.degree ||
+        entry.name ||
+        entry.organization ||
+        entry.institution ||
+        entry.issuer ||
+        entry.dates ||
+        entry.date ||
+        entry.details
+      ) {
+        entries.push(entry);
+      }
+    });
+
+    return entries;
+  };
+
+  var formatResumeEntries = function (entries, kind) {
+    return (Array.isArray(entries) ? entries : [])
+      .map(function (raw) {
+        var entry = raw && typeof raw === 'object' ? raw : {};
+        var head;
+
+        if (kind === 'experience') {
+          head = [
+            entry.title || entry.role || '',
+            entry.organization || entry.company || '',
+            entry.dates || entry.date || ''
+          ];
+        } else if (kind === 'education') {
+          head = [
+            entry.degree || entry.title || '',
+            entry.institution || entry.school || '',
+            entry.dates || entry.date || ''
+          ];
+        } else {
+          head = [
+            entry.name || entry.title || '',
+            entry.issuer || entry.organization || '',
+            entry.date || entry.dates || ''
+          ];
+        }
+
+        head = head.map(function (part) {
+          return String(part || '').trim();
+        });
+
+        while (head.length && !head[head.length - 1]) {
+          head.pop();
+        }
+
+        var line = head.join(' | ');
+        var details = String(entry.details || entry.summary || '').trim();
+
+        return line + (details ? '\n' + details : '');
+      })
+      .filter(function (block) {
+        return block.replace(/\|/g, '').trim();
+      })
+      .join('\n\n');
+  };
+
+  var openResumeMeta = function () {
+    var resume =
+      content.resume && typeof content.resume === 'object'
+        ? content.resume
+        : {};
+
+    openPopover({
+      title: 'Résumé details',
+      fields: [
+        {
+          name: 'resumeUrl',
+          label: 'PDF URL (optional)',
+          type: 'text',
+          inputMode: 'url',
+          value: (content.profile && content.profile.resumeUrl) || '',
+          placeholder: 'assets/resume.pdf or https://...',
+          hint: 'Shown as Download PDF on the résumé page. Leave empty to use the print-ready view.'
+        },
+        {
+          name: 'experience',
+          label: 'Experience',
+          type: 'textarea',
+          rows: 7,
+          value: formatResumeEntries(resume.experience, 'experience'),
+          placeholder:
+            'Security Analyst | Company | Jan 2025 - Present\nDescribe the role and outcomes.\n\nSecond role | Organization | Dates\nDetails.',
+          hint: 'One role per block. First line: Role | Organization | Dates. Following lines: details. Separate roles with a blank line.'
+        },
+        {
+          name: 'education',
+          label: 'Education',
+          type: 'textarea',
+          rows: 4,
+          value: formatResumeEntries(resume.education, 'education'),
+          placeholder:
+            'Degree | Institution | Dates\nAdditional details.',
+          hint: 'One entry per block. First line: Degree | Institution | Dates.'
+        },
+        {
+          name: 'certifications',
+          label: 'Certifications',
+          type: 'textarea',
+          rows: 4,
+          value: formatResumeEntries(
+            resume.certifications,
+            'certifications'
+          ),
+          placeholder: 'Certification name | Issuer | Date',
+          hint: 'One certification per block. First line: Name | Issuer | Date.'
+        }
+      ],
+      submit: function (values) {
+        content.resume = {
+          experience: parseResumeEntries(
+            values.experience,
+            'experience'
+          ),
+          education: parseResumeEntries(values.education, 'education'),
+          certifications: parseResumeEntries(
+            values.certifications,
+            'certifications'
+          )
+        };
+        content.profile = content.profile || {};
+        content.profile.resumeUrl = values.resumeUrl.trim();
         markDirty();
       }
     });
@@ -3812,6 +4120,31 @@
         throw new Error(invalid);
       }
 
+      baseSha = file.sha || '';
+      var restoredDraft = false;
+      var draft = readDraft();
+
+      if (draft) {
+        if (draft.baseSha === baseSha) {
+          var draftContent = model.normalizeContent(draft.content);
+          var draftInvalid = validateContent(draftContent);
+
+          if (
+            !draftInvalid &&
+            window.confirm(
+              'Restore unsaved edits from this browser before connecting?'
+            )
+          ) {
+            parsed = draftContent;
+            restoredDraft = true;
+          } else {
+            clearDraft();
+          }
+        } else {
+          clearDraft();
+        }
+      }
+
       try {
         window.sessionStorage.setItem(TOKEN_KEY, candidate);
       } catch (storageError) {
@@ -3820,7 +4153,7 @@
 
       content = parsed;
       connected = true;
-      dirty = false;
+      dirty = restoredDraft;
       hideGate();
       document.body.classList.add('is-editing');
       applying = true;
@@ -3861,7 +4194,7 @@
 
   var save = async function () {
     if (!content || !connected || saving) {
-      return;
+      return false;
     }
 
     var active = document.activeElement;
@@ -3885,7 +4218,7 @@
     if (missingWork) {
       updateUi();
       setEditState('every project needs a title', 'dirty');
-      return;
+      return false;
     }
 
     var seen = {};
@@ -3913,15 +4246,25 @@
     setEditState('saving…', '');
 
     try {
-      await putContent(JSON.stringify(content, null, 2) + '\n');
+      var result = await putContent(
+        JSON.stringify(content, null, 2) + '\n'
+      );
+
+      if (result && result.content && result.content.sha) {
+        baseSha = result.content.sha;
+      }
+
+      clearDraft();
       dirty = false;
       saving = false;
       updateUi();
-      setEditState('saved — publishing in ~1–2 min', 'saved');
+      setEditState('saved - publishing in ~1-2 min', 'saved');
+      return true;
     } catch (error) {
       saving = false;
       updateUi();
       setEditState(errorMessage(error), 'dirty');
+      return false;
     }
   };
 
@@ -4098,6 +4441,19 @@
         closeBlockMenu();
       }
 
+      var caseStudyAction = event.target.closest(
+        '[data-edit-case-study]'
+      );
+
+      if (caseStudyAction) {
+        event.preventDefault();
+        openCaseStudyEditor(
+          caseStudyAction.getAttribute('data-list-path'),
+          Number(caseStudyAction.getAttribute('data-edit-index'))
+        );
+        return;
+      }
+
       var category = event.target.closest('[data-edit-category]');
 
       if (category) {
@@ -4122,6 +4478,8 @@
           openWorkMeta(listPath, metaIndex);
         } else if (kind === 'profile') {
           openProfileMeta();
+        } else if (kind === 'resume') {
+          openResumeMeta();
         } else if (kind === 'contactGithub') {
           openContactGithub(meta.getAttribute('data-contact-path'));
         } else if (kind === 'contactLink') {
