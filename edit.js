@@ -858,19 +858,6 @@
     markDirty();
   };
 
-  var addModuleTo = function (path, block) {
-    var blocks = getPath(content, path);
-
-    if (!Array.isArray(blocks)) {
-      blocks = [];
-      setPath(content, path, blocks);
-    }
-
-    blocks.push(block);
-    refreshPathOwner(path);
-    markDirty();
-  };
-
   var duplicateModule = function (index) {
     var source = moduleAt(index);
 
@@ -2665,22 +2652,6 @@
 
   /* ---------- blocks / media ---------- */
 
-  var refreshCustomSections = function (focusSelector) {
-    refreshHome(focusSelector);
-  };
-
-  var addCustomSection = function () {
-    addModule();
-  };
-
-  var removeCustomSection = function (id) {
-    removeModule(moduleIndexById(id));
-  };
-
-  var toggleSectionHidden = function (id) {
-    toggleModuleHidden(moduleIndexById(id));
-  };
-
   var refreshBlockOwner = function (owner, focusSelector) {
     if (!owner || !owner.path) {
       return;
@@ -3477,8 +3448,6 @@
     markDirty();
   };
 
-  var removeAbout = function () {};
-
   var removeContactLink = function (path, index) {
     var block = getPath(content, path);
 
@@ -3888,12 +3857,6 @@
     renderDockGroups();
     updateUi();
     decorateAll();
-
-    var intro = $('[data-intro]');
-
-    if (intro) {
-      intro.hidden = true;
-    }
   };
 
   var save = async function () {

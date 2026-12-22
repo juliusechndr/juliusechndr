@@ -86,10 +86,10 @@ function injectContent(file, serialized) {
   }
 
   const pattern =
-    /([ \t]*)<script src="([^"]*script\.js)" defer><\/script>/;
+    /([ \t]*)<script src="([^"]*(?:script|resume)\.js)" defer><\/script>/;
 
   if (!pattern.test(html)) {
-    throw new Error('Could not find script.js in ' + file);
+    throw new Error('Could not find script.js or resume.js in ' + file);
   }
 
   const inline =

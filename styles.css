@@ -1234,14 +1234,6 @@ a.contact-line__value:hover {
   color: var(--success);
 }
 
-.copy-status {
-  min-height: 1.5em;
-  margin: 7px 0 0;
-  color: var(--success);
-  font-size: 10.5px;
-  line-height: 1.5;
-}
-
 .end-line {
   margin-top: clamp(44px, 6vw, 68px);
   color: var(--faint);
@@ -1607,6 +1599,15 @@ a.contact-line__value:hover {
   border-left-color: var(--accent);
   background: var(--surface-strong);
   transform: translateY(-1px);
+}
+
+.work-item.is-highlighted {
+  border-color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--surface-strong);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 0 28px var(--accent-soft);
 }
 
 .work-item__arrow {
@@ -2112,24 +2113,6 @@ a.contact-line__value:hover {
 
 .doc .hero-actions {
   margin-top: 20px;
-}
-
-.notice {
-  margin-bottom: 20px;
-  padding: 9px 13px;
-  border: 1px solid var(--warning);
-  border-left: 3px solid var(--warning);
-  border-radius: 4px;
-  background: var(--warning-soft);
-  color: var(--warning);
-  font-size: 10.5px;
-  line-height: 1.7;
-}
-
-.notice a {
-  color: var(--warning);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .doc-head {
@@ -2947,7 +2930,6 @@ html:not(.js) .statusbar {
   .nav-backdrop,
   .mobile-bar,
   .pane-progress,
-  .notice,
   .doc-toc,
   .doc-nav {
     display: none !important;
@@ -2971,8 +2953,7 @@ html:not(.js) .statusbar {
     box-shadow: none;
   }
 
-  .chapter,
-  .doc-section {
+  .chapter {
     break-inside: avoid;
   }
 

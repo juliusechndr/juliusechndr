@@ -22,15 +22,9 @@ I build software — and think like the person trying to break it.
 
 ## Selected work
 
-The first case studies are being written. The terminal is live now:
+Public repositories and engineering write-ups, synced from GitHub.
 
-| Case study | Discipline | Status |
-| --- | --- | --- |
-| Systems that hold up | Engineering | In progress |
-| Assume compromise | Security | In progress |
-| Remove the friction | Automation | In progress |
-
-[Open the work session →](https://juliusechndr.github.io/juliusechndr/#work)
+[Open selected work →](https://juliusechndr.github.io/juliusechndr/#work)
 
 ## Toolbox
 

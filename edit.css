@@ -61,16 +61,14 @@
 }
 
 .edit-gate__intro,
-.edit-gate__hint,
-.edit-popover__hint {
+.edit-gate__hint {
   margin: 0 0 16px;
   color: var(--muted);
   font-size: 11px;
   line-height: 1.75;
 }
 
-.edit-gate__hint,
-.edit-popover__hint {
+.edit-gate__hint {
   margin: 12px 0 0;
   color: var(--faint);
   font-size: 10px;
@@ -186,8 +184,7 @@
   color: var(--text);
 }
 
-.edit-gate__actions,
-.edit-popover__actions {
+.edit-gate__actions {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -195,8 +192,7 @@
   margin-top: 4px;
 }
 
-.edit-gate__actions .edit-button--ghost,
-.edit-popover__actions .edit-button--ghost {
+.edit-gate__actions .edit-button--ghost {
   margin-left: auto;
 }
 
@@ -477,8 +473,7 @@ body.is-editing [data-edit-category]:focus-visible {
 body.is-editing .work-item,
 body.is-editing .kv-row,
 body.is-editing .contact-line,
-body.is-editing .chapter,
-body.is-editing .edit-row--about {
+body.is-editing .chapter {
   position: relative;
 }
 
@@ -561,9 +556,7 @@ body.is-editing .kv-row:focus-within > .edit-row-tools,
 body.is-editing .contact-line:hover > .edit-row-tools,
 body.is-editing .contact-line:focus-within > .edit-row-tools,
 body.is-editing .chapter:hover > .edit-section-tools,
-body.is-editing .chapter:focus-within > .edit-section-tools,
-body.is-editing .edit-row--about:hover > .edit-row-tools,
-body.is-editing .edit-row--about:focus-within > .edit-row-tools {
+body.is-editing .chapter:focus-within > .edit-section-tools {
   opacity: 1;
   pointer-events: auto;
 }
@@ -626,13 +619,6 @@ body.is-editing .edit-row--about:focus-within > .edit-row-tools {
   color: var(--heading);
 }
 
-.edit-profile-meta {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 9px;
-  vertical-align: middle;
-}
-
 .edit-inline-tools {
   display: inline-flex;
   align-items: center;
@@ -646,18 +632,6 @@ body.is-editing .edit-row--about:focus-within > .edit-row-tools {
   min-height: 17px;
   padding: 1px 4px;
   font-size: 8px;
-}
-
-.edit-row--about {
-  padding-right: 58px;
-}
-
-.edit-row--about > p {
-  margin-top: 0;
-}
-
-.edit-row--about > .edit-row-tools {
-  top: 0;
 }
 
 .is-dragging {
@@ -735,10 +709,6 @@ body.is-dragging * {
 }
 
 .edit-popover__panel .edit-gate__actions {
-  margin-top: 14px;
-}
-
-.edit-popover__actions {
   margin-top: 14px;
 }
 
@@ -905,10 +875,6 @@ body.is-editing .edit-content-block:focus-within > .edit-block-tools {
   .edit-section-tools {
     top: 2px;
     right: 2px;
-  }
-
-  .edit-row--about {
-    padding-right: 46px;
   }
 
   body.is-editing .chapter.edit-page-section > h2 {
