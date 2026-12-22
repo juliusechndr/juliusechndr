@@ -228,7 +228,8 @@
     var response = await fetch(API + path, {
       method: request.method || 'GET',
       headers: headers,
-      body: request.body
+      body: request.body,
+      cache: 'no-store'
     });
 
     if (!response.ok) {
@@ -268,7 +269,8 @@
       headers: {
         Accept: 'application/vnd.github+json',
         Authorization: 'Bearer ' + candidateToken
-      }
+      },
+      cache: 'no-store'
     });
 
     if (!response.ok) {
@@ -288,7 +290,9 @@
         '/contents/' +
         CONTENT_PATH +
         '?ref=' +
-        BRANCH
+        BRANCH +
+        '&_=' +
+        Date.now()
     );
     var data = await response.json();
 
