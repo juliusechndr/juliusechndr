@@ -49,7 +49,35 @@
               },
               "githubMeta": {
                 "language": "Rust",
-                "pushedAt": "2026-12-22T09:13:29Z"
+                "pushedAt": "2026-12-23T06:44:16Z"
+              }
+            },
+            {
+              "slug": "calculator",
+              "title": "Calculator",
+              "summary": "A public repository on GitHub.",
+              "repoUrl": "https://github.com/juliusechndr/calculator",
+              "githubRepo": {
+                "id": 1508471579,
+                "fullName": "juliusechndr/calculator"
+              },
+              "githubMeta": {
+                "language": "",
+                "pushedAt": "2026-12-23T10:10:41Z"
+              }
+            },
+            {
+              "slug": "noisequit",
+              "title": "Noisequit",
+              "summary": "An app to quit your social media habits. Made for your mental health care.",
+              "repoUrl": "https://github.com/juliusechndr/noisequit",
+              "githubRepo": {
+                "id": 1508118999,
+                "fullName": "juliusechndr/noisequit"
+              },
+              "githubMeta": {
+                "language": "TypeScript",
+                "pushedAt": "2026-12-23T04:45:28Z"
               }
             }
           ]
